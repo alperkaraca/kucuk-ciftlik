@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f8f4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Küçük Çiftlik">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%232f8f4e%27/%3E%3Ccircle cx=%2748%27 cy=%2716%27 r=%277%27 fill=%27%23f0b73a%27/%3E%3Cpath d=%27M0 44 Q20 34 40 42 T64 40 L64 64 L0 64 Z%27 fill=%27%231e6b37%27/%3E%3Ctext x=%2732%27 y=%2742%27 text-anchor=%27middle%27 font-size=%2730%27%3E🚜%3C/text%3E%3C/svg%3E">
 <title>Küçük Çiftlik</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%232f8f4e%27/%3E%3Ccircle cx=%2748%27 cy=%2716%27 r=%277%27 fill=%27%23f0b73a%27/%3E%3Cpath d=%27M0 44 Q20 34 40 42 T64 40 L64 64 L0 64 Z%27 fill=%27%231e6b37%27/%3E%3Cpath d=%27M0 52 Q24 44 64 52 L64 64 L0 64 Z%27 fill=%27%238a5a3b%27/%3E%3Ctext x=%2732%27 y=%2742%27 text-anchor=%27middle%27 font-size=%2730%27%3E🚜%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
@@ -155,11 +159,47 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
 .qbtn:active:not(:disabled){transform:scale(.97)}
 .qbtn:disabled{opacity:.45;cursor:default}
 
+.tool-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.hot-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--gold) 16%,var(--panel));
+  border:2px solid var(--gold);border-radius:12px;padding:5px 10px;
+  font-size:.82rem;margin-bottom:8px;
+}
+.hot-bar b{font-weight:600}
+.tool .hot-tag{position:absolute;top:3px;right:4px;font-size:.78rem;line-height:1}
+.tool{position:relative}
 .field{
   display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
   background:var(--soil2);padding:10px;border-radius:18px;
-  user-select:none;touch-action:manipulation;
+  user-select:none;touch-action:none;
 }
+.gh-wrap{margin-top:10px}
+.gh-buy{
+  width:100%;background:color-mix(in srgb,#65c6c4 18%,var(--panel));
+  border:2px dashed #4da8a6;border-radius:14px;padding:10px 12px;
+  color:var(--ink);font:inherit;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;gap:10px;text-align:left;
+}
+.gh-buy:hover:not(:disabled){border-style:solid}
+.gh-buy:disabled{opacity:.55;cursor:default}
+.gh-field{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  background:linear-gradient(135deg,color-mix(in srgb,#4da8a6 45%,var(--soil2)),color-mix(in srgb,#7fd6d4 28%,var(--soil2)));
+  padding:9px;border-radius:16px;border:2px solid #5bbab8;
+  user-select:none;touch-action:none;
+}
+.gh-label{font-size:.78rem;color:var(--muted);margin:0 4px 4px;display:flex;justify-content:space-between}
+.plot.gh{background:color-mix(in srgb,var(--soil) 82%,#3a8f8d)}
+.critter{position:absolute;top:2px;left:4px;font-size:1.55rem;animation:hop .4s ease-in-out infinite alternate;pointer-events:none}
+.guide-bar{
+  display:flex;align-items:center;gap:8px;justify-content:space-between;
+  background:color-mix(in srgb,var(--accent) 14%,var(--panel));
+  border:2px solid var(--accent);border-radius:12px;padding:7px 10px;
+  margin-bottom:8px;font-size:.82rem;
+}
+.guide-bar button{background:transparent;border:0;color:var(--ink);cursor:pointer;font-size:1rem;padding:2px 6px}
+.qbtn.auto-on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
 .plot{
   aspect-ratio:1;border:0;border-radius:12px;background:var(--soil);
   font:inherit;color:#fff;cursor:pointer;position:relative;
@@ -419,16 +459,28 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
   </div>
 
   <div class="event" id="event" aria-live="polite"><span class="e" id="evE"></span><span id="evT"></span></div>
+  <div class="hot-bar" id="hotBar"></div>
+  <div class="guide-bar" id="guideBar" style="display:none"><span id="guideTxt"></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
 
+  <div class="tool-head">
+    <small class="hint" style="margin:0">Tohumlar & Sulama</small>
+    <div class="seg" role="group" aria-label="Tohum filtresi">
+      <button id="tfAll" class="on">Tümü</button>
+      <button id="tfTop">Son Açılanlar</button>
+      <button id="tfHot">🔥 Gözdeler</button>
+    </div>
+  </div>
   <div class="tools" id="tools"></div>
 
-  <div class="quickbar">
+  <div class="quickbar" id="quickbar">
     <button class="qbtn" id="qHarvest">🌾 Tümünü Topla</button>
     <button class="qbtn" id="qPlant">🌱 Boşlara Ek</button>
     <button class="qbtn" id="qWater">💧 Hepsini Sula</button>
+    <button class="qbtn" id="qAuto" style="display:none">🤖 Kâhya: Açık</button>
   </div>
 
   <div class="field" id="field"></div>
+  <div class="gh-wrap" id="ghWrap"></div>
 
   <div id="msg" aria-live="polite">Hoş geldin! Buğday ekerek başla.</div>
 
@@ -468,7 +520,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
       <button class="card animal-btn" id="cow"></button>
       <button class="card animal-btn" id="bee"></button>
     </div>
-    <div class="sec-head"><h2>Atölye Tarifleri</h2></div>
+    <div class="sec-head">
+      <h2>Atölye Tarifleri</h2>
+      <div class="seg" role="group" aria-label="Tarif filtresi">
+        <button id="rfAll" class="on">Tümü</button>
+        <button id="rfCan">Üretilebilenler</button>
+      </div>
+    </div>
     <div class="stack" id="recipes"></div>
   </section>
 
@@ -527,7 +585,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
       <button class="sell danger" id="btnReset">Oyunu Sıfırla</button>
     </div>
     <div class="about-box">
-      <small>Hakkında · v1.2</small>
+      <small>Hakkında · v1.3</small>
       <div class="powered-sig">Powered by Alper Karaca</div>
     </div>
   </div>
@@ -598,6 +656,7 @@ const UP={
   coop:{n:"Kümes & Ahır",e:"🏠",d:"Tavuk, inek ve arı birikme kapasitesini kademe başına +3 artırır",max:5,base:350,lv:2},
   irrig:{n:"Sulama Sistemi",e:"🚿",d:"Ekilen ürün kademe başına %25 ihtimalle sulanmış başlar",max:3,base:500,lv:3},
   barn:{n:"Ambar",e:"🧺",d:"Çift hasat şansı +%6",max:4,base:700,lv:4},
+  auto:{n:"Çiftlik Kâhyası",e:"🤖",d:"Olgun ekinleri otomatik toplar; Sv 2+ seçili tohumu yeniden eker",max:3,base:1000,lv:4},
   stand:{n:"Pazar Tezgâhı",e:"🛒",d:"Tarla ürünü pazar fiyatı +%8",max:3,base:900,lv:5},
   care:{n:"Hayvan Bakımı",e:"🐾",d:"Tavuk, inek ve arılar %12 daha hızlı üretir",max:4,base:1200,lv:6},
   craft:{n:"Usta Şef",e:"👨‍🍳",d:"İşlenmiş ürün pazar satışı +%10",max:4,base:1800,lv:7},
@@ -686,12 +745,12 @@ function defaultState(){
     cow:{own:false,milk:0,last:0},
     bee:{own:false,honey:0,last:0},
     nextEv:now+30000,
-    up:{fert:0,price:0,call:0,xp:0,coop:0,irrig:0,barn:0,stand:0,care:0,craft:0,luck:0,fund:0},
+    up:{fert:0,price:0,call:0,xp:0,coop:0,irrig:0,barn:0,auto:0,stand:0,care:0,craft:0,luck:0,fund:0},
     quests:[],set:0,nextBulk:now+60000,
     prod:{egg:0,milk:0,honey:0,omelet:0,butter:0,cheese:0,cake:0,gozleme:0,icecream:0,honeycake:0,parfait:0,pie:0},
     season:0,seasonUntil:now+SEASON_DUR,
     stats:{harvested:0,earned:0,deals:0,crows:0,crafted:0,maxSale:0},
-    ach:{},achTier:{lvl:0,harv:0,craft:0,deal:0,earn:0,evo:0},daily:{streak:0,lastClaim:0},sellMode:"all",tab:"market",muted:false,musicOn:true,theme:"auto",lastSeen:now,lastPass:now
+    ach:{},achTier:{lvl:0,harv:0,craft:0,deal:0,earn:0,evo:0},daily:{streak:0,lastClaim:0},gh:{own:false,plots:Array.from({length:4},()=>({crop:null,at:0,dur:0,wet:true}))},hot:[],toolFilter:"all",recFilter:"all",autoOn:true,guideDone:false,lastAuto:now,sellMode:"all",tab:"market",muted:false,musicOn:true,theme:"auto",lastSeen:now,lastPass:now
   };
 }
 
@@ -719,6 +778,11 @@ function hydrateState(raw){
   d.daily=Object.assign({},base.daily,src.daily||{});
   if(!Number.isFinite(d.daily.streak))d.daily.streak=0;
   if(!Number.isFinite(d.daily.lastClaim))d.daily.lastClaim=0;
+  d.gh=Object.assign({},base.gh,src.gh||{});
+  if(!Array.isArray(d.gh.plots)||d.gh.plots.length!==4)d.gh.plots=base.gh.plots;
+  d.hot=Array.isArray(src.hot)?src.hot:[];
+  if(typeof d.autoOn!=="boolean")d.autoOn=true;
+  if(!d.lastAuto)d.lastAuto=Date.now();
   Object.keys(d.achTier).forEach(k=>{d.achTier[k]=Number.isFinite(d.achTier[k])?d.achTier[k]:0});
   d.quests=Array.isArray(d.quests)?d.quests:[];
   if(!Number.isFinite(d.coins))d.coins=20;
@@ -863,19 +927,40 @@ const ico=x=>PROD[x]?PROD[x].e:CROPS[x].e;
 const pm=()=>1+.1*S.up.craft;
 const animalCap=()=>5+3*(S.up.coop||0);
 
+function fmtNum(n){
+  const v=Math.round(n||0);
+  if(v>=1e9)return (v/1e9).toFixed(v>=1e10?1:2).replace(".",",")+" Mr";
+  if(v>=1e6)return (v/1e6).toFixed(v>=1e7?1:2).replace(".",",")+" Mn";
+  if(v>=1e4)return (v/1e3).toFixed(v>=1e5?0:1).replace(".",",")+" B";
+  return v.toLocaleString("tr-TR");
+}
+function rollHot(){
+  const unlocked=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl());
+  const pool=[...unlocked];
+  const pick=[];
+  while(pick.length<2&&pool.length){
+    const idx=Math.floor(Math.random()*pool.length);
+    pick.push(pool.splice(idx,1)[0]);
+  }
+  S.hot=pick;
+}
 function seasonPriceMult(k){
   const sk=curSeason().k;
-  if(PROD[k]&&sk==="winter")return 1.25;
+  let m=1;
+  if(PROD[k]&&sk==="winter")m*=1.25;
   if(CROPS[k]){
-    if(sk==="summer"&&CROPS[k].sea==="summer")return 1.15;
-    if(sk==="autumn"&&CROPS[k].sea==="autumn")return 1.2;
+    if(sk==="summer"&&CROPS[k].sea==="summer")m*=1.15;
+    if(sk==="autumn"&&CROPS[k].sea==="autumn")m*=1.2;
   }
-  return 1;
+  if(S.hot&&S.hot.includes(k))m*=1.5;
+  return m;
 }
-function cropGrowSpeed(k){
+function cropGrowSpeed(k,isGh=false){
   const sk=curSeason().k;
   const sBonus=(sk==="summer"&&CROPS[k]&&CROPS[k].sea==="summer")?.75:1;
-  return (1-.08*S.up.fert)*growMult()*sBonus;
+  const bfly=(S.ev&&S.ev.k==="butterfly")?.5:1;
+  const ghBonus=isGh?.6:1;
+  return (1-.08*S.up.fert)*growMult()*sBonus*bfly*ghBonus;
 }
 const mult=()=>(S.ev&&S.ev.k==="fair"?1.3:1)*(1+.08*S.up.price)*incomeMult();
 const farmerPay=f=>Math.round(f.pay*mult()*seasonPriceMult(f.crop));
@@ -934,16 +1019,25 @@ function processOffline(){
 let toolList=[...Object.keys(CROPS),"water"];
 function buildTools(){
   toolsEl.innerHTML="";
-  toolList.forEach(k=>{
+  const L=lvl();
+  let list=toolList;
+  if(S.toolFilter==="top"){
+    const unlocked=Object.keys(CROPS).filter(k=>lvReq(k)<=L);
+    list=[...unlocked.slice(-7),"water"];
+  }else if(S.toolFilter==="hot"){
+    list=[...(S.hot||[]).filter(k=>CROPS[k]&&lvReq(k)<=L),"water"];
+  }
+  list.forEach(k=>{
     const b=document.createElement("button");b.className="tool";b.dataset.k=k;
-    if(k!=="water"&&lvl()<lvReq(k)){
+    if(k!=="water"&&L<lvReq(k)){
       b.disabled=true;
       b.innerHTML=`<span class="e">🔒</span>Sv ${lvReq(k)}<small>${CROPS[k].n}</small>`;
       toolsEl.appendChild(b);return;
     }
+    const isHot=k!=="water"&&S.hot&&S.hot.includes(k);
     b.innerHTML=k==="water"
       ?`<span class="e">💧</span>Sula<small>ücretsiz</small>`
-      :`<span class="e">${CROPS[k].e}</span>${CROPS[k].n}<small>🪙${CROPS[k].cost} → ${CROPS[k].sell}</small>`;
+      :`${isHot?`<span class="hot-tag" title="Günün Gözdesi +%50">🔥</span>`:""}<span class="e">${CROPS[k].e}</span>${CROPS[k].n}<small>🪙${fmtNum(CROPS[k].cost)} → ${fmtNum(CROPS[k].sell)}</small>`;
     b.onclick=()=>{S.tool=k;render();save()};
     toolsEl.appendChild(b);
   });
@@ -953,30 +1047,110 @@ function buildTools(){
 let cells=[],cellSig=[];
 let dragging=false,dragUsed=new Set();
 
+let ghCells=[],ghSig=[];
 function buildField(){
   field.innerHTML="";cellSig=[];
   cells=S.plots.map((_,i)=>{
-    const b=document.createElement("button");b.className="plot";
-    b.innerHTML=`<span class="e"></span><span class="lock-txt"></span><span class="bar" style="display:none"><i></i></span><span class="crow" style="display:none">🐦</span>`;
+    const b=document.createElement("button");b.className="plot";b.dataset.idx=i;
+    b.innerHTML=`<span class="e"></span><span class="lock-txt"></span><span class="bar" style="display:none"><i></i></span><span class="critter" style="display:none">🐦</span>`;
     b.addEventListener("pointerdown",e=>{
-      dragging=true;dragUsed=new Set([i]);
+      dragging=true;dragUsed=new Set(["f"+i]);
       clickPlot(i);
-    });
-    b.addEventListener("pointerenter",()=>{
-      if(dragging&&!dragUsed.has(i)){dragUsed.add(i);clickPlot(i,true)}
     });
     field.appendChild(b);
     return b;
   });
+  buildGreenhouse();
   applyTheme();
+}
+function buildGreenhouse(){
+  const wrap=$("ghWrap");ghCells=[];ghSig=[];
+  if(!S.gh.own){
+    wrap.innerHTML=`<button class="gh-buy" id="btnBuyGh"><div><b>🏡 Sera Kur (4 Özel Tarla)</b><br><small>%40 daha hızlı büyüme, otomatik sulama, kuzgun koruması ve +%25 çift hasat</small></div><span class="sell">🪙 1.500</span></button>`;
+    $("btnBuyGh").onclick=()=>{
+      if(S.coins<1500){sfx.err();say("Sera kurmak için 1.500 🪙 gerekiyor.");return}
+      S.coins-=1500;S.gh.own=true;sfx.levelup();confetti();
+      say("🏡 Sera kuruldu! Buradaki ekinler %40 daha hızlı büyür ve kuzgunlardan korunur.");
+      buildGreenhouse();render();save();
+    };
+    return;
+  }
+  wrap.innerHTML=`<div class="gh-label"><span>🏡 Sera (%40 hızlı · otomatik sulu · kuzgun korumalı)</span></div><div class="gh-field" id="ghField"></div>`;
+  const gf=$("ghField");
+  ghCells=S.gh.plots.map((_,i)=>{
+    const b=document.createElement("button");b.className="plot gh";b.dataset.gh=i;
+    b.innerHTML=`<span class="e"></span><span class="bar" style="display:none"><i></i></span>`;
+    b.addEventListener("pointerdown",()=>{
+      dragging=true;dragUsed=new Set(["g"+i]);
+      clickGh(i);
+    });
+    gf.appendChild(b);
+    return b;
+  });
+}
+window.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  const btn=el&&el.closest?el.closest(".plot"):null;
+  if(!btn)return;
+  if(btn.dataset.idx!==undefined){
+    const key="f"+btn.dataset.idx;
+    if(!dragUsed.has(key)){dragUsed.add(key);clickPlot(+btn.dataset.idx,true)}
+  }else if(btn.dataset.gh!==undefined){
+    const key="g"+btn.dataset.gh;
+    if(!dragUsed.has(key)){dragUsed.add(key);clickGh(+btn.dataset.gh,true)}
+  }
+});
+function clickGh(i,fromDrag=false){
+  const p=S.gh.plots[i];
+  if(!p.crop){
+    if(S.tool==="water"){if(!fromDrag)say("Sera zaten otomatik sulanıyor; bir tohum seç.");return}
+    const c=CROPS[S.tool];
+    if(S.coins<c.cost){if(!fromDrag){sfx.err();say(`${c.n} tohumu ${fmtNum(c.cost)} 🪙.`)}}
+    else{
+      S.coins-=c.cost;
+      Object.assign(p,{crop:S.tool,at:Date.now(),dur:c.t*1000*cropGrowSpeed(S.tool,true),wet:true});
+      sfx.plant();if(!fromDrag)say(`🏡 Seraya ${c.n} ekildi.`);
+    }
+  }else if(pct(p)>=1){
+    harvestGh(i,!fromDrag);
+  }else if(!fromDrag){
+    say("Seradaki ekin hızla büyüyor.");
+  }
+  checkAchs();render();save();
+}
+function harvestGh(i,announce=true){
+  const p=S.gh.plots[i],c=CROPS[p.crop];
+  const dbl=Math.random()<Math.min(.95,dblChance()+.25),qty=dbl?2:1;
+  S.inv[p.crop]=(S.inv[p.crop]||0)+qty;
+  S.stats.harvested+=qty;
+  pop(ghCells[i],dbl?`+2 ${c.e}✨`:`+1 ${c.e}`);
+  questProg("harvest",p.crop,1);
+  if(Math.random()<.05*S.up.luck){S.coins+=c.sell;S.stats.earned+=c.sell;pop(ghCells[i],"🍀 +"+fmtNum(c.sell)+" 🪙")}
+  Object.assign(p,{crop:null,wet:true});
+  if(announce){sfx.harvest();say(`🏡 Seradan ${c.e} ${c.n} toplandı.`)}
 }
 window.addEventListener("pointerup",()=>{dragging=false;dragUsed.clear()});
 window.addEventListener("pointercancel",()=>{dragging=false;dragUsed.clear()});
 
 function clickPlot(i,fromDrag=false){
   if(S.crow&&S.crow.i===i){
-    S.crow=null;S.stats.crows++;const xp=15,up=addXp(xp);
-    sfx.crow();pop(cells[i],"+15 XP");say(`🐦 Kuzgunu kovaladın! +${xp} XP. ${up}`);
+    const kind=S.crow.kind||"crow";
+    S.crow=null;
+    if(kind==="butterfly"){
+      S.ev={k:"butterfly",until:Date.now()+30000};
+      const up=addXp(25);sfx.levelup();pop(cells[i],"🦋 2× HIZ!");
+      say(`🦋 Altın Kelebek yakalandı! 30 sn boyunca 2× büyüme hızı +25 XP. ${up}`);
+    }else if(kind==="mole"){
+      const unlocked=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl());
+      const rk=unlocked[unlocked.length-1]||"wheat",qty=2+Math.floor(Math.random()*3);
+      S.inv[rk]=(S.inv[rk]||0)+qty;const up=addXp(20);
+      sfx.harvest();pop(cells[i],`+${qty} ${CROPS[rk].e}`);
+      say(`🦔 Köstebek kaçarken ${qty}× ${CROPS[rk].e} ${CROPS[rk].n} bıraktı! +20 XP. ${up}`);
+    }else{
+      S.stats.crows++;const xp=15,up=addXp(xp);
+      sfx.crow();pop(cells[i],"+15 XP");say(`🐦 Kuzgunu kovaladın! +${xp} XP. ${up}`);
+    }
     checkAchs();render();save();return;
   }
   const p=S.plots[i];
@@ -1030,6 +1204,7 @@ function harvestOne(i,announce=true){
 $("qHarvest").onclick=()=>{
   let cnt=0;
   S.plots.forEach((p,i)=>{if(p.open&&p.crop&&pct(p)>=1){harvestOne(i,false);cnt++}});
+  if(S.gh.own)S.gh.plots.forEach((p,i)=>{if(p.crop&&pct(p)>=1){harvestGh(i,false);cnt++}});
   if(cnt){sfx.harvest();say(`🌾 ${cnt} tarladan ürün toplandı!`);checkAchs();render();save()}
   else say("Henüz olgunlaşmış ürün yok.");
 };
@@ -1044,9 +1219,17 @@ $("qPlant").onclick=()=>{
       cnt++;
     }
   });
+  if(S.gh.own)S.gh.plots.forEach(p=>{
+    if(!p.crop&&S.coins>=c.cost){
+      S.coins-=c.cost;
+      Object.assign(p,{crop:S.tool,at:Date.now(),dur:c.t*1000*cropGrowSpeed(S.tool,true),wet:true});
+      cnt++;
+    }
+  });
   if(cnt){sfx.plant();say(`${c.e} ${cnt} boş tarlaya ${c.n} ekildi.`);render();save()}
   else say(S.coins<c.cost?`${c.n} için yeterli altın yok.`:"Boş açık tarla kalmadı.");
 };
+$("qAuto").onclick=()=>{S.autoOn=!S.autoOn;render();save()};
 $("qWater").onclick=()=>{
   const now=Date.now();let cnt=0;
   S.plots.forEach(p=>{
@@ -1118,6 +1301,7 @@ function tickEvents(now){
   if(now>=S.seasonUntil){
     S.season=(S.season+1)%SEASONS.length;
     S.seasonUntil=now+SEASON_DUR;
+    rollHot();buildTools();
     const cs=curSeason();
     say(`${cs.e} Mevsim değişti: ${cs.n}! ${cs.d}`);
     save();
@@ -1151,24 +1335,34 @@ function tickEvents(now){
     }
   }
   if(S.crow&&now>=S.crow.until){
-    const p=S.plots[S.crow.i];
-    if(p&&p.crop){say("🐦 Kuzgun ekinini yedi!");Object.assign(p,{crop:null,wet:false})}
+    if(!S.crow.kind||S.crow.kind==="crow"){
+      const p=S.plots[S.crow.i];
+      if(p&&p.crop){say("🐦 Kuzgun ekinini yedi!");Object.assign(p,{crop:null,wet:false})}
+    }
     S.crow=null;save();
   }
   if(S.ev&&now>=S.ev.until)S.ev=null;
   if(now>=S.nextEv){
-    S.nextEv=now+45000+Math.random()*45000;
+    S.nextEv=now+40000+Math.random()*40000;
     if(!S.ev&&!S.crow){
-      const r=Math.random(),grow=S.plots.map((p,i)=>p.open&&p.crop?i:-1).filter(i=>i>=0);
-      if(r<.4){
+      const r=Math.random();
+      const openIdx=S.plots.map((p,i)=>p.open?i:-1).filter(i=>i>=0);
+      const grow=S.plots.map((p,i)=>p.open&&p.crop?i:-1).filter(i=>i>=0);
+      if(r<.28){
         S.ev={k:"rain",until:now+15000};
         S.plots.forEach(p=>{if(p.crop&&!p.wet){p.at-=(p.dur-(now-p.at))*0.3;p.wet=true}});
         sfx.water();say("🌧️ Yağmur başladı, tüm ekinler sulandı!");
-      }else if(r<.7){
+      }else if(r<.52){
         S.ev={k:"fair",until:now+30000};
         say("🎪 Pazar günü! Satış fiyatları %30 yüksek.");
+      }else if(r<.7&&openIdx.length){
+        S.crow={i:openIdx[Math.floor(Math.random()*openIdx.length)],until:now+10000,kind:"butterfly"};
+        say("🦋 Altın Kelebek tarlaya kondu! Tıkla ve 2× hız kazan.");
+      }else if(r<.85&&openIdx.length){
+        S.crow={i:openIdx[Math.floor(Math.random()*openIdx.length)],until:now+9000,kind:"mole"};
+        say("🦔 Tarlada köstebek belirdi! Tıkla ve nadir ürün kap.");
       }else if(grow.length){
-        S.crow={i:grow[Math.floor(Math.random()*grow.length)],until:now+9000};
+        S.crow={i:grow[Math.floor(Math.random()*grow.length)],until:now+9000,kind:"crow"};
         say("🐦 Kuzgun bir ekine kondu! Hemen tıkla ve kovala.");
       }
     }
@@ -1229,12 +1423,13 @@ function maxCraftable(r){
   return Math.min(...Object.keys(r.need).map(x=>Math.floor((have(x)||0)/r.need[x])));
 }
 function renderRecipes(){
-  const s=JSON.stringify([S.prod,S.inv,S.season]);
+  const s=JSON.stringify([S.prod,S.inv,S.season,S.recFilter,S.hot]);
   if(s===recSig)return;recSig=s;
-  $("recipes").innerHTML=RECIPES.map((r,i)=>{
-    const p=PROD[r.k],mx=maxCraftable(r),val=Math.round(p.v*mult()*pm()*seasonPriceMult(r.k));
-    return `<div class="card"><span class="av">${p.e}</span><div class="info"><b>${p.n}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small>${Object.keys(r.need).map(x=>r.need[x]+"× "+ico(x)).join(" + ")} → 🪙 ${val}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
-  }).join("");
+  const rows=RECIPES.map((r,i)=>({r,i,mx:maxCraftable(r)})).filter(x=>S.recFilter!=="can"||x.mx>0);
+  $("recipes").innerHTML=rows.length?rows.map(({r,i,mx})=>{
+    const p=PROD[r.k],val=Math.round(p.v*mult()*pm()*seasonPriceMult(r.k));
+    return `<div class="card"><span class="av">${p.e}</span><div class="info"><b>${p.n}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small>${Object.keys(r.need).map(x=>r.need[x]+"× "+ico(x)).join(" + ")} → 🪙 ${fmtNum(val)}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
+  }).join(""):`<p class="hint">Şu an üretilebilecek tarif yok; önce malzeme topla.</p>`;
   $("recipes").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>craft(+b.dataset.i,1));
   $("recipes").querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>craft(+b.dataset.all,maxCraftable(RECIPES[+b.dataset.all])));
 }
@@ -1311,7 +1506,7 @@ function renderShop(){
   $("shop").innerHTML=Object.keys(UP).map(k=>{
     const u=UP[k],l=S.up[k],mx=l>=u.max;
     if((u.lv||1)>lvl())return `<div class="card"><span class="av">🔒</span><div class="info"><b>${u.n}</b><br><small>Sv ${u.lv} ile açılır</small></div></div>`;
-    return `<div class="card"><span class="av">${u.e}</span><div class="info"><b>${u.n} ${l}/${u.max}</b><br><small>${u.d}</small></div><button class="sell" data-k="${k}" ${mx||S.coins<upCost(k)?"disabled":""}>${mx?"Maks":"🪙 "+upCost(k)}<small>${mx?"":"Yükselt"}</small></button></div>`;
+    return `<div class="card"><span class="av">${u.e}</span><div class="info"><b>${u.n} ${l}/${u.max}</b><br><small>${u.d}</small></div><button class="sell" data-k="${k}" ${mx||S.coins<upCost(k)?"disabled":""}>${mx?"Maks":"🪙 "+fmtNum(upCost(k))}<small>${mx?"":"Yükselt"}</small></button></div>`;
   }).join("");
   $("shop").querySelectorAll(".sell").forEach(b=>b.onclick=()=>buyUp(b.dataset.k));
 }
@@ -1460,19 +1655,19 @@ function renderMarket(){
     sig=s;
     invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
       const cnt=S.inv[k]||0,unitP=Math.round(CROPS[k].sell*(0.7+.08*S.up.stand)*m*seasonPriceMult(k));
-      const lbl=S.sellMode==="one"||cnt<=1?`🪙${unitP}`:`🪙${unitP*cnt}`;
+      const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
       return `<button class="mk" data-k="${k}" ${cnt?"":"disabled"}>${CROPS[k].e} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join("");
     invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
       const cnt=S.prod[k],unitP=Math.round(PROD[k].v*m*pMult*seasonPriceMult(k));
-      const lbl=S.sellMode==="one"||cnt<=1?`🪙${unitP}`:`🪙${unitP*cnt}`;
+      const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
       return `<button class="mk" data-p="${k}">${PROD[k].e} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join(""));
     invEl.querySelectorAll(".mk").forEach(b=>b.onclick=()=>b.dataset.p?sellProd(b.dataset.p):sellMarket(b.dataset.k));
 
     farmEl.innerHTML=S.farmers.length?S.farmers.map((f,i)=>{
       const pay=farmerPay(f);
-      return `<div class="card${f.bulk?" bulk":""}"><span class="av">${f.e}</span><div class="info"><b>${f.n}</b><br><small>${f.q}× ${ico(f.crop)} ${nm(f.crop)} istiyor (Stok: ${have(f.crop)||0})</small><span class="left"><i></i></span></div><button class="sell" data-i="${i}" ${have(f.crop)>=f.q?"":"disabled"}>🪙 ${pay}<small>Sat</small></button></div>`;
+      return `<div class="card${f.bulk?" bulk":""}"><span class="av">${f.e}</span><div class="info"><b>${f.n}</b><br><small>${f.q}× ${ico(f.crop)} ${nm(f.crop)} istiyor (Stok: ${have(f.crop)||0})</small><span class="left"><i></i></span></div><button class="sell" data-i="${i}" ${have(f.crop)>=f.q?"":"disabled"}>🪙 ${fmtNum(pay)}<small>Sat</small></button></div>`;
     }).join(""):`<p class="hint">Çiftçiler yolda, birazdan gelecekler…</p>`;
     farmEl.querySelectorAll(".sell").forEach(b=>b.onclick=()=>sellTo(+b.dataset.i));
   }
@@ -1514,9 +1709,13 @@ function render(){
   if(S.ev){
     const s=Math.max(0,Math.ceil((S.ev.until-now)/1000));
     if(S.ev.k==="rain"){evE="🌧️";evT=`Yağmur yağıyor, ekinlerin sulandı (${s} sn)`}
+    else if(S.ev.k==="butterfly"){evE="🦋";evT=`Altın Kelebek bereketi: 2× büyüme hızı (${s} sn)`}
     else{evE="🎪";evT=`Pazar günü: satışlar %30 daha kazançlı (${s} sn)`}
   }else if(S.crow){
-    evE="🐦";evT=`Kuzgun tarlada! Tıkla ve kovala (${Math.max(0,Math.ceil((S.crow.until-now)/1000))} sn)`;
+    const s=Math.max(0,Math.ceil((S.crow.until-now)/1000));
+    if(S.crow.kind==="butterfly"){evE="🦋";evT=`Altın Kelebek tarlada! Tıkla ve 2× hız kazan (${s} sn)`}
+    else if(S.crow.kind==="mole"){evE="🦔";evT=`Köstebek tarlada! Tıkla ve nadir ürün kap (${s} sn)`}
+    else{evE="🐦";evT=`Kuzgun tarlada! Tıkla ve kovala (${s} sn)`}
   }
   $("event").classList.toggle("on",!!evE);$("evE").textContent=evE;$("evT").textContent=evT;
   document.body.classList.toggle("rain",!!(S.ev&&S.ev.k==="rain"));
@@ -1527,8 +1726,9 @@ function render(){
   // Quickbar enable states
   let ripeCnt=0,emptyCnt=0,dryCnt=0;
   S.plots.forEach((p,i)=>{
-    const el=cells[i];
+    const el=cells[i];if(!el)return;
     const hasCrow=!!(S.crow&&S.crow.i===i);
+    const cKind=hasCrow?(S.crow.kind||"crow"):"";
     let stage="",g=0;
     if(!p.open){stage="lock:"+unlockCost(i)}
     else if(p.crop){
@@ -1537,7 +1737,7 @@ function render(){
       if(g>=1)ripeCnt++;else if(!p.wet)dryCnt++;
     }else{stage="empty";emptyCnt++}
 
-    const key=`${stage}|${p.wet?1:0}|${hasCrow?1:0}`;
+    const key=`${stage}|${p.wet?1:0}|${cKind}`;
     if(cellSig[i]!==key){
       cellSig[i]=key;
       const eEl=el.children[0],lEl=el.children[1],barEl=el.children[2],crowEl=el.children[3];
@@ -1554,6 +1754,7 @@ function render(){
         eEl.textContent="";lEl.textContent="";barEl.style.display="none";
         el.setAttribute("aria-label","Boş tarla");
       }
+      crowEl.textContent=cKind==="butterfly"?"🦋":cKind==="mole"?"🦔":"🐦";
       crowEl.style.display=hasCrow?"block":"none";
       el.className=cls;
     }
@@ -1561,6 +1762,48 @@ function render(){
       el.children[2].firstChild.style.width=(g*100)+"%";
     }
   });
+
+  // Greenhouse cells render
+  if(S.gh.own){
+    S.gh.plots.forEach((p,i)=>{
+      const el=ghCells[i];if(!el)return;
+      let stage="empty",g=0;
+      if(p.crop){g=pct(p);stage=g>=1?"ripe:"+p.crop:(g>.5?"mid:"+p.crop:"seed:"+p.crop);if(g>=1)ripeCnt++}
+      else emptyCnt++;
+      if(ghSig[i]!==stage){
+        ghSig[i]=stage;
+        const eEl=el.children[0],barEl=el.children[1];
+        if(p.crop){
+          eEl.textContent=g>=1?CROPS[p.crop].e:g>.5?"🌿":"🌱";barEl.style.display="block";
+          el.className="plot gh wet"+(g>=1?" ripe":"");
+        }else{eEl.textContent="";barEl.style.display="none";el.className="plot gh"}
+      }
+      if(p.crop)el.children[1].firstChild.style.width=(g*100)+"%";
+    });
+  }else if($("btnBuyGh")){
+    $("btnBuyGh").disabled=S.coins<1500;
+  }
+
+  // Hot market banner & beginner guide
+  const hotTxt=(S.hot||[]).filter(k=>CROPS[k]).map(k=>`${CROPS[k].e} ${CROPS[k].n}`).join(" · ");
+  $("hotBar").innerHTML=hotTxt?`<span>🔥 <b>Günün Gözdesi (+%50 fiyat):</b> ${hotTxt}</span>`:`<span>🔥 Günün Gözdesi hazırlanıyor…</span>`;
+  const showGuide=!S.guideDone&&S.stats.harvested<5;
+  $("guideBar").style.display=showGuide?"flex":"none";
+  if(showGuide){
+    const step=S.stats.harvested===0?"1/3 · Tarlaya tıkla veya sürükleyerek tohum ek, sulayıp hızlandır.":S.stats.deals===0?"2/3 · Topladığın ürünleri Pazar sekmesindeki çiftçilere sat (pazardan daha kârlı!).":"3/3 · Sağ üstten 🎁 Günlük Bonus’unu al ve 🔥 Günün Gözdesi ürünlerini takip et!";
+    $("guideTxt").textContent="💡 "+step;
+  }
+
+  // Auto-harvester button
+  const hasAuto=S.up.auto>0;
+  $("qAuto").style.display=hasAuto?"flex":"none";
+  if(hasAuto){
+    $("qAuto").textContent=S.autoOn?"🤖 Kâhya: Açık":"🤖 Kâhya: Kapalı";
+    $("qAuto").classList.toggle("auto-on",S.autoOn);
+    $("quickbar").style.gridTemplateColumns="repeat(2,1fr)";
+  }else{
+    $("quickbar").style.gridTemplateColumns="repeat(3,1fr)";
+  }
 
   $("qHarvest").disabled=ripeCnt===0;
   $("qPlant").disabled=emptyCnt===0||S.tool==="water"||S.coins<CROPS[S.tool].cost;
@@ -1579,6 +1822,41 @@ function tick(){
     if(ticks>0){
       const gain=Math.round(8*S.up.fund*(1+lvl()/3)*incomeMult())*ticks;
       S.coins+=gain;S.stats.earned+=gain;S.lastPass=now;
+    }
+  }
+  if(S.up.auto>0&&S.autoOn){
+    const iv=S.up.auto===1?6000:S.up.auto===2?4000:2500;
+    if(now-(S.lastAuto||0)>=iv){
+      S.lastAuto=now;
+      let cap=S.up.auto===1?1:S.up.auto===2?2:4,did=false;
+      for(let i=0;i<S.plots.length&&cap>0;i++){
+        const p=S.plots[i];
+        if(p.open&&p.crop&&pct(p)>=1){harvestOne(i,false);cap--;did=true}
+      }
+      if(S.gh.own)for(let i=0;i<S.gh.plots.length&&cap>0;i++){
+        const p=S.gh.plots[i];
+        if(p.crop&&pct(p)>=1){harvestGh(i,false);cap--;did=true}
+      }
+      if(S.up.auto>=2&&S.tool!=="water"&&CROPS[S.tool]){
+        const c=CROPS[S.tool];let pCap=S.up.auto===2?2:4;
+        for(let i=0;i<S.plots.length&&pCap>0;i++){
+          const p=S.plots[i];
+          if(p.open&&!p.crop&&S.coins>=c.cost){
+            S.coins-=c.cost;const w=Math.random()<.25*S.up.irrig;
+            Object.assign(p,{crop:S.tool,at:now,dur:c.t*1000*cropGrowSpeed(S.tool)*(w?.7:1),wet:w});
+            pCap--;did=true;
+          }
+        }
+        if(S.gh.own)for(let i=0;i<S.gh.plots.length&&pCap>0;i++){
+          const p=S.gh.plots[i];
+          if(!p.crop&&S.coins>=c.cost){
+            S.coins-=c.cost;
+            Object.assign(p,{crop:S.tool,at:now,dur:c.t*1000*cropGrowSpeed(S.tool,true),wet:true});
+            pCap--;did=true;
+          }
+        }
+      }
+      if(did){checkAchs();save()}
     }
   }
   if(now>=S.nextBulk){spawnBulk();S.nextBulk=now+150000+Math.random()*120000;save()}
@@ -1603,6 +1881,27 @@ function setSellMode(m){
 }
 $("sell1").onclick=()=>setSellMode("one");
 $("sellAll").onclick=()=>setSellMode("all");
+
+function setToolFilter(f){
+  S.toolFilter=f;
+  $("tfAll").classList.toggle("on",f==="all");
+  $("tfTop").classList.toggle("on",f==="top");
+  $("tfHot").classList.toggle("on",f==="hot");
+  buildTools();render();save();
+}
+$("tfAll").onclick=()=>setToolFilter("all");
+$("tfTop").onclick=()=>setToolFilter("top");
+$("tfHot").onclick=()=>setToolFilter("hot");
+
+function setRecFilter(f){
+  S.recFilter=f;
+  $("rfAll").classList.toggle("on",f==="all");
+  $("rfCan").classList.toggle("on",f==="can");
+  render();save();
+}
+$("rfAll").onclick=()=>setRecFilter("all");
+$("rfCan").onclick=()=>setRecFilter("can");
+$("closeGuide").onclick=()=>{S.guideDone=true;render();save()};
 
 // Season pill click info
 $("seasonPill").onclick=()=>{const cs=curSeason();say(`${cs.e} ${cs.n}: ${cs.d}`)};
@@ -1723,10 +2022,12 @@ $("closeOffline").onclick=$("okOffline").onclick=()=>$("offlineModal").classList
 $("offlineModal").onclick=e=>{if(e.target===$("offlineModal"))$("offlineModal").classList.remove("on")};
 
 // Init
+if(!S.hot||!S.hot.length)rollHot();
 applyThemeMode();
 updateMuteUI();
-buildTools();
 buildField();
+setToolFilter(S.toolFilter||"all");
+setRecFilter(S.recFilter||"all");
 setSellMode(S.sellMode||"all");
 switchTab(S.tab||"market");
 processOffline();
