@@ -95,6 +95,11 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
 }
 .icon-btn:hover{border-color:var(--accent)}
 .icon-btn.off{opacity:.48}
+.icon-btn.gift-ready{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent);animation:pulse 1.1s ease-in-out infinite alternate}
+.streak-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 14px}
+.streak-day{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.2}
+.streak-day.past{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.streak-day.now{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--panel));font-weight:600}
 
 .status-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px;align-items:stretch}
 .lvl{
@@ -398,6 +403,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
     </div>
     <div class="hdr-right">
       <div class="coins" aria-live="polite">🪙 <span id="coins">0</span></div>
+      <button class="icon-btn" id="btnGift" aria-label="Günlük bonus" title="Günlük Bonus">🎁</button>
       <button class="icon-btn" id="btnMusic" aria-label="Arka plan müziğini aç veya kapat" title="Müzik">🎵</button>
       <button class="icon-btn" id="btnMute" aria-label="Ses efektlerini aç veya kapat" title="Ses Efektleri">🔊</button>
       <button class="icon-btn" id="btnSettings" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
@@ -520,9 +526,22 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
       <button class="sell danger" id="btnReset">Oyunu Sıfırla</button>
     </div>
     <div class="about-box">
-      <small>Hakkında</small>
+      <small>Hakkında · v1.1</small>
       <div class="powered-sig">Powered by Alper Karaca</div>
     </div>
+  </div>
+</div>
+
+<!-- Daily Bonus Modal -->
+<div class="modal-bg" id="dailyModal" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="dailyTitle">🎁 Günlük Çiftçi Bonusu</h3>
+      <button class="icon-btn" id="closeDaily" aria-label="Kapat">✕</button>
+    </div>
+    <p id="dailyDesc" style="margin:0 0 8px;font-size:.92rem;line-height:1.4"></p>
+    <div class="streak-grid" id="streakGrid"></div>
+    <button class="sell" id="btnClaimDaily" style="width:100%">🎁 Ödülü Al</button>
   </div>
 </div>
 
@@ -671,7 +690,7 @@ function defaultState(){
     prod:{egg:0,milk:0,honey:0,omelet:0,butter:0,cheese:0,cake:0,gozleme:0,icecream:0,honeycake:0,parfait:0,pie:0},
     season:0,seasonUntil:now+SEASON_DUR,
     stats:{harvested:0,earned:0,deals:0,crows:0,crafted:0,maxSale:0},
-    ach:{},achTier:{lvl:0,harv:0,craft:0,deal:0,earn:0,evo:0},sellMode:"all",tab:"market",muted:false,musicOn:true,theme:"auto",lastSeen:now,lastPass:now
+    ach:{},achTier:{lvl:0,harv:0,craft:0,deal:0,earn:0,evo:0},daily:{streak:0,lastClaim:0},sellMode:"all",tab:"market",muted:false,musicOn:true,theme:"auto",lastSeen:now,lastPass:now
   };
 }
 
@@ -696,6 +715,9 @@ function hydrateState(raw){
   Object.keys(d.stats).forEach(k=>{d.stats[k]=Number.isFinite(d.stats[k])?d.stats[k]:0});
   d.ach=Object.assign({},src.ach||{});
   d.achTier=Object.assign({},base.achTier,src.achTier||{});
+  d.daily=Object.assign({},base.daily,src.daily||{});
+  if(!Number.isFinite(d.daily.streak))d.daily.streak=0;
+  if(!Number.isFinite(d.daily.lastClaim))d.daily.lastClaim=0;
   Object.keys(d.achTier).forEach(k=>{d.achTier[k]=Number.isFinite(d.achTier[k])?d.achTier[k]:0});
   d.quests=Array.isArray(d.quests)?d.quests:[];
   if(!Number.isFinite(d.coins))d.coins=20;
@@ -1543,7 +1565,7 @@ function render(){
   $("qPlant").disabled=emptyCnt===0||S.tool==="water"||S.coins<CROPS[S.tool].cost;
   $("qWater").disabled=dryCnt===0;
 
-  renderMarket();renderAnimals();renderRecipes();renderQuests();renderShop();renderLand();renderEvo();renderBadges();
+  renderMarket();renderAnimals();renderRecipes();renderQuests();renderShop();renderLand();renderEvo();renderBadges();renderDailyBtn();
 }
 
 function tick(){
@@ -1637,6 +1659,63 @@ $("btnReset").onclick=()=>{
   sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
   $("settingsModal").classList.remove("on");
   render();save();say("Oyun sıfırlandı. Yeni çiftliğine hoş geldin!");
+};
+
+// Daily bonus logic (24h cooldown, 7-day escalating streak)
+const DAY_MS=86400000;
+function dailyStatus(){
+  const now=Date.now(),diff=now-(S.daily.lastClaim||0);
+  const ready=diff>=DAY_MS;
+  const expired=S.daily.lastClaim>0&&diff>=DAY_MS*2;
+  const nextDay=expired?1:((S.daily.streak%7)+1);
+  const L=lvl();
+  const coins=Math.round((80+L*35)*nextDay*incomeMult());
+  const xp=Math.round(25+L*15*nextDay);
+  const leftMs=Math.max(0,DAY_MS-diff);
+  return {ready,nextDay,coins,xp,leftMs};
+}
+function renderDailyBtn(){
+  const st=dailyStatus();
+  $("btnGift").classList.toggle("gift-ready",st.ready);
+}
+function openDailyModal(){
+  const st=dailyStatus();
+  const curDone=st.ready?st.nextDay-1:((S.daily.streak-1)%7)+1;
+  $("streakGrid").innerHTML=Array.from({length:7},(_,i)=>{
+    const d=i+1;
+    let cls="streak-day";
+    if(!st.ready&&d<=curDone)cls+=" past";
+    else if(st.ready&&d<st.nextDay)cls+=" past";
+    else if(st.ready&&d===st.nextDay)cls+=" now";
+    return `<div class="${cls}"><div>${d===7?"👑":"🎁"}</div><div>G${d}</div></div>`;
+  }).join("");
+  if(st.ready){
+    $("dailyDesc").innerHTML=`<b>${st.nextDay}. Gün Ödülü hazır!</b><br>Bugünkü sandıktan <b>+${st.coins.toLocaleString("tr-TR")} 🪙</b> ve <b>+${st.xp} XP</b> kazanacaksın.`;
+    $("btnClaimDaily").disabled=false;
+    $("btnClaimDaily").textContent="🎁 Ödülü Al";
+  }else{
+    const hrs=Math.floor(st.leftMs/3600000),mins=Math.floor((st.leftMs%3600000)/60000);
+    $("dailyDesc").innerHTML=`Bugünkü ödülünü aldın! Seri: <b>${S.daily.streak} gün</b>.<br>Sonraki sandık için kalan süre: <b>${hrs} sa ${mins} dk</b>.`;
+    $("btnClaimDaily").disabled=true;
+    $("btnClaimDaily").textContent="Yarın tekrar gel";
+  }
+  $("dailyModal").classList.add("on");
+}
+$("btnGift").onclick=openDailyModal;
+$("closeDaily").onclick=()=>$("dailyModal").classList.remove("on");
+$("dailyModal").onclick=e=>{if(e.target===$("dailyModal"))$("dailyModal").classList.remove("on")};
+$("btnClaimDaily").onclick=()=>{
+  const st=dailyStatus();if(!st.ready)return;
+  S.coins+=st.coins;S.stats.earned+=st.coins;
+  const expired=S.daily.lastClaim>0&&(Date.now()-S.daily.lastClaim)>=DAY_MS*2;
+  S.daily.streak=expired?1:(S.daily.streak+1);
+  S.daily.lastClaim=Date.now();
+  const up=addXp(st.xp);
+  sfx.levelup();confetti();
+  pop($("btnGift"),`+${st.coins} 🪙`);
+  say(`🎁 ${st.nextDay}. gün bonusu alındı: +${st.coins.toLocaleString("tr-TR")} 🪙, +${st.xp} XP! ${up}`);
+  $("dailyModal").classList.remove("on");
+  checkAchs();render();save();
 };
 
 $("closeOffline").onclick=$("okOffline").onclick=()=>$("offlineModal").classList.remove("on");
