@@ -199,6 +199,10 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
   margin-bottom:8px;font-size:.82rem;
 }
 .guide-bar button{background:transparent;border:0;color:var(--ink);cursor:pointer;font-size:1rem;padding:2px 6px}
+.tut-steps{display:grid;gap:8px;margin:10px 0 14px}
+.tut-step{display:flex;align-items:flex-start;gap:10px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 10px;font-size:.88rem;line-height:1.35}
+.tut-step .te{font-size:1.55rem;line-height:1;flex-shrink:0}
+.tut-step div>b:first-child{display:block;margin-bottom:2px}
 .qbtn.auto-on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
 .plot{
   aspect-ratio:1;border:0;border-radius:12px;background:var(--soil);
@@ -568,6 +572,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
       <button class="sell sec" id="modalMusic">Açık</button>
     </div>
     <div class="modal-row">
+      <span>Nasıl Oynanır?</span>
+      <button class="sell sec" id="btnShowTut">Rehberi Aç</button>
+    </div>
+    <div class="modal-row">
       <span>Ses Efektleri</span>
       <button class="sell sec" id="modalMute">Açık</button>
     </div>
@@ -585,9 +593,26 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
       <button class="sell danger" id="btnReset">Oyunu Sıfırla</button>
     </div>
     <div class="about-box">
-      <small>Hakkında · v1.3</small>
+      <small>Hakkında · v1.4</small>
       <div class="powered-sig">Powered by Alper Karaca</div>
     </div>
+  </div>
+</div>
+
+<!-- First-Time Welcome Tutorial Modal -->
+<div class="modal-bg" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="welTitle">🚜 Küçük Çiftlik’e Hoş Geldin!</h3>
+      <button class="icon-btn" id="closeWelcome" aria-label="Kapat">✕</button>
+    </div>
+    <p class="hint" style="margin:0 0 6px;font-size:.86rem">Başlamak çok kolay — sadece 3 adım:</p>
+    <div class="tut-steps">
+      <div class="tut-step"><span class="te">🌱</span><div><b>1. Ek ve Sula</b>Üstten bir tohum seçip kahverengi tarlalara tıkla (veya sürükle). Suladığında %30 daha hızlı büyür.</div></div>
+      <div class="tut-step"><span class="te">🧺</span><div><b>2. Topla ve Çiftçilere Sat</b>Olgunlaşan ürünleri topla. <b>Pazar</b> sekmesindeki çiftçiler pazardan daha fazla altın ve XP verir.</div></div>
+      <div class="tut-step"><span class="te">🏡</span><div><b>3. Çiftliğini Büyüt</b>Altınlarınla yeni tarlalar, hayvanlar, <b>Sera</b> ve yükseltmeler aç; her seviyede yeni ürünler keşfet!</div></div>
+    </div>
+    <button class="sell" id="okWelcome" style="width:100%">🚜 Çiftliğe Başla</button>
   </div>
 </div>
 
@@ -750,7 +775,7 @@ function defaultState(){
     prod:{egg:0,milk:0,honey:0,omelet:0,butter:0,cheese:0,cake:0,gozleme:0,icecream:0,honeycake:0,parfait:0,pie:0},
     season:0,seasonUntil:now+SEASON_DUR,
     stats:{harvested:0,earned:0,deals:0,crows:0,crafted:0,maxSale:0},
-    ach:{},achTier:{lvl:0,harv:0,craft:0,deal:0,earn:0,evo:0},daily:{streak:0,lastClaim:0},gh:{own:false,plots:Array.from({length:4},()=>({crop:null,at:0,dur:0,wet:true}))},hot:[],toolFilter:"all",recFilter:"all",autoOn:true,guideDone:false,lastAuto:now,sellMode:"all",tab:"market",muted:false,musicOn:true,theme:"auto",lastSeen:now,lastPass:now
+    ach:{},achTier:{lvl:0,harv:0,craft:0,deal:0,earn:0,evo:0},daily:{streak:0,lastClaim:0},gh:{own:false,plots:Array.from({length:4},()=>({crop:null,at:0,dur:0,wet:true}))},hot:[],toolFilter:"all",recFilter:"all",autoOn:true,guideDone:false,welcomed:false,lastAuto:now,sellMode:"all",tab:"market",muted:false,musicOn:true,theme:"auto",lastSeen:now,lastPass:now
   };
 }
 
@@ -782,6 +807,8 @@ function hydrateState(raw){
   if(!Array.isArray(d.gh.plots)||d.gh.plots.length!==4)d.gh.plots=base.gh.plots;
   d.hot=Array.isArray(src.hot)?src.hot:[];
   if(typeof d.autoOn!=="boolean")d.autoOn=true;
+  if(typeof src.welcomed==="boolean")d.welcomed=src.welcomed;
+  else if((d.xp||0)>0||(d.stats&&d.stats.harvested>0))d.welcomed=true;
   if(!d.lastAuto)d.lastAuto=Date.now();
   Object.keys(d.achTier).forEach(k=>{d.achTier[k]=Number.isFinite(d.achTier[k])?d.achTier[k]:0});
   d.quests=Array.isArray(d.quests)?d.quests:[];
@@ -1902,6 +1929,12 @@ function setRecFilter(f){
 $("rfAll").onclick=()=>setRecFilter("all");
 $("rfCan").onclick=()=>setRecFilter("can");
 $("closeGuide").onclick=()=>{S.guideDone=true;render();save()};
+function closeWelcomeModal(){
+  S.welcomed=true;$("welcomeModal").classList.remove("on");save();
+}
+$("closeWelcome").onclick=$("okWelcome").onclick=closeWelcomeModal;
+$("welcomeModal").onclick=e=>{if(e.target===$("welcomeModal"))closeWelcomeModal()};
+$("btnShowTut").onclick=()=>{$("settingsModal").classList.remove("on");$("welcomeModal").classList.add("on")};
 
 // Season pill click info
 $("seasonPill").onclick=()=>{const cs=curSeason();say(`${cs.e} ${cs.n}: ${cs.d}`)};
@@ -2030,6 +2063,7 @@ setToolFilter(S.toolFilter||"all");
 setRecFilter(S.recFilter||"all");
 setSellMode(S.sellMode||"all");
 switchTab(S.tab||"market");
+if(!S.welcomed){$("welcomeModal").classList.add("on")}
 processOffline();
 tick();
 render();
