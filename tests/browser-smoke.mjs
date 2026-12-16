@@ -380,9 +380,11 @@ async function main() {
       );
     }
 
-    // 1. Verify native ES module boundary, single init, welcome modal & Turkish HUD
-    if (!servedAssets.has("/src/core/rules.mjs")) {
-      throw new Error(`Expected /src/core/rules.mjs to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
+    // 1. Verify native ES module boundary (rules + actions), single init, welcome modal & Turkish HUD
+    for (const reqMod of ["/src/core/rules.mjs", "/src/core/actions.mjs"]) {
+      if (!servedAssets.has(reqMod)) {
+        throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
+      }
     }
     const initCheck = await cdp.evalExpr(`(() => {
       document.getElementById('okWelcome').click();
@@ -393,7 +395,8 @@ async function main() {
         welcomeOpen: document.getElementById('welcomeModal').classList.contains('on'),
         bootCount: boot.bootCount,
         activeLoop: boot.activeLoop,
-        hasRuleFn: typeof window.__KF__.rules?.cropMarketUnitPrice === 'function'
+        hasRuleFn: typeof window.__KF__.rules?.cropMarketUnitPrice === 'function',
+        hasActionFn: typeof window.__KF__.actions?.plantFieldPlot === 'function'
       };
     })()`);
     if (
@@ -402,7 +405,8 @@ async function main() {
       initCheck.welcomeOpen ||
       initCheck.bootCount !== 1 ||
       !initCheck.activeLoop ||
-      !initCheck.hasRuleFn
+      !initCheck.hasRuleFn ||
+      !initCheck.hasActionFn
     ) {
       throw new Error(`Unexpected init/module state: ${JSON.stringify(initCheck)}`);
     }

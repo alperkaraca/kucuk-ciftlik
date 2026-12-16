@@ -642,9 +642,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
+  if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1343,6 +1344,17 @@ const have=x=>PROD[x]?S.prod[x]:S.inv[x];
 const ico=x=>PROD[x]?PROD[x].e:CROPS[x].e;
 const pm=()=>rules.productCraftMultiplier(S);
 const animalCap=()=>rules.animalCapacity(S);
+const getActionCatalogs=()=>({crops:CROPS,products:PROD,seasons:SEASONS,upgrades:UP});
+function applyActionChanges(ch){
+  if(!ch)return;
+  if(ch.coins!==undefined)S.coins=ch.coins;
+  if(ch.plot)Object.assign(S.plots[ch.plot.index],ch.plot.patch);
+  if(ch.ghOwn!==undefined)S.gh.own=ch.ghOwn;
+  if(ch.ghPlot)Object.assign(S.gh.plots[ch.ghPlot.index],ch.ghPlot.patch);
+  if(ch.animal)Object.assign(S[ch.animal.key],ch.animal.patch);
+  if(ch.prod)S.prod[ch.prod.key]=ch.prod.value;
+  if(ch.upgrade)S.up[ch.upgrade.key]=ch.upgrade.level;
+}
 
 function fmtNum(n){
   const v=Math.round(n||0);
@@ -1472,8 +1484,12 @@ function buildGreenhouse(){
   if(!S.gh.own){
     wrap.innerHTML=`<button class="gh-buy" id="btnBuyGh"><div><b>🏡 Sera Kur (4 Özel Tarla)</b><br><small>%40 daha hızlı büyüme, otomatik sulama, kuzgun koruması ve +%25 çift hasat</small></div><span class="sell">🪙 1.500</span></button>`;
     $("btnBuyGh").onclick=()=>{
-      if(S.coins<1500){sfx.err();say("Sera kurmak için 1.500 🪙 gerekiyor.");return}
-      S.coins-=1500;S.gh.own=true;sfx.levelup();confetti();
+      const res=actions.buyGreenhouse(S);
+      if(!res.ok){
+        if(res.code==="INSUFFICIENT_COINS"){sfx.err();say("Sera kurmak için 1.500 🪙 gerekiyor.");}
+        return;
+      }
+      applyActionChanges(res.changes);sfx.levelup();confetti();
       say("🏡 Sera kuruldu! Buradaki ekinler %40 daha hızlı büyür ve kuzgunlardan korunur.");
       buildGreenhouse();render();save();
     };
@@ -1507,14 +1523,17 @@ window.addEventListener("pointermove",e=>{
 });
 function clickGh(i,fromDrag=false){
   const p=S.gh.plots[i];
+  if(!p)return;
   if(!p.crop){
     if(S.tool==="water"){if(!fromDrag)say("Sera zaten otomatik sulanıyor; bir tohum seç.");return}
-    const c=CROPS[S.tool];
-    if(S.coins<c.cost){if(!fromDrag){sfx.err();say(`${c.n} tohumu ${fmtNum(c.cost)} 🪙.`)}}
-    else{
-      S.coins-=c.cost;
-      Object.assign(p,{crop:S.tool,at:Date.now(),dur:c.t*1000*cropGrowSpeed(S.tool,true),wet:true});
+    const res=actions.plantGreenhousePlot(S,getActionCatalogs(),{plotIndex:i,cropKey:S.tool,nowMs:Date.now()});
+    if(res.ok){
+      applyActionChanges(res.changes);
+      const c=CROPS[res.data.cropKey];
       sfx.plant();if(!fromDrag)say(`🏡 Seraya ${c.n} ekildi.`);
+    }else if(res.code==="INSUFFICIENT_COINS"&&!fromDrag){
+      const c=CROPS[res.data.cropKey];
+      sfx.err();say(`${c.n} tohumu ${fmtNum(c.cost)} 🪙.`);
     }
   }else if(pct(p)>=1){
     harvestGh(i,!fromDrag);
@@ -1558,31 +1577,38 @@ function clickPlot(i,fromDrag=false){
     checkAchs();render();save();return;
   }
   const p=S.plots[i];
+  if(!p)return;
   if(!p.open){
     if(fromDrag)return;
-    const c=unlockCost(i),nx=S.plots.findIndex(q=>!q.open);
-    if(i!==nx){sfx.err();say("Tarlaları sırayla açman gerekiyor.");return}
-    if(S.coins>=c){S.coins-=c;p.open=true;sfx.coin();say("Yeni tarla açıldı! 🎉")}
-    else{sfx.err();say(`Bu tarla ${c} 🪙 — henüz yeterli paran yok.`)}
+    const res=actions.unlockFieldPlot(S,{plotIndex:i});
+    if(res.ok){
+      applyActionChanges(res.changes);
+      sfx.coin();say("Yeni tarla açıldı! 🎉");
+    }else if(res.code==="OUT_OF_ORDER_UNLOCK"){
+      sfx.err();say("Tarlaları sırayla açman gerekiyor.");return;
+    }else if(res.code==="INSUFFICIENT_COINS"){
+      sfx.err();say(`Bu tarla ${res.data.cost} 🪙 — henüz yeterli paran yok.`);
+    }
   }else if(!p.crop){
     if(S.tool==="water"){if(!fromDrag)say("Önce bir şey ek.");return}
-    const c=CROPS[S.tool];
-    if(S.coins<c.cost){
-      if(!fromDrag){
-        if(S.coins<5&&!S.plots.some(x=>x.crop)){S.coins+=10;say("Paran bitti! Küçük bir bahşiş: +10 🪙")}
-        else{sfx.err();say(`${c.n} tohumu ${c.cost} 🪙.`)}
-      }
-    }else{
-      S.coins-=c.cost;
-      const w=Math.random()<.25*S.up.irrig;
-      Object.assign(p,{crop:S.tool,at:Date.now(),dur:c.t*1000*cropGrowSpeed(S.tool)*(w?.7:1),wet:w});
+    const res=actions.plantFieldPlot(S,getActionCatalogs(),{plotIndex:i,cropKey:S.tool,nowMs:Date.now(),irrigationRoll:Math.random});
+    if(res.ok){
+      applyActionChanges(res.changes);
+      const c=CROPS[res.data.cropKey];
       sfx.plant();if(!fromDrag)say(`${c.n} ekildi.`);
+    }else if(res.code==="INSUFFICIENT_COINS"&&!fromDrag){
+      const c=CROPS[res.data.cropKey];
+      if(S.coins<5&&!S.plots.some(x=>x.crop)){S.coins+=10;say("Paran bitti! Küçük bir bahşiş: +10 🪙")}
+      else{sfx.err();say(`${c.n} tohumu ${c.cost} 🪙.`)}
     }
   }else if(pct(p)>=1){
     harvestOne(i,!fromDrag);
   }else if(S.tool==="water"&&!p.wet){
-    const left=p.dur-(Date.now()-p.at);p.at-=left*0.3;p.wet=true;
-    sfx.water();if(!fromDrag)say("Sulandı, daha hızlı büyüyecek.");
+    const res=actions.waterFieldPlot(S,{plotIndex:i,nowMs:Date.now()});
+    if(res.ok){
+      applyActionChanges(res.changes);
+      sfx.water();if(!fromDrag)say("Sulandı, daha hızlı büyüyecek.");
+    }
   }else if(!fromDrag){
     say("Henüz olgunlaşmadı.");
   }
@@ -1614,33 +1640,27 @@ $("qHarvest").onclick=()=>{
 };
 $("qPlant").onclick=()=>{
   if(S.tool==="water"){say("Toplu ekim için önce bir tohum seç.");return}
-  const c=CROPS[S.tool];let cnt=0;
-  S.plots.forEach(p=>{
-    if(p.open&&!p.crop&&S.coins>=c.cost){
-      S.coins-=c.cost;
-      const w=Math.random()<.25*S.up.irrig;
-      Object.assign(p,{crop:S.tool,at:Date.now(),dur:c.t*1000*cropGrowSpeed(S.tool)*(w?.7:1),wet:w});
-      cnt++;
-    }
-  });
-  if(S.gh.own)S.gh.plots.forEach(p=>{
-    if(!p.crop&&S.coins>=c.cost){
-      S.coins-=c.cost;
-      Object.assign(p,{crop:S.tool,at:Date.now(),dur:c.t*1000*cropGrowSpeed(S.tool,true),wet:true});
-      cnt++;
-    }
-  });
+  const c=CROPS[S.tool];if(!c)return;
+  const catalogs=getActionCatalogs();
+  let cnt=0;
+  for(let i=0;i<S.plots.length;i++){
+    const res=actions.plantFieldPlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:Date.now(),irrigationRoll:Math.random});
+    if(res.ok){applyActionChanges(res.changes);cnt++}
+  }
+  if(S.gh.own)for(let i=0;i<S.gh.plots.length;i++){
+    const res=actions.plantGreenhousePlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:Date.now()});
+    if(res.ok){applyActionChanges(res.changes);cnt++}
+  }
   if(cnt){sfx.plant();say(`${c.e} ${cnt} boş tarlaya ${c.n} ekildi.`);render();save()}
   else say(S.coins<c.cost?`${c.n} için yeterli altın yok.`:"Boş açık tarla kalmadı.");
 };
 $("qAuto").onclick=()=>{S.autoOn=!S.autoOn;render();save()};
 $("qWater").onclick=()=>{
   const now=Date.now();let cnt=0;
-  S.plots.forEach(p=>{
-    if(p.open&&p.crop&&!p.wet&&pct(p)<1){
-      const left=p.dur-(now-p.at);p.at-=left*0.3;p.wet=true;cnt++;
-    }
-  });
+  for(let i=0;i<S.plots.length;i++){
+    const res=actions.waterFieldPlot(S,{plotIndex:i,nowMs:now});
+    if(res.ok){applyActionChanges(res.changes);cnt++}
+  }
   if(cnt){sfx.water();say(`💧 ${cnt} tarla sulandı!`);render();save()}
   else say("Sulanacak büyüyen ekin yok.");
 };
@@ -1802,24 +1822,25 @@ function renderAnimals(){
   }
 }
 
-$("hen").onclick=()=>{
-  const h=S.hen;
-  if(!h.own){if(S.coins<150){sfx.err();say("Tavuk 150 🪙.");return}S.coins-=150;h.own=true;h.last=Date.now();sfx.coin();say("🐔 Tavuk çiftliğe katıldı!")}
-  else if(h.eggs){S.prod.egg+=h.eggs;sfx.harvest();pop($("hen"),`+${h.eggs} 🥚`);say(`🥚 ${h.eggs} yumurta toplandı.`);h.eggs=0;h.last=Date.now()}
+function handleAnimalClick(animalKey,meta){
+  const now=Date.now();
+  if(!S[animalKey].own){
+    const res=actions.buyAnimal(S,{animalKey,nowMs:now});
+    if(!res.ok){sfx.err();say(meta.needMsg);return}
+    applyActionChanges(res.changes);sfx.coin();say(meta.buyMsg);
+  }else{
+    const res=actions.collectAnimal(S,{animalKey,nowMs:now});
+    if(res.ok){
+      applyActionChanges(res.changes);
+      sfx.harvest();pop($(animalKey),`+${res.data.quantity} ${meta.icon}`);
+      say(`${meta.icon} ${res.data.quantity} ${meta.collectNoun} toplandı.`);
+    }
+  }
   checkAchs();render();save();
-};
-$("cow").onclick=()=>{
-  const c=S.cow;
-  if(!c.own){if(S.coins<400){sfx.err();say("İnek 400 🪙.");return}S.coins-=400;c.own=true;c.last=Date.now();sfx.coin();say("🐄 İnek çiftliğe katıldı!")}
-  else if(c.milk){S.prod.milk+=c.milk;sfx.harvest();pop($("cow"),`+${c.milk} 🥛`);say(`🥛 ${c.milk} süt toplandı.`);c.milk=0;c.last=Date.now()}
-  checkAchs();render();save();
-};
-$("bee").onclick=()=>{
-  const b=S.bee;
-  if(!b.own){if(S.coins<650){sfx.err();say("Arı Kovanı 650 🪙.");return}S.coins-=650;b.own=true;b.last=Date.now();sfx.coin();say("🐝 Arı kovanı kuruldu!")}
-  else if(b.honey){S.prod.honey+=b.honey;sfx.harvest();pop($("bee"),`+${b.honey} 🍯`);say(`🍯 ${b.honey} bal toplandı.`);b.honey=0;b.last=Date.now()}
-  checkAchs();render();save();
-};
+}
+$("hen").onclick=()=>handleAnimalClick("hen",{needMsg:"Tavuk 150 🪙.",buyMsg:"🐔 Tavuk çiftliğe katıldı!",icon:"🥚",collectNoun:"yumurta"});
+$("cow").onclick=()=>handleAnimalClick("cow",{needMsg:"İnek 400 🪙.",buyMsg:"🐄 İnek çiftliğe katıldı!",icon:"🥛",collectNoun:"süt"});
+$("bee").onclick=()=>handleAnimalClick("bee",{needMsg:"Arı Kovanı 650 🪙.",buyMsg:"🐝 Arı kovanı kuruldu!",icon:"🍯",collectNoun:"bal"});
 
 // Workshop
 let recSig="";
@@ -1913,8 +1934,10 @@ function renderShop(){
   $("shop").querySelectorAll(".sell").forEach(b=>b.onclick=()=>buyUp(b.dataset.k));
 }
 function buyUp(k){
-  const c=upCost(k);if(S.up[k]>=UP[k].max||S.coins<c)return;
-  S.coins-=c;S.up[k]++;sfx.coin();say(`${UP[k].e} ${UP[k].n} yükseltildi: seviye ${S.up[k]}.`);render();save();
+  const res=actions.buyUpgrade(S,getActionCatalogs(),{upgradeKey:k});
+  if(!res.ok)return;
+  applyActionChanges(res.changes);
+  sfx.coin();say(`${UP[k].e} ${UP[k].n} yükseltildi: seviye ${S.up[k]}.`);render();save();
 }
 
 const setPrice=()=>rules.landSetPrice(S.set);
@@ -2241,22 +2264,14 @@ function tick(){
         if(p.crop&&pct(p)>=1){harvestGh(i,false);cap--;did=true}
       }
       if(S.up.auto>=2&&S.tool!=="water"&&CROPS[S.tool]){
-        const c=CROPS[S.tool];let pCap=S.up.auto===2?2:4;
+        const catalogs=getActionCatalogs();let pCap=S.up.auto===2?2:4;
         for(let i=0;i<S.plots.length&&pCap>0;i++){
-          const p=S.plots[i];
-          if(p.open&&!p.crop&&S.coins>=c.cost){
-            S.coins-=c.cost;const w=Math.random()<.25*S.up.irrig;
-            Object.assign(p,{crop:S.tool,at:now,dur:c.t*1000*cropGrowSpeed(S.tool)*(w?.7:1),wet:w});
-            pCap--;did=true;
-          }
+          const res=actions.plantFieldPlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:now,irrigationRoll:Math.random});
+          if(res.ok){applyActionChanges(res.changes);pCap--;did=true}
         }
         if(S.gh.own)for(let i=0;i<S.gh.plots.length&&pCap>0;i++){
-          const p=S.gh.plots[i];
-          if(!p.crop&&S.coins>=c.cost){
-            S.coins-=c.cost;
-            Object.assign(p,{crop:S.tool,at:now,dur:c.t*1000*cropGrowSpeed(S.tool,true),wet:true});
-            pCap--;did=true;
-          }
+          const res=actions.plantGreenhousePlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:now});
+          if(res.ok){applyActionChanges(res.changes);pCap--;did=true}
         }
       }
       if(did){checkAchs();save()}
@@ -2504,6 +2519,7 @@ window.__KF__={
   getStorageStatus:()=>({storageBlocked,storageLoadError,lastSaveError}),
   getBootInfo:()=>({booted:!!window.__KF_BOOTED__,bootCount:window.__KF_BOOT_COUNT__||0,activeLoop:loopId!==null}),
   rules,
+  actions,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2519,7 +2535,8 @@ return window.__KF__;
 </script>
 <script type="module">
 import * as rules from "./src/core/rules.mjs";
-window.__KF_INIT_APP__(rules);
+import * as actions from "./src/core/actions.mjs";
+window.__KF_INIT_APP__(rules, actions);
 </script>
 </body>
 </html>
