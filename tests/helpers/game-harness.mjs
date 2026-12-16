@@ -1,0 +1,407 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+
+const ROOT = path.resolve(import.meta.dirname, "../..");
+
+export function createMulberry32(seed = 1337) {
+  let a = seed >>> 0;
+  return function nextRandom() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+class FakeClassList {
+  constructor(el) {
+    this._el = el;
+    this._set = new Set();
+  }
+  _syncFromString(str) {
+    this._set = new Set(String(str || "").trim().split(/\s+/).filter(Boolean));
+  }
+  _toString() {
+    return [...this._set].join(" ");
+  }
+  add(...cls) {
+    cls.forEach(c => { if (c) this._set.add(c); });
+  }
+  remove(...cls) {
+    cls.forEach(c => this._set.delete(c));
+  }
+  toggle(c, force) {
+    if (force === undefined) {
+      if (this._set.has(c)) { this._set.delete(c); return false; }
+      this._set.add(c); return true;
+    }
+    if (force) { this._set.add(c); return true; }
+    this._set.delete(c); return false;
+  }
+  contains(c) {
+    return this._set.has(c);
+  }
+}
+
+class FakeElement {
+  constructor(tagName, ownerDocument, id = "") {
+    this.tagName = String(tagName || "div").toUpperCase();
+    this.ownerDocument = ownerDocument;
+    this.id = id;
+    this.children = [];
+    this.parentNode = null;
+    this.dataset = {};
+    this.attributes = new Map();
+    this.style = {
+      setProperty(k, v) { this[k] = v; },
+      getPropertyValue(k) { return this[k] || ""; }
+    };
+    this.classList = new FakeClassList(this);
+    this.disabled = false;
+    this.value = "";
+    this.textContent = "";
+    this._innerHTML = "";
+    this.onclick = null;
+    this._listeners = new Map();
+    if (id) ownerDocument._registerId(id, this);
+  }
+
+  get className() {
+    return this.classList._toString();
+  }
+  set className(v) {
+    this.classList._syncFromString(v);
+  }
+  get firstChild() {
+    return this.children[0] || null;
+  }
+  get innerHTML() {
+    return this._innerHTML;
+  }
+  set innerHTML(html) {
+    this._innerHTML = String(html || "");
+    this.children = [];
+    parseSimpleFragment(this._innerHTML, this, this.ownerDocument);
+  }
+  insertAdjacentHTML(_pos, html) {
+    const chunk = String(html || "");
+    this._innerHTML += chunk;
+    parseSimpleFragment(chunk, this, this.ownerDocument);
+  }
+  appendChild(child) {
+    child.parentNode = this;
+    this.children.push(child);
+    if (child.id) this.ownerDocument._registerId(child.id, child);
+    return child;
+  }
+  remove() {
+    if (!this.parentNode) return;
+    const idx = this.parentNode.children.indexOf(this);
+    if (idx >= 0) this.parentNode.children.splice(idx, 1);
+    this.parentNode = null;
+  }
+  setAttribute(k, v) {
+    const val = String(v);
+    this.attributes.set(k, val);
+    if (k === "id") {
+      this.id = val;
+      this.ownerDocument._registerId(val, this);
+    } else if (k === "class") {
+      this.className = val;
+    } else if (k.startsWith("data-")) {
+      const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+      this.dataset[camel] = val;
+    } else if (k === "disabled") {
+      this.disabled = true;
+    }
+  }
+  getAttribute(k) {
+    return this.attributes.has(k) ? this.attributes.get(k) : null;
+  }
+  removeAttribute(k) {
+    this.attributes.delete(k);
+    if (k === "disabled") this.disabled = false;
+  }
+  addEventListener(type, fn) {
+    if (!this._listeners.has(type)) this._listeners.set(type, []);
+    this._listeners.get(type).push(fn);
+  }
+  click() {
+    if (this.disabled) return;
+    if (typeof this.onclick === "function") this.onclick({ target: this });
+    const fns = this._listeners.get("click") || [];
+    fns.forEach(fn => fn({ target: this }));
+  }
+  select() {}
+  getBoundingClientRect() {
+    return { left: 100, top: 100, width: 60, height: 60 };
+  }
+  closest(sel) {
+    let cur = this;
+    while (cur) {
+      if (matchesSimpleSelector(cur, sel)) return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  querySelectorAll(sel) {
+    const out = [];
+    const walk = node => {
+      for (const ch of node.children) {
+        if (matchesSimpleSelector(ch, sel)) out.push(ch);
+        walk(ch);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) {
+    return this.querySelectorAll(sel)[0] || null;
+  }
+}
+
+function matchesSimpleSelector(el, sel) {
+  const s = sel.trim();
+  if (s.includes(" ")) {
+    const parts = s.split(/\s+/);
+    const last = parts[parts.length - 1];
+    if (!matchesSimpleSelector(el, last)) return false;
+    let anc = el.parentNode;
+    let idx = parts.length - 2;
+    while (anc && idx >= 0) {
+      if (matchesSimpleSelector(anc, parts[idx])) idx--;
+      anc = anc.parentNode;
+    }
+    return idx < 0;
+  }
+  if (s.startsWith("#")) return el.id === s.slice(1);
+  if (s.startsWith(".")) return el.classList.contains(s.slice(1));
+  if (s.startsWith("[") && s.endsWith("]")) {
+    const attr = s.slice(1, -1);
+    return el.attributes.has(attr) || (attr.startsWith("data-") && attr.slice(5) in el.dataset);
+  }
+  return el.tagName === s.toUpperCase();
+}
+
+function parseSimpleFragment(html, parent, doc) {
+  const stack = [parent];
+  const tokenRe = /<(\/)?([a-zA-Z0-9-]+)([^>]*)>|([^<]+)/g;
+  const voidTags = new Set(["br", "hr", "img", "input", "meta", "link"]);
+  let m;
+  while ((m = tokenRe.exec(html)) !== null) {
+    const [, isClose, tag, attrs, text] = m;
+    const cur = stack[stack.length - 1];
+    if (text !== undefined) {
+      cur.textContent += text;
+      continue;
+    }
+    const lower = tag.toLowerCase();
+    if (isClose) {
+      if (stack.length > 1) stack.pop();
+      continue;
+    }
+    const el = new FakeElement(lower, doc);
+    const attrRe = /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+    let am;
+    while ((am = attrRe.exec(attrs || "")) !== null) {
+      const key = am[1];
+      const val = am[2] ?? am[3] ?? am[4] ?? "";
+      el.setAttribute(key, val);
+    }
+    cur.appendChild(el);
+    if (!voidTags.has(lower) && !attrs.trim().endsWith("/")) {
+      stack.push(el);
+    }
+  }
+}
+
+class FakeDocument {
+  constructor() {
+    this._byId = new Map();
+    this.hidden = false;
+    this.documentElement = new FakeElement("html", this);
+    this.body = new FakeElement("body", this);
+    this._listeners = new Map();
+    this._initStaticDom();
+  }
+  _registerId(id, el) {
+    this._byId.set(id, el);
+  }
+  _initStaticDom() {
+    const ids = [
+      "coins", "btnGift", "btnMusic", "btnMute", "btnSettings",
+      "lv", "xpi", "xpt", "seasonPill", "seaE", "seaN", "seaT",
+      "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "closeGuide",
+      "tfAll", "tfTop", "tfHot", "tools",
+      "quickbar", "qHarvest", "qPlant", "qWater", "qAuto",
+      "field", "ghWrap", "msg",
+      "bdgMarket", "bdgWork", "bdgQuests", "bdgShop",
+      "sell1", "sellAll", "inv", "farmers",
+      "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
+      "quests", "evo", "stats", "achs",
+      "land", "shop",
+      "settingsModal", "closeSettings", "modalMusic", "btnShowTut", "modalMute",
+      "saveBox", "btnExport", "btnImport", "saveStatus", "btnReset",
+      "welcomeModal", "closeWelcome", "okWelcome",
+      "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
+      "offlineModal", "closeOffline", "offBody", "okOffline"
+    ];
+    for (const id of ids) {
+      const el = new FakeElement("div", this, id);
+      this.body.appendChild(el);
+    }
+    for (const tab of ["market", "workshop", "quests", "shop"]) {
+      const btn = new FakeElement("button", this);
+      btn.className = "tab";
+      btn.setAttribute("data-tab", tab);
+      this.body.appendChild(btn);
+      const panel = new FakeElement("section", this, `tab-${tab}`);
+      panel.className = "panel-tab";
+      this.body.appendChild(panel);
+    }
+    for (const th of ["auto", "light", "dark"]) {
+      const b = new FakeElement("button", this);
+      b.setAttribute("data-th", th);
+      this.body.appendChild(b);
+    }
+  }
+  getElementById(id) {
+    return this._byId.get(id) || null;
+  }
+  createElement(tag) {
+    return new FakeElement(tag, this);
+  }
+  querySelectorAll(sel) {
+    return this.body.querySelectorAll(sel);
+  }
+  querySelector(sel) {
+    return this.body.querySelector(sel);
+  }
+  addEventListener(type, fn) {
+    if (!this._listeners.has(type)) this._listeners.set(type, []);
+    this._listeners.get(type).push(fn);
+  }
+  execCommand() { return true; }
+}
+
+export function createMemoryStorage(initial = {}, opts = {}) {
+  const store = new Map(Object.entries(initial));
+  const failOnSet = { value: !!opts.failOnSet };
+  const failOnRemove = { value: !!opts.failOnRemove };
+  return {
+    _store: store,
+    _failOnSet: failOnSet,
+    _failOnRemove: failOnRemove,
+    getItem(k) { return store.has(k) ? store.get(k) : null; },
+    setItem(k, v) {
+      if (failOnSet.value) {
+        const err = new Error("QuotaExceededError");
+        err.name = "QuotaExceededError";
+        throw err;
+      }
+      store.set(k, String(v));
+    },
+    removeItem(k) {
+      if (failOnRemove.value) {
+        const err = new Error("SecurityError");
+        err.name = "SecurityError";
+        throw err;
+      }
+      store.delete(k);
+    },
+    clear() { store.clear(); }
+  };
+}
+
+export function loadGame(options = {}) {
+  const htmlPath = options.htmlPath || path.join(ROOT, "index.html");
+  const html = fs.readFileSync(htmlPath, "utf8");
+  const match = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
+  if (!match) throw new Error(`Could not find inline <script> in ${htmlPath}`);
+  const scriptCode = match[1];
+
+  let now = options.startTime ?? 1_760_000_000_000;
+  const rng = options.random || createMulberry32(options.seed ?? 42);
+  const storage = options.storage || createMemoryStorage(options.initialStorage || {});
+  const doc = new FakeDocument();
+
+  const timers = new Map();
+  let nextTimerId = 1;
+
+  const RealDate = Date;
+  class MockDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(now);
+      else super(...args);
+    }
+    static now() { return now; }
+  }
+
+  const MathProxy = Object.create(Math);
+  MathProxy.random = () => rng();
+
+  const windowObj = {
+    innerWidth: 600,
+    innerHeight: 900,
+    document: doc,
+    localStorage: storage,
+    navigator: {},
+    addEventListener() {},
+    removeEventListener() {},
+    setInterval(fn, ms) {
+      const id = nextTimerId++;
+      timers.set(id, { type: "interval", fn, ms });
+      return id;
+    },
+    clearInterval(id) { timers.delete(id); },
+    setTimeout(fn, ms) {
+      const id = nextTimerId++;
+      timers.set(id, { type: "timeout", fn, ms });
+      return id;
+    },
+    clearTimeout(id) { timers.delete(id); }
+  };
+
+  const sandbox = {
+    window: windowObj,
+    self: windowObj,
+    globalThis: windowObj,
+    document: doc,
+    localStorage: storage,
+    navigator: windowObj.navigator,
+    console,
+    Date: MockDate,
+    Math: MathProxy,
+    setInterval: windowObj.setInterval,
+    clearInterval: windowObj.clearInterval,
+    setTimeout: windowObj.setTimeout,
+    clearTimeout: windowObj.clearTimeout,
+    btoa: str => Buffer.from(str, "binary").toString("base64"),
+    atob: str => Buffer.from(str, "base64").toString("binary"),
+    encodeURIComponent,
+    decodeURIComponent,
+    escape: str => globalThis.escape(str),
+    unescape: str => globalThis.unescape(str)
+  };
+  windowObj.Date = MockDate;
+  windowObj.Math = MathProxy;
+
+  const context = vm.createContext(sandbox);
+  vm.runInContext(scriptCode, context, { filename: htmlPath });
+
+  return {
+    window: windowObj,
+    document: doc,
+    storage,
+    kf: windowObj.__KF__,
+    get now() { return now; },
+    setTime(ts) { now = ts; },
+    advance(ms) { now += ms; return now; },
+    dispose() {
+      if (windowObj.__KF__?.api?.stopLoop) windowObj.__KF__.api.stopLoop();
+      timers.clear();
+    }
+  };
+}

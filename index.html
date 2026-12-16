@@ -757,15 +757,65 @@ const DYN_TRACKS=[
 ];
 const FARMERS=[{n:"Ayşe Teyze",e:"👩‍🌾",m:1.3},{n:"Hasan Usta",e:"👨‍🌾",m:1.5},{n:"Zeynep",e:"🧑‍🌾",m:1.2},{n:"Veli Amca",e:"👴",m:1.7},{n:"Elif",e:"👩‍🍳",m:1.4}];
 
-const N=16,START_OPEN=4,KEY="ciftlik-v1";
+const BASE_CROPS=Object.freeze(Object.fromEntries(Object.entries(CROPS).map(([k,v])=>[k,Object.freeze({...v})])));
+const BASE_PROD=Object.freeze(Object.fromEntries(Object.entries(PROD).map(([k,v])=>[k,Object.freeze({...v})])));
+const BASE_RECIPES=Object.freeze(RECIPES.map(r=>Object.freeze({k:r.k,need:Object.freeze({...r.need})})));
+
+const N=16,START_OPEN=4,KEY="ciftlik-v1",SAVE_SCHEMA_VERSION=2;
+const UNSAFE_KEYS=new Set(["__proto__","constructor","prototype"]);
+const VALID_TABS=new Set(["market","workshop","quests","shop"]);
+const VALID_SELL_MODES=new Set(["one","all"]);
+const VALID_TOOL_FILTERS=new Set(["all","top","hot"]);
+const VALID_REC_FILTERS=new Set(["all","can"]);
+const VALID_THEMES=new Set(["auto","light","dark"]);
+const VALID_EV_KINDS=new Set(["rain","fair","butterfly"]);
+const VALID_CROW_KINDS=new Set(["crow","butterfly","mole"]);
+const VALID_ACH_IDS=new Set(ACHS.map(a=>a.id));
+const VALID_TRACK_KEYS=new Set(DYN_TRACKS.map(t=>t.k));
 const $=id=>document.getElementById(id);
+
+function escHtml(v){
+  return String(v==null?"":v)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+
+function isPlainObject(v){
+  return v!==null&&typeof v==="object"&&!Array.isArray(v);
+}
+function hasUnsafeKeys(obj,depth=0){
+  if(depth>12||obj===null||typeof obj!=="object")return false;
+  if(Array.isArray(obj))return obj.some(item=>hasUnsafeKeys(item,depth+1));
+  const keys=Object.getOwnPropertyNames(obj);
+  for(let i=0;i<keys.length;i++){
+    const k=keys[i];
+    if(UNSAFE_KEYS.has(k))return true;
+    if(hasUnsafeKeys(obj[k],depth+1))return true;
+  }
+  return false;
+}
+function isSafeString(s,maxLen=80){
+  return typeof s==="string"&&s.length>0&&s.length<=maxLen&&!/[<>]/.test(s)&&!/[\x00-\x1f\x7f]/.test(s)&&!/(?:javascript:|data:text\/html|on\w+\s*=)/i.test(s);
+}
+function isFiniteNonNeg(n,max=1e15){
+  return typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=max;
+}
+function isFiniteInt(n,min=0,max=1e12){
+  return typeof n==="number"&&Number.isInteger(n)&&n>=min&&n<=max;
+}
 
 function defaultState(){
   const now=Date.now();
+  const inv={};
+  Object.keys(BASE_CROPS).forEach(k=>{inv[k]=0});
   return {
+    schemaVersion:SAVE_SCHEMA_VERSION,
     coins:20,tool:"wheat",
     plots:Array.from({length:N},(_,i)=>({open:i<START_OPEN,crop:null,at:0,dur:0,wet:false})),
-    gen:[],inv:{},farmers:[],next:0,xp:0,
+    gen:[],inv,farmers:[],next:0,xp:0,
     hen:{own:false,eggs:0,last:0},
     cow:{own:false,milk:0,last:0},
     bee:{own:false,honey:0,last:0},
@@ -779,61 +829,368 @@ function defaultState(){
   };
 }
 
-let S=defaultState();
-function hydrateState(raw){
-  const base=defaultState(),src=raw||{};
-  const d=Object.assign({},base,src);
-  if(!Array.isArray(d.plots)||d.plots.length<N)d.plots=base.plots;
-  d.gen=Array.isArray(d.gen)?d.gen:[];
-  d.gen.forEach(g=>{CROPS[g.k]=g});
-  d.inv=Object.assign({},src.inv||{});
-  Object.keys(CROPS).forEach(k=>{d.inv[k]=Number.isFinite(d.inv[k])?d.inv[k]:0});
-  d.farmers=Array.isArray(d.farmers)?d.farmers:[];
-  d.up=Object.assign({},base.up,src.up||{});
-  Object.keys(UP).forEach(k=>{d.up[k]=Number.isFinite(d.up[k])?d.up[k]:0});
-  d.hen=Object.assign({},base.hen,src.hen||{});
-  d.cow=Object.assign({},base.cow,src.cow||{});
-  d.bee=Object.assign({},base.bee,src.bee||{});
-  d.prod=Object.assign({},base.prod,src.prod||{});
-  Object.keys(d.prod).forEach(k=>{d.prod[k]=Number.isFinite(d.prod[k])?d.prod[k]:0});
-  d.stats=Object.assign({},base.stats,src.stats||{});
-  Object.keys(d.stats).forEach(k=>{d.stats[k]=Number.isFinite(d.stats[k])?d.stats[k]:0});
-  d.ach=Object.assign({},src.ach||{});
-  d.achTier=Object.assign({},base.achTier,src.achTier||{});
-  d.daily=Object.assign({},base.daily,src.daily||{});
-  if(!Number.isFinite(d.daily.streak))d.daily.streak=0;
-  if(!Number.isFinite(d.daily.lastClaim))d.daily.lastClaim=0;
-  d.gh=Object.assign({},base.gh,src.gh||{});
-  if(!Array.isArray(d.gh.plots)||d.gh.plots.length!==4)d.gh.plots=base.gh.plots;
-  d.hot=Array.isArray(src.hot)?src.hot:[];
-  if(typeof d.autoOn!=="boolean")d.autoOn=true;
-  if(typeof src.welcomed==="boolean")d.welcomed=src.welcomed;
-  else if((d.xp||0)>0||(d.stats&&d.stats.harvested>0))d.welcomed=true;
-  if(!d.lastAuto)d.lastAuto=Date.now();
-  Object.keys(d.achTier).forEach(k=>{d.achTier[k]=Number.isFinite(d.achTier[k])?d.achTier[k]:0});
-  d.quests=Array.isArray(d.quests)?d.quests:[];
-  if(!Number.isFinite(d.coins))d.coins=20;
-  if(!Number.isFinite(d.xp))d.xp=0;
-  if(!Number.isFinite(d.season))d.season=0;
-  if(!d.seasonUntil)d.seasonUntil=Date.now()+SEASON_DUR;
-  if(!d.lastSeen)d.lastSeen=Date.now();
-  if(!d.lastPass)d.lastPass=Date.now();
-  return d;
+function validateAndMigrateSave(raw){
+  if(!isPlainObject(raw))return {ok:false,error:"Kayıt nesnesi geçersiz."};
+  if(hasUnsafeKeys(raw))return {ok:false,error:"Kayıt içinde güvensiz alan adı bulundu."};
+
+  let migratedFrom=SAVE_SCHEMA_VERSION;
+  if(raw.schemaVersion===undefined){
+    migratedFrom=1;
+  }else if(raw.schemaVersion===1||raw.schemaVersion===2){
+    migratedFrom=raw.schemaVersion;
+  }else{
+    return {ok:false,error:"Desteklenmeyen kayıt sürümü."};
+  }
+
+  if(!Array.isArray(raw.plots))return {ok:false,error:"Tarla verisi eksik veya geçersiz."};
+  const setVal=raw.set===undefined?0:raw.set;
+  if(!isFiniteInt(setVal,0,1000))return {ok:false,error:"Arazi seti değeri geçersiz."};
+  const expectedPlots=16+4*Math.min(setVal,5);
+  if(raw.plots.length!==expectedPlots)return {ok:false,error:"Tarla sayısı arazi setiyle uyuşmuyor."};
+
+  if(raw.gen!==undefined&&!Array.isArray(raw.gen))return {ok:false,error:"Üretilmiş ürün listesi geçersiz."};
+  const rawGen=raw.gen||[];
+  if(rawGen.length>5000)return {ok:false,error:"Üretilmiş ürün sayısı sınırı aşıyor."};
+
+  const tempCrops={...BASE_CROPS};
+  const tempProd={...BASE_PROD};
+  const seenCropKeys=new Set(Object.keys(BASE_CROPS));
+  const seenProdKeys=new Set(Object.keys(BASE_PROD));
+  const cleanGen=[];
+  for(let i=0;i<rawGen.length;i++){
+    const g=rawGen[i];
+    if(!isPlainObject(g))return {ok:false,error:"Üretilmiş mahsul kaydı bozuk."};
+    if(typeof g.k!=="string"||!/^gen\d+$/.test(g.k)||seenCropKeys.has(g.k))return {ok:false,error:"Geçersiz veya yinelenen mahsul anahtarı."};
+    if(typeof g.pk!=="string"||!/^art\d+$/.test(g.pk)||seenProdKeys.has(g.pk))return {ok:false,error:"Geçersiz veya yinelenen atölye ürünü anahtarı."};
+    if(!isSafeString(g.n,80)||!isSafeString(g.pn,80))return {ok:false,error:"Üretilmiş ürün adı güvensiz veya geçersiz."};
+    if(!isSafeString(g.e,16))return {ok:false,error:"Üretilmiş mahsul simgesi geçersiz."};
+    const pe=g.pe===undefined?"🫙":g.pe;
+    if(!isSafeString(pe,16))return {ok:false,error:"Üretilmiş ürün simgesi geçersiz."};
+    if(!isFiniteNonNeg(g.cost)||g.cost<=0||!isFiniteNonNeg(g.sell)||g.sell<=0)return {ok:false,error:"Üretilmiş mahsul fiyatları geçersiz."};
+    if(!isFiniteNonNeg(g.t,86400)||g.t<=0)return {ok:false,error:"Üretilmiş mahsul büyüme süresi geçersiz."};
+    if(!isFiniteInt(g.lv,1,100000))return {ok:false,error:"Üretilmiş mahsul seviyesi geçersiz."};
+    if(!isFiniteNonNeg(g.pv)||g.pv<=0)return {ok:false,error:"Üretilmiş ürün değeri geçersiz."};
+
+    const rawNeed=g.need===undefined?{[g.k]:2,milk:1}:g.need;
+    if(!isPlainObject(rawNeed))return {ok:false,error:"Üretilmiş tarif malzemeleri geçersiz."};
+    const needKeys=Object.keys(rawNeed);
+    if(!needKeys.length||needKeys.length>10)return {ok:false,error:"Üretilmiş tarif malzeme sayısı geçersiz."};
+    const cleanNeed={};
+    for(let j=0;j<needKeys.length;j++){
+      const nk=needKeys[j],nv=rawNeed[nk];
+      const validRef=nk===g.k||Object.prototype.hasOwnProperty.call(tempCrops,nk)||Object.prototype.hasOwnProperty.call(tempProd,nk);
+      if(!validRef||!isFiniteInt(nv,1,1000))return {ok:false,error:"Üretilmiş tarif geçersiz malzeme içeriyor."};
+      cleanNeed[nk]=nv;
+    }
+    const cleanItem={k:g.k,n:g.n,e:g.e,cost:g.cost,sell:g.sell,t:g.t,lv:g.lv,pk:g.pk,pn:g.pn,pe,pv:g.pv,need:cleanNeed};
+    seenCropKeys.add(g.k);
+    seenProdKeys.add(g.pk);
+    tempCrops[g.k]=cleanItem;
+    tempProd[g.pk]={n:cleanItem.pn,e:cleanItem.pe,v:cleanItem.pv};
+    cleanGen.push(cleanItem);
+  }
+
+  const base=defaultState();
+  const coinsVal=raw.coins===undefined?base.coins:raw.coins;
+  if(!isFiniteNonNeg(coinsVal))return {ok:false,error:"Altın değeri geçersiz."};
+  const xpVal=raw.xp===undefined?base.xp:raw.xp;
+  if(!isFiniteNonNeg(xpVal))return {ok:false,error:"XP değeri geçersiz."};
+  const seasonVal=raw.season===undefined?0:raw.season;
+  if(!isFiniteInt(seasonVal,0,1000000))return {ok:false,error:"Mevsim değeri geçersiz."};
+
+  const tsFields=["seasonUntil","lastSeen","lastPass","lastAuto","next","nextEv","nextBulk"];
+  const cleanTs={};
+  for(let i=0;i<tsFields.length;i++){
+    const f=tsFields[i];
+    if(raw[f]===undefined){
+      cleanTs[f]=base[f];
+    }else{
+      if(!isFiniteNonNeg(raw[f]))return {ok:false,error:`Zaman damgası (${f}) geçersiz.`};
+      cleanTs[f]=raw[f];
+    }
+  }
+
+  const toolVal=raw.tool===undefined?"wheat":raw.tool;
+  if(typeof toolVal!=="string"||(toolVal!=="water"&&!Object.prototype.hasOwnProperty.call(tempCrops,toolVal))){
+    return {ok:false,error:"Seçili araç/tohum geçersiz."};
+  }
+
+  const cleanPlots=[];
+  for(let i=0;i<raw.plots.length;i++){
+    const p=raw.plots[i];
+    if(!isPlainObject(p)||typeof p.open!=="boolean"||typeof p.wet!=="boolean")return {ok:false,error:"Tarla kaydı bozuk."};
+    if(p.crop!==null&&(typeof p.crop!=="string"||!Object.prototype.hasOwnProperty.call(tempCrops,p.crop))){
+      return {ok:false,error:"Tarlada tanımsız ekin referansı var."};
+    }
+    if(!isFiniteNonNeg(p.at)||!isFiniteNonNeg(p.dur))return {ok:false,error:"Tarla büyüme zamanı geçersiz."};
+    cleanPlots.push({open:p.open,crop:p.crop,at:p.at,dur:p.dur,wet:p.wet});
+  }
+
+  let cleanGh=base.gh;
+  if(raw.gh!==undefined){
+    if(!isPlainObject(raw.gh)||typeof raw.gh.own!=="boolean"||!Array.isArray(raw.gh.plots)||raw.gh.plots.length!==4){
+      return {ok:false,error:"Sera verisi geçersiz."};
+    }
+    const ghPlots=[];
+    for(let i=0;i<4;i++){
+      const p=raw.gh.plots[i];
+      if(!isPlainObject(p)||typeof p.wet!=="boolean")return {ok:false,error:"Sera tarlası kaydı bozuk."};
+      if(p.crop!==null&&(typeof p.crop!=="string"||!Object.prototype.hasOwnProperty.call(tempCrops,p.crop))){
+        return {ok:false,error:"Serada tanımsız ekin referansı var."};
+      }
+      if(!isFiniteNonNeg(p.at)||!isFiniteNonNeg(p.dur))return {ok:false,error:"Sera büyüme zamanı geçersiz."};
+      ghPlots.push({crop:p.crop,at:p.at,dur:p.dur,wet:p.wet});
+    }
+    cleanGh={own:raw.gh.own,plots:ghPlots};
+  }
+
+  const cleanInv={};
+  Object.keys(tempCrops).forEach(k=>{cleanInv[k]=0});
+  if(raw.inv!==undefined){
+    if(!isPlainObject(raw.inv))return {ok:false,error:"Envanter verisi geçersiz."};
+    const invKeys=Object.keys(raw.inv);
+    for(let i=0;i<invKeys.length;i++){
+      const k=invKeys[i],v=raw.inv[k];
+      if(!Object.prototype.hasOwnProperty.call(tempCrops,k)||!isFiniteNonNeg(v))return {ok:false,error:"Envanterde geçersiz ürün veya miktar var."};
+      cleanInv[k]=v;
+    }
+  }
+
+  const cleanProd={};
+  Object.keys(tempProd).forEach(k=>{cleanProd[k]=0});
+  if(raw.prod!==undefined){
+    if(!isPlainObject(raw.prod))return {ok:false,error:"Atölye stok verisi geçersiz."};
+    const prodKeys=Object.keys(raw.prod);
+    for(let i=0;i<prodKeys.length;i++){
+      const k=prodKeys[i],v=raw.prod[k];
+      if(!Object.prototype.hasOwnProperty.call(tempProd,k)||!isFiniteNonNeg(v))return {ok:false,error:"Atölye stoğunda geçersiz ürün veya miktar var."};
+      cleanProd[k]=v;
+    }
+  }
+
+  const cleanUp={...base.up};
+  if(raw.up!==undefined){
+    if(!isPlainObject(raw.up))return {ok:false,error:"Yükseltme verisi geçersiz."};
+    const upKeys=Object.keys(raw.up);
+    for(let i=0;i<upKeys.length;i++){
+      const k=upKeys[i],v=raw.up[k];
+      if(!Object.prototype.hasOwnProperty.call(UP,k)||!isFiniteInt(v,0,UP[k].max))return {ok:false,error:"Geçersiz yükseltme değeri."};
+      cleanUp[k]=v;
+    }
+  }
+
+  function validateAnimal(obj,resKey,def){
+    if(obj===undefined)return {...def};
+    if(!isPlainObject(obj)||typeof obj.own!=="boolean"||!isFiniteNonNeg(obj[resKey])||!isFiniteNonNeg(obj.last))return null;
+    return {own:obj.own,[resKey]:obj[resKey],last:obj.last};
+  }
+  const cleanHen=validateAnimal(raw.hen,"eggs",base.hen);
+  const cleanCow=validateAnimal(raw.cow,"milk",base.cow);
+  const cleanBee=validateAnimal(raw.bee,"honey",base.bee);
+  if(!cleanHen||!cleanCow||!cleanBee)return {ok:false,error:"Hayvan verisi geçersiz."};
+
+  const cleanFarmers=[];
+  if(raw.farmers!==undefined){
+    if(!Array.isArray(raw.farmers)||raw.farmers.length>50)return {ok:false,error:"Çiftçi sipariş listesi geçersiz."};
+    for(let i=0;i<raw.farmers.length;i++){
+      const f=raw.farmers[i];
+      if(!isPlainObject(f))return {ok:false,error:"Çiftçi siparişi bozuk."};
+      if(!isSafeString(f.n,60)||!isSafeString(f.e,16))return {ok:false,error:"Çiftçi adı veya simgesi güvensiz."};
+      const hasCropRef=typeof f.crop==="string"&&(Object.prototype.hasOwnProperty.call(tempCrops,f.crop)||Object.prototype.hasOwnProperty.call(tempProd,f.crop));
+      if(!hasCropRef)return {ok:false,error:"Çiftçi siparişinde tanımsız ürün referansı var."};
+      if(!isFiniteInt(f.q,1,100000)||!isFiniteNonNeg(f.pay)||f.pay<=0||!isFiniteNonNeg(f.dur)||f.dur<=0||!isFiniteNonNeg(f.until)){
+        return {ok:false,error:"Çiftçi siparişi sayısal değerleri geçersiz."};
+      }
+      if(f.bulk!==undefined&&typeof f.bulk!=="boolean")return {ok:false,error:"Çiftçi sipariş türü geçersiz."};
+      const item={n:f.n,e:f.e,crop:f.crop,q:f.q,pay:f.pay,dur:f.dur,until:f.until};
+      if(f.bulk)item.bulk=true;
+      cleanFarmers.push(item);
+    }
+  }
+
+  const cleanQuests=[];
+  if(raw.quests!==undefined){
+    if(!Array.isArray(raw.quests)||raw.quests.length>20)return {ok:false,error:"Görev listesi geçersiz."};
+    for(let i=0;i<raw.quests.length;i++){
+      const q=raw.quests[i];
+      if(!isPlainObject(q)||(q.t!=="harvest"&&q.t!=="deal"&&q.t!=="earn"))return {ok:false,error:"Görev kaydı geçersiz."};
+      if(q.t==="harvest"&&(typeof q.k!=="string"||!Object.prototype.hasOwnProperty.call(tempCrops,q.k))){
+        return {ok:false,error:"Görevde tanımsız mahsul referansı var."};
+      }
+      if(!isFiniteInt(q.n,1,1e9)||!isFiniteNonNeg(q.p)||!isFiniteNonNeg(q.r))return {ok:false,error:"Görev sayıları geçersiz."};
+      const qItem={t:q.t,n:q.n,p:q.p,r:q.r};
+      if(q.t==="harvest")qItem.k=q.k;
+      cleanQuests.push(qItem);
+    }
+  }
+
+  const cleanStats={...base.stats};
+  if(raw.stats!==undefined){
+    if(!isPlainObject(raw.stats))return {ok:false,error:"İstatistik verisi geçersiz."};
+    const stKeys=Object.keys(raw.stats);
+    for(let i=0;i<stKeys.length;i++){
+      const k=stKeys[i],v=raw.stats[k];
+      if(!Object.prototype.hasOwnProperty.call(base.stats,k)||!isFiniteNonNeg(v))return {ok:false,error:"İstatistik değeri geçersiz."};
+      cleanStats[k]=v;
+    }
+  }
+
+  const cleanAch={};
+  if(raw.ach!==undefined){
+    if(!isPlainObject(raw.ach))return {ok:false,error:"Başarım verisi geçersiz."};
+    const aKeys=Object.keys(raw.ach);
+    for(let i=0;i<aKeys.length;i++){
+      const k=aKeys[i],v=raw.ach[k];
+      if(!VALID_ACH_IDS.has(k)||!(v===true||isFiniteNonNeg(v)))return {ok:false,error:"Geçersiz başarım kaydı."};
+      cleanAch[k]=v;
+    }
+  }
+
+  const cleanAchTier={...base.achTier};
+  if(raw.achTier!==undefined){
+    if(!isPlainObject(raw.achTier))return {ok:false,error:"Kademeli başarım verisi geçersiz."};
+    const tKeys=Object.keys(raw.achTier);
+    for(let i=0;i<tKeys.length;i++){
+      const k=tKeys[i],v=raw.achTier[k];
+      if(!VALID_TRACK_KEYS.has(k)||!isFiniteInt(v,0,10000))return {ok:false,error:"Geçersiz başarım kademesi."};
+      cleanAchTier[k]=v;
+    }
+  }
+
+  const cleanDaily={...base.daily};
+  if(raw.daily!==undefined){
+    if(!isPlainObject(raw.daily))return {ok:false,error:"Günlük bonus verisi geçersiz."};
+    if(raw.daily.streak!==undefined){
+      if(!isFiniteInt(raw.daily.streak,0,100000))return {ok:false,error:"Günlük bonus serisi geçersiz."};
+      cleanDaily.streak=raw.daily.streak;
+    }
+    if(raw.daily.lastClaim!==undefined){
+      if(!isFiniteNonNeg(raw.daily.lastClaim))return {ok:false,error:"Günlük bonus zamanı geçersiz."};
+      cleanDaily.lastClaim=raw.daily.lastClaim;
+    }
+  }
+
+  const cleanHot=[];
+  if(raw.hot!==undefined){
+    if(!Array.isArray(raw.hot)||raw.hot.length>10)return {ok:false,error:"Günün gözdesi verisi geçersiz."};
+    for(let i=0;i<raw.hot.length;i++){
+      if(typeof raw.hot[i]!=="string"||!Object.prototype.hasOwnProperty.call(tempCrops,raw.hot[i])){
+        return {ok:false,error:"Günün gözdesinde tanımsız mahsul var."};
+      }
+      cleanHot.push(raw.hot[i]);
+    }
+  }
+
+  let cleanEv=null;
+  if(raw.ev!==undefined&&raw.ev!==null){
+    if(!isPlainObject(raw.ev)||!VALID_EV_KINDS.has(raw.ev.k)||!isFiniteNonNeg(raw.ev.until))return {ok:false,error:"Etkinlik verisi geçersiz."};
+    cleanEv={k:raw.ev.k,until:raw.ev.until};
+  }
+
+  let cleanCrow=null;
+  if(raw.crow!==undefined&&raw.crow!==null){
+    if(!isPlainObject(raw.crow)||!isFiniteInt(raw.crow.i,0,cleanPlots.length-1)||!isFiniteNonNeg(raw.crow.until))return {ok:false,error:"Tarla olayı verisi geçersiz."};
+    const kind=raw.crow.kind===undefined?"crow":raw.crow.kind;
+    if(!VALID_CROW_KINDS.has(kind))return {ok:false,error:"Tarla olayı türü geçersiz."};
+    cleanCrow={i:raw.crow.i,until:raw.crow.until,kind};
+  }
+
+  const tabVal=raw.tab===undefined?"market":raw.tab;
+  const sellModeVal=raw.sellMode===undefined?"all":raw.sellMode;
+  const toolFilterVal=raw.toolFilter===undefined?"all":raw.toolFilter;
+  const recFilterVal=raw.recFilter===undefined?"all":raw.recFilter;
+  const themeVal=raw.theme===undefined?"auto":raw.theme;
+  if(!VALID_TABS.has(tabVal)||!VALID_SELL_MODES.has(sellModeVal)||!VALID_TOOL_FILTERS.has(toolFilterVal)||!VALID_REC_FILTERS.has(recFilterVal)||!VALID_THEMES.has(themeVal)){
+    return {ok:false,error:"Arayüz tercihleri geçersiz."};
+  }
+
+  const boolChecks=[["autoOn",true],["guideDone",false],["muted",false],["musicOn",true]];
+  const cleanBools={};
+  for(let i=0;i<boolChecks.length;i++){
+    const [bk,defv]=boolChecks[i];
+    if(raw[bk]===undefined)cleanBools[bk]=defv;
+    else if(typeof raw[bk]==="boolean")cleanBools[bk]=raw[bk];
+    else return {ok:false,error:`Geçersiz ayar değeri (${bk}).`};
+  }
+  let welcomedVal=false;
+  if(raw.welcomed!==undefined){
+    if(typeof raw.welcomed!=="boolean")return {ok:false,error:"Geçersiz ayar değeri (welcomed)."};
+    welcomedVal=raw.welcomed;
+  }else if(xpVal>0||cleanStats.harvested>0){
+    welcomedVal=true;
+  }
+
+  const state={
+    schemaVersion:SAVE_SCHEMA_VERSION,
+    coins:coinsVal,tool:toolVal,
+    plots:cleanPlots,gen:cleanGen,inv:cleanInv,farmers:cleanFarmers,
+    next:cleanTs.next,xp:xpVal,
+    hen:cleanHen,cow:cleanCow,bee:cleanBee,
+    nextEv:cleanTs.nextEv,up:cleanUp,quests:cleanQuests,set:setVal,
+    nextBulk:cleanTs.nextBulk,prod:cleanProd,
+    season:seasonVal,seasonUntil:cleanTs.seasonUntil,
+    stats:cleanStats,ach:cleanAch,achTier:cleanAchTier,daily:cleanDaily,
+    gh:cleanGh,hot:cleanHot,
+    toolFilter:toolFilterVal,recFilter:recFilterVal,
+    autoOn:cleanBools.autoOn,guideDone:cleanBools.guideDone,welcomed:welcomedVal,
+    lastAuto:cleanTs.lastAuto,sellMode:sellModeVal,tab:tabVal,
+    muted:cleanBools.muted,musicOn:cleanBools.musicOn,theme:themeVal,
+    lastSeen:cleanTs.lastSeen,lastPass:cleanTs.lastPass
+  };
+  if(cleanEv)state.ev=cleanEv;
+  if(cleanCrow)state.crow=cleanCrow;
+  return {ok:true,state,migratedFrom};
 }
 
+let toolList=[...Object.keys(CROPS),"water"];
+function rebuildCatalogs(genList){
+  Object.keys(CROPS).forEach(k=>{delete CROPS[k]});
+  Object.entries(BASE_CROPS).forEach(([k,v])=>{CROPS[k]={...v}});
+  Object.keys(PROD).forEach(k=>{delete PROD[k]});
+  Object.entries(BASE_PROD).forEach(([k,v])=>{PROD[k]={...v}});
+  RECIPES.length=0;
+  BASE_RECIPES.forEach(r=>{RECIPES.push({k:r.k,need:{...r.need}})});
+  (genList||[]).forEach(c=>{
+    const need={...(c.need||{[c.k]:2,milk:1})};
+    CROPS[c.k]={...c,need};
+    PROD[c.pk]={n:c.pn,e:c.pe||"🫙",v:c.pv};
+    if(!RECIPES.some(r=>r.k===c.pk))RECIPES.push({k:c.pk,need:{...need}});
+  });
+  toolList=[...Object.keys(CROPS),"water"];
+}
+
+let S=defaultState();
+let storageBlocked=false,storageLoadError=null;
 try{
   const r=localStorage.getItem(KEY);
-  if(r)S=hydrateState(JSON.parse(r));
-  else S=hydrateState(S);
-}catch(e){S=hydrateState(S)}
+  if(r!==null){
+    const parsed=JSON.parse(r);
+    const res=validateAndMigrateSave(parsed);
+    if(res.ok){
+      S=res.state;
+      rebuildCatalogs(S.gen);
+    }else{
+      storageBlocked=true;
+      storageLoadError=res.error;
+      S=defaultState();
+      rebuildCatalogs([]);
+    }
+  }else{
+    rebuildCatalogs([]);
+  }
+}catch(e){
+  storageBlocked=true;
+  storageLoadError="Kayıtlı veri okunamadı veya bozuk.";
+  S=defaultState();
+  rebuildCatalogs([]);
+}
 
 function applyGen(c){
   PROD[c.pk]={n:c.pn,e:c.pe||"🫙",v:c.pv};
   const need=c.need||{[c.k]:2,milk:1};
-  if(!RECIPES.some(r=>r.k===c.pk))RECIPES.push({k:c.pk,need});
+  if(!RECIPES.some(r=>r.k===c.pk))RECIPES.push({k:c.pk,need:{...need}});
   S.prod[c.pk]=S.prod[c.pk]||0;
 }
-S.gen.forEach(applyGen);
 
 // Web Audio API synthesized sound effects & cozy pastoral background music
 let actx=null,bgmBus=null,bgmTimer=null,bgmStep=0;
@@ -943,7 +1300,35 @@ const startOpen=s=>4+s;
 const T=l=>Math.round(50*Math.pow(l-1,2.5)*(l>6?1+(l-6)*1.5:1));
 const lvReq=k=>CROPS[k]?(CROPS[k].lv||1):1;
 function lvl(){let l=1;while(S.xp>=T(l+1))l++;return l}
-function save(){S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let lastSaveError=null,lastSaveErrAt=0;
+function reportPersistenceError(action,err){
+  lastSaveError=err;
+  const detail=err&&err.name?err.name:"Depolama hatası";
+  const msg=`⚠️ ${action} başarısız (${detail}): İlerleme tarayıcıya kaydedilemedi.`;
+  const now=Date.now();
+  if(now-lastSaveErrAt>3000||action!=="Otomatik kayıt"){
+    lastSaveErrAt=now;
+    if(typeof msgEl!=="undefined"&&msgEl)say(msg);
+  }
+  const st=$("saveStatus");
+  if(st)st.textContent=msg;
+}
+function save(opts){
+  const force=!!(opts&&opts.force);
+  S.schemaVersion=SAVE_SCHEMA_VERSION;
+  S.lastSeen=Date.now();
+  if(storageBlocked&&!force){
+    return {ok:false,blocked:true,error:new Error(storageLoadError||"Mevcut bozuk kayıt korunuyor.")};
+  }
+  try{
+    localStorage.setItem(KEY,JSON.stringify(S));
+    lastSaveError=null;
+    return {ok:true};
+  }catch(e){
+    reportPersistenceError((opts&&opts.label)||"Otomatik kayıt",e);
+    return {ok:false,error:e};
+  }
+}
 function say(t){msgEl.textContent=t}
 function unlockCost(i){return Math.round(40*Math.pow(1.5,Math.max(0,i-startOpen(S.set)))*(1+.5*S.set))}
 function pct(p){return p.dur>0?Math.min(1,Math.max(0,(Date.now()-p.at)/p.dur)):1}
@@ -1008,7 +1393,7 @@ function updateMuteUI(){
 // Offline catch-up
 function processOffline(){
   const now=Date.now(),away=now-(S.lastSeen||now);
-  if(away<30000)return;
+  if(away<30000)return {applied:false,away,lines:[]};
   const lines=[];
   const mins=Math.floor(away/60000);
   const readyCrops=S.plots.filter(p=>p.open&&p.crop&&pct(p)>=1).length;
@@ -1016,34 +1401,37 @@ function processOffline(){
 
   const careMult=1-.12*S.up.care,cap=animalCap();
   if(S.hen.own&&S.hen.eggs<cap){
-    const step=20000*careMult,add=Math.min(cap-S.hen.eggs,Math.floor((now-S.hen.last)/step));
+    const step=20000*careMult,elapsed=Math.max(0,now-S.hen.last),add=Math.min(cap-S.hen.eggs,Math.floor(elapsed/step));
     if(add>0){S.hen.eggs+=add;S.hen.last=S.hen.eggs>=cap?now:S.hen.last+add*step;lines.push(`🥚 Tavuğun ${add} yumurta bıraktı.`);}
   }
   if(S.cow.own&&S.cow.milk<cap){
-    const step=30000*careMult,add=Math.min(cap-S.cow.milk,Math.floor((now-S.cow.last)/step));
+    const step=30000*careMult,elapsed=Math.max(0,now-S.cow.last),add=Math.min(cap-S.cow.milk,Math.floor(elapsed/step));
     if(add>0){S.cow.milk+=add;S.cow.last=S.cow.milk>=cap?now:S.cow.last+add*step;lines.push(`🥛 İneğin ${add} süt biriktirdi.`);}
   }
   if(S.bee.own&&S.bee.honey<cap){
-    const step=35000*careMult,add=Math.min(cap-S.bee.honey,Math.floor((now-S.bee.last)/step));
+    const step=35000*careMult,elapsed=Math.max(0,now-S.bee.last),add=Math.min(cap-S.bee.honey,Math.floor(elapsed/step));
     if(add>0){S.bee.honey+=add;S.bee.last=S.bee.honey>=cap?now:S.bee.last+add*step;lines.push(`🍯 Arıların ${add} bal üretti.`);}
   }
   if(S.up.fund){
-    const ticks=Math.min(8640,Math.floor((now-(S.lastPass||now))/10000));
+    const elapsed=Math.max(0,now-(S.lastPass||now));
+    const ticks=Math.min(8640,Math.floor(elapsed/10000));
     if(ticks>0){
       const gain=Math.round(8*S.up.fund*(1+lvl()/3)*incomeMult())*ticks;
       S.coins+=gain;S.stats.earned+=gain;S.lastPass=now;
       lines.push(`🏦 Kooperatiften +${gain.toLocaleString("tr-TR")} 🪙 pasif gelir geldi.`);
     }
   }
+  S.lastSeen=now;
+  save({label:"Çevrimdışı ilerleme kaydı"});
   if(lines.length){
     const tStr=mins>=60?`${Math.floor(mins/60)} sa ${mins%60} dk`:`${Math.max(1,mins)} dk`;
-    $("offBody").innerHTML=`<b>${tStr}</b> boyunca yoktun, çiftlikte işler durmadı:<br><br>`+lines.join("<br>");
+    $("offBody").innerHTML=`<b>${escHtml(tStr)}</b> boyunca yoktun, çiftlikte işler durmadı:<br><br>`+lines.map(escHtml).join("<br>");
     $("offlineModal").classList.add("on");
   }
+  return {applied:true,away,lines};
 }
 
 // Tools
-let toolList=[...Object.keys(CROPS),"water"];
 function buildTools(){
   toolsEl.innerHTML="";
   const L=lvl();
@@ -1058,13 +1446,13 @@ function buildTools(){
     const b=document.createElement("button");b.className="tool";b.dataset.k=k;
     if(k!=="water"&&L<lvReq(k)){
       b.disabled=true;
-      b.innerHTML=`<span class="e">🔒</span>Sv ${lvReq(k)}<small>${CROPS[k].n}</small>`;
+      b.innerHTML=`<span class="e">🔒</span>Sv ${lvReq(k)}<small>${escHtml(CROPS[k].n)}</small>`;
       toolsEl.appendChild(b);return;
     }
     const isHot=k!=="water"&&S.hot&&S.hot.includes(k);
     b.innerHTML=k==="water"
       ?`<span class="e">💧</span>Sula<small>ücretsiz</small>`
-      :`${isHot?`<span class="hot-tag" title="Günün Gözdesi +%50">🔥</span>`:""}<span class="e">${CROPS[k].e}</span>${CROPS[k].n}<small>🪙${fmtNum(CROPS[k].cost)} → ${fmtNum(CROPS[k].sell)}</small>`;
+      :`${isHot?`<span class="hot-tag" title="Günün Gözdesi +%50">🔥</span>`:""}<span class="e">${escHtml(CROPS[k].e)}</span>${escHtml(CROPS[k].n)}<small>🪙${fmtNum(CROPS[k].cost)} → ${fmtNum(CROPS[k].sell)}</small>`;
     b.onclick=()=>{S.tool=k;render();save()};
     toolsEl.appendChild(b);
   });
@@ -1455,7 +1843,7 @@ function renderRecipes(){
   const rows=RECIPES.map((r,i)=>({r,i,mx:maxCraftable(r)})).filter(x=>S.recFilter!=="can"||x.mx>0);
   $("recipes").innerHTML=rows.length?rows.map(({r,i,mx})=>{
     const p=PROD[r.k],val=Math.round(p.v*mult()*pm()*seasonPriceMult(r.k));
-    return `<div class="card"><span class="av">${p.e}</span><div class="info"><b>${p.n}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small>${Object.keys(r.need).map(x=>r.need[x]+"× "+ico(x)).join(" + ")} → 🪙 ${fmtNum(val)}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
+    return `<div class="card"><span class="av">${escHtml(p.e)}</span><div class="info"><b>${escHtml(p.n)}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small>${Object.keys(r.need).map(x=>r.need[x]+"× "+escHtml(ico(x))).join(" + ")} → 🪙 ${fmtNum(val)}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
   }).join(""):`<p class="hint">Şu an üretilebilecek tarif yok; önce malzeme topla.</p>`;
   $("recipes").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>craft(+b.dataset.i,1));
   $("recipes").querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>craft(+b.dataset.all,maxCraftable(RECIPES[+b.dataset.all])));
@@ -1494,7 +1882,7 @@ function questProg(t,k,v){
 const qText=q=>q.t==="harvest"?`${CROPS[q.k].e} ${q.n} ${CROPS[q.k].n} hasat et`:q.t==="deal"?`${q.n} çiftçiye satış yap`:`Satışlardan ${q.n} 🪙 kazan`;
 let qSig="",stSig="",achSig="";
 function renderQuests(){
-  const h=S.quests.map(q=>`<div class="card"><div class="info"><b>${qText(q)}</b><br><small>${Math.min(q.p,q.n)}/${q.n} · Ödül: 🪙 ${q.r}</small><span class="left"><i style="width:${Math.min(100,q.p/q.n*100)}%"></i></span></div></div>`).join("");
+  const h=S.quests.map(q=>`<div class="card"><div class="info"><b>${escHtml(qText(q))}</b><br><small>${Math.min(q.p,q.n)}/${q.n} · Ödül: 🪙 ${q.r}</small><span class="left"><i style="width:${Math.min(100,q.p/q.n*100)}%"></i></span></div></div>`).join("");
   if(h!==qSig){qSig=h;$("quests").innerHTML=h}
 
   const ss=JSON.stringify(S.stats);
@@ -1611,7 +1999,7 @@ let evoSig="";
 function renderEvo(){
   const l=lvl(),nxt=l<10?10:l+1,k=l+"|"+S.gen.length;
   if(k===evoSig)return;evoSig=k;
-  const recent=S.gen.slice(-6).reverse().map(c=>`${c.e} ${c.n} (Sv ${c.lv}) → ${c.pe||"🫙"} ${c.pn}`).join("<br>");
+  const recent=S.gen.slice(-6).reverse().map(c=>`${escHtml(c.e)} ${escHtml(c.n)} (Sv ${c.lv}) → ${escHtml(c.pe||"🫙")} ${escHtml(c.pn)}`).join("<br>");
   const more=S.gen.length>6?`<br><small>… ve toplam ${S.gen.length} keşfedilmiş mahsul</small>`:"";
   $("evo").innerHTML=`<div class="card"><span class="av">🧬</span><div class="info"><b>Sonraki keşif: Sv ${nxt}</b><br><small>Sv 10’dan 1000+’e kadar her seviyede 1–3 yeni rastgele meyve/sebze, yeni atölye tarifi ve kalıcı +%3 gelir açılır. Evrim bonusu: +%${S.gen.length*3}</small>${recent?`<br><small>${recent}</small>`:""}${more}</div></div>`;
 }
@@ -1683,18 +2071,18 @@ function renderMarket(){
     invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
       const cnt=S.inv[k]||0,unitP=Math.round(CROPS[k].sell*(0.7+.08*S.up.stand)*m*seasonPriceMult(k));
       const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-      return `<button class="mk" data-k="${k}" ${cnt?"":"disabled"}>${CROPS[k].e} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+      return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"}>${escHtml(CROPS[k].e)} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join("");
     invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
       const cnt=S.prod[k],unitP=Math.round(PROD[k].v*m*pMult*seasonPriceMult(k));
       const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-      return `<button class="mk" data-p="${k}">${PROD[k].e} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+      return `<button class="mk" data-p="${escHtml(k)}">${escHtml(PROD[k].e)} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join(""));
     invEl.querySelectorAll(".mk").forEach(b=>b.onclick=()=>b.dataset.p?sellProd(b.dataset.p):sellMarket(b.dataset.k));
 
     farmEl.innerHTML=S.farmers.length?S.farmers.map((f,i)=>{
       const pay=farmerPay(f);
-      return `<div class="card${f.bulk?" bulk":""}"><span class="av">${f.e}</span><div class="info"><b>${f.n}</b><br><small>${f.q}× ${ico(f.crop)} ${nm(f.crop)} istiyor (Stok: ${have(f.crop)||0})</small><span class="left"><i></i></span></div><button class="sell" data-i="${i}" ${have(f.crop)>=f.q?"":"disabled"}>🪙 ${fmtNum(pay)}<small>Sat</small></button></div>`;
+      return `<div class="card${f.bulk?" bulk":""}"><span class="av">${escHtml(f.e)}</span><div class="info"><b>${escHtml(f.n)}</b><br><small>${f.q}× ${escHtml(ico(f.crop))} ${escHtml(nm(f.crop))} istiyor (Stok: ${have(f.crop)||0})</small><span class="left"><i></i></span></div><button class="sell" data-i="${i}" ${have(f.crop)>=f.q?"":"disabled"}>🪙 ${fmtNum(pay)}<small>Sat</small></button></div>`;
     }).join(""):`<p class="hint">Çiftçiler yolda, birazdan gelecekler…</p>`;
     farmEl.querySelectorAll(".sell").forEach(b=>b.onclick=()=>sellTo(+b.dataset.i));
   }
@@ -1812,7 +2200,7 @@ function render(){
   }
 
   // Hot market banner & beginner guide
-  const hotTxt=(S.hot||[]).filter(k=>CROPS[k]).map(k=>`${CROPS[k].e} ${CROPS[k].n}`).join(" · ");
+  const hotTxt=(S.hot||[]).filter(k=>CROPS[k]).map(k=>`${escHtml(CROPS[k].e)} ${escHtml(CROPS[k].n)}`).join(" · ");
   $("hotBar").innerHTML=hotTxt?`<span>🔥 <b>Günün Gözdesi (+%50 fiyat):</b> ${hotTxt}</span>`:`<span>🔥 Günün Gözdesi hazırlanıyor…</span>`;
   const showGuide=!S.guideDone&&S.stats.harvested<5;
   $("guideBar").style.display=showGuide?"flex":"none";
@@ -1833,7 +2221,8 @@ function render(){
   }
 
   $("qHarvest").disabled=ripeCnt===0;
-  $("qPlant").disabled=emptyCnt===0||S.tool==="water"||S.coins<CROPS[S.tool].cost;
+  const selCrop=S.tool!=="water"?CROPS[S.tool]:null;
+  $("qPlant").disabled=emptyCnt===0||!selCrop||S.coins<selCrop.cost;
   $("qWater").disabled=dryCnt===0;
 
   renderMarket();renderAnimals();renderRecipes();renderQuests();renderShop();renderLand();renderEvo();renderBadges();renderDailyBtn();
@@ -1891,40 +2280,41 @@ function tick(){
 }
 
 // Tabs
-function switchTab(t){
-  S.tab=t;
-  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  document.querySelectorAll(".panel-tab").forEach(p=>p.classList.toggle("on",p.id==="tab-"+t));
-  save();
+function switchTab(t,persist=true){
+  S.tab=VALID_TABS.has(t)?t:"market";
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
+  document.querySelectorAll(".panel-tab").forEach(p=>p.classList.toggle("on",p.id==="tab-"+S.tab));
+  if(persist)save();
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
 // Sell mode
-function setSellMode(m){
-  S.sellMode=m;
-  $("sell1").classList.toggle("on",m==="one");
-  $("sellAll").classList.toggle("on",m==="all");
-  render();save();
+function setSellMode(m,persist=true){
+  S.sellMode=VALID_SELL_MODES.has(m)?m:"all";
+  $("sell1").classList.toggle("on",S.sellMode==="one");
+  $("sellAll").classList.toggle("on",S.sellMode==="all");
+  if(persist){render();save()}
 }
 $("sell1").onclick=()=>setSellMode("one");
 $("sellAll").onclick=()=>setSellMode("all");
 
-function setToolFilter(f){
-  S.toolFilter=f;
-  $("tfAll").classList.toggle("on",f==="all");
-  $("tfTop").classList.toggle("on",f==="top");
-  $("tfHot").classList.toggle("on",f==="hot");
-  buildTools();render();save();
+function setToolFilter(f,persist=true){
+  S.toolFilter=VALID_TOOL_FILTERS.has(f)?f:"all";
+  $("tfAll").classList.toggle("on",S.toolFilter==="all");
+  $("tfTop").classList.toggle("on",S.toolFilter==="top");
+  $("tfHot").classList.toggle("on",S.toolFilter==="hot");
+  buildTools();
+  if(persist){render();save()}
 }
 $("tfAll").onclick=()=>setToolFilter("all");
 $("tfTop").onclick=()=>setToolFilter("top");
 $("tfHot").onclick=()=>setToolFilter("hot");
 
-function setRecFilter(f){
-  S.recFilter=f;
-  $("rfAll").classList.toggle("on",f==="all");
-  $("rfCan").classList.toggle("on",f==="can");
-  render();save();
+function setRecFilter(f,persist=true){
+  S.recFilter=VALID_REC_FILTERS.has(f)?f:"all";
+  $("rfAll").classList.toggle("on",S.recFilter==="all");
+  $("rfCan").classList.toggle("on",S.recFilter==="can");
+  if(persist){render();save()}
 }
 $("rfAll").onclick=()=>setRecFilter("all");
 $("rfCan").onclick=()=>setRecFilter("can");
@@ -1952,8 +2342,41 @@ $("settingsModal").onclick=e=>{if(e.target===$("settingsModal"))$("settingsModal
 
 document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;applyThemeMode();save()});
 
+function exportSaveCode(){
+  S.schemaVersion=SAVE_SCHEMA_VERSION;
+  return btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+}
+function importSaveCode(rawInput){
+  const raw=String(rawInput||"").trim();
+  if(!raw)return {ok:false,error:"Önce bir kayıt kodu yapıştır."};
+  let parsed;
+  try{
+    const json=raw.startsWith("{")?raw:decodeURIComponent(escape(atob(raw)));
+    parsed=JSON.parse(json);
+  }catch(e){
+    return {ok:false,error:"Geçersiz kayıt kodu."};
+  }
+  const res=validateAndMigrateSave(parsed);
+  if(!res.ok)return {ok:false,error:`Geçersiz kayıt kodu: ${res.error}`};
+  storageBlocked=false;
+  storageLoadError=null;
+  S=res.state;
+  rebuildCatalogs(S.gen);
+  buildTools();buildField();applyThemeMode();updateMuteUI();
+  setToolFilter(S.toolFilter||"all",false);
+  setRecFilter(S.recFilter||"all",false);
+  setSellMode(S.sellMode||"all",false);
+  switchTab(S.tab||"market",false);
+  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
+  render();
+  const saved=save({force:true,label:"Kayıt içe aktarma"});
+  if(!saved.ok){
+    return {ok:true,migratedFrom:res.migratedFrom,persisted:false,warning:"Kayıt yüklendi ancak tarayıcı depolamasına yazılamadı."};
+  }
+  return {ok:true,migratedFrom:res.migratedFrom,persisted:true};
+}
 $("btnExport").onclick=()=>{
-  const str=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  const str=exportSaveCode();
   $("saveBox").value=str;
   const done=()=>{$("saveStatus").textContent="Kayıt kodu kopyalandı!"};
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1965,33 +2388,46 @@ $("btnExport").onclick=()=>{
   }
 };
 $("btnImport").onclick=()=>{
-  const raw=$("saveBox").value.trim();
-  if(!raw){$("saveStatus").textContent="Önce bir kayıt kodu yapıştır.";return}
-  try{
-    const json=raw.startsWith("{")?raw:decodeURIComponent(escape(atob(raw)));
-    const parsed=JSON.parse(json);
-    if(!parsed||!Array.isArray(parsed.plots))throw new Error("bad");
-    S=hydrateState(parsed);
-    S.gen.forEach(applyGen);
-    toolList=[...Object.keys(CROPS),"water"];
-    buildTools();buildField();applyThemeMode();updateMuteUI();setSellMode(S.sellMode||"all");switchTab(S.tab||"market");
-    sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
-    render();save();
-    $("saveStatus").textContent="Kayıt başarıyla yüklendi!";
-  }catch(e){$("saveStatus").textContent="Geçersiz kayıt kodu."}
+  const res=importSaveCode($("saveBox").value);
+  if(!res.ok){
+    $("saveStatus").textContent=res.error;
+    return;
+  }
+  if(!res.persisted){
+    $("saveStatus").textContent=res.warning;
+    return;
+  }
+  $("saveStatus").textContent=res.migratedFrom<SAVE_SCHEMA_VERSION
+    ?"Kayıt başarıyla yüklendi (v1 → v2 aktarıldı)!"
+    :"Kayıt başarıyla yüklendi!";
 };
 
 let resetArm=false;
+function performFullReset(){
+  let removeErr=null;
+  try{localStorage.removeItem(KEY)}catch(e){removeErr=e}
+  storageBlocked=false;
+  storageLoadError=null;
+  rebuildCatalogs([]);
+  S=defaultState();
+  rollHot();
+  buildTools();buildField();applyThemeMode();updateMuteUI();
+  setToolFilter("all",false);
+  setRecFilter("all",false);
+  setSellMode("all",false);
+  switchTab("market",false);
+  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
+  resetArm=false;
+  $("btnReset").textContent="Oyunu Sıfırla";
+  $("settingsModal").classList.remove("on");
+  render();
+  if(removeErr)reportPersistenceError("Kayıt silme",removeErr);
+  const saved=save({force:true,label:"Sıfırlama kaydı"});
+  if(!removeErr&&saved.ok)say("Oyun sıfırlandı. Yeni çiftliğine hoş geldin!");
+}
 $("btnReset").onclick=()=>{
   if(!resetArm){resetArm=true;$("btnReset").textContent="Emin misin? Tekrar tıkla";return}
-  try{localStorage.removeItem(KEY)}catch(e){}
-  Object.keys(CROPS).forEach(k=>{if(k.startsWith("gen"))delete CROPS[k]});
-  S=defaultState();
-  toolList=[...Object.keys(CROPS),"water"];
-  buildTools();buildField();applyThemeMode();updateMuteUI();setSellMode("all");switchTab("market");
-  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
-  $("settingsModal").classList.remove("on");
-  render();save();say("Oyun sıfırlandı. Yeni çiftliğine hoş geldin!");
+  performFullReset();
 };
 
 // Daily bonus logic (24h cooldown, 7-day escalating streak)
@@ -2059,15 +2495,36 @@ if(!S.hot||!S.hot.length)rollHot();
 applyThemeMode();
 updateMuteUI();
 buildField();
-setToolFilter(S.toolFilter||"all");
-setRecFilter(S.recFilter||"all");
-setSellMode(S.sellMode||"all");
-switchTab(S.tab||"market");
+setToolFilter(S.toolFilter||"all",false);
+setRecFilter(S.recFilter||"all",false);
+setSellMode(S.sellMode||"all",false);
+switchTab(S.tab||"market",false);
 if(!S.welcomed){$("welcomeModal").classList.add("on")}
-processOffline();
+if(storageBlocked){
+  const warn=`⚠️ Mevcut kayıt okunamadı (${storageLoadError}). Eski kaydın silinmedi; Ayarlar'dan geçerli bir kayıt yükleyebilir veya oyunu sıfırlayabilirsin.`;
+  say(warn);
+  if($("saveStatus"))$("saveStatus").textContent=warn;
+}else{
+  processOffline();
+}
 tick();
 render();
 let loopId=setInterval(()=>{tick();render()},300);
+
+window.__KF__={
+  getState:()=>S,
+  getCatalogs:()=>({CROPS,PROD,RECIPES,BASE_CROPS,BASE_PROD,BASE_RECIPES,toolList}),
+  getStorageStatus:()=>({storageBlocked,storageLoadError,lastSaveError}),
+  constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
+  api:{
+    defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
+    exportSaveCode,importSaveCode,performFullReset,escHtml,
+    clickPlot,clickGh,harvestOne,harvestGh,buyUp,craft,sellTo,sellMarket,sellProd,
+    landClick,evolve,dailyStatus,tick,render,lvl,T,pct,rollHot,spawnFarmer,spawnBulk,
+    checkAchs,addXp,switchTab,setSellMode,setToolFilter,setRecFilter,
+    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}}
+  }
+};
 </script>
 </body>
 </html>

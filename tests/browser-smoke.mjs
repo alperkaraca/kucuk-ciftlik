@@ -1,0 +1,465 @@
+#!/usr/bin/env node
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const STARTUP_TIMEOUT_MS = 15_000;
+const TARGET_TIMEOUT_MS = 10_000;
+const COMMAND_TIMEOUT_MS = 10_000;
+const CLEANUP_TIMEOUT_MS = 5_000;
+const MAX_LOG_CHARS = 16_384;
+
+function appendBounded(buf, chunk) {
+  const next = buf + chunk;
+  return next.length > MAX_LOG_CHARS ? next.slice(-MAX_LOG_CHARS) : next;
+}
+
+function findBrowserBinary() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    process.env.CHROMIUM_BIN,
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium"
+  ].filter(Boolean);
+
+  for (const bin of candidates) {
+    if (bin.includes("/") && fs.existsSync(bin)) return bin;
+    if (!bin.includes("/")) {
+      const paths = (process.env.PATH || "").split(path.delimiter);
+      for (const dir of paths) {
+        const full = path.join(dir, bin);
+        if (fs.existsSync(full)) return full;
+      }
+    }
+  }
+  return null;
+}
+
+function startStaticServer() {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const urlPath = (req.url || "/").split("?")[0];
+      const rel = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
+      const filePath = path.resolve(ROOT, rel);
+      if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath)) {
+        res.writeHead(404);
+        res.end("Not Found");
+        return;
+      }
+      const ext = path.extname(filePath);
+      const mime = ext === ".html" ? "text/html; charset=utf-8" : "application/octet-stream";
+      res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store" });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      resolve({ server, url: `http://127.0.0.1:${addr.port}/` });
+    });
+  });
+}
+
+function launchBrowser(bin, userDataDir) {
+  const args = [
+    `--user-data-dir=${userDataDir}`,
+    "--headless=new",
+    "--disable-gpu",
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--remote-debugging-port=0",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-extensions",
+    "--disable-background-networking",
+    "--disable-sync",
+    "--metrics-recording-only",
+    "about:blank"
+  ];
+  const proc = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"] });
+  const state = {
+    proc,
+    stdout: "",
+    stderr: "",
+    exited: false,
+    exitCode: null,
+    exitSignal: null,
+    exitListeners: new Set()
+  };
+
+  // Continuously drain stdout and stderr so child pipes can never block
+  proc.stdout.on("data", chunk => {
+    state.stdout = appendBounded(state.stdout, chunk.toString("utf8"));
+  });
+  proc.stderr.on("data", chunk => {
+    state.stderr = appendBounded(state.stderr, chunk.toString("utf8"));
+  });
+  proc.on("exit", (code, signal) => {
+    state.exited = true;
+    state.exitCode = code;
+    state.exitSignal = signal;
+    for (const fn of state.exitListeners) fn(code, signal);
+    state.exitListeners.clear();
+  });
+
+  function formatLogs() {
+    const parts = [];
+    if (state.stderr.trim()) parts.push(`stderr:\n${state.stderr.trim()}`);
+    if (state.stdout.trim()) parts.push(`stdout:\n${state.stdout.trim()}`);
+    return parts.join("\n");
+  }
+
+  async function discoverDebugPort() {
+    const activePortPath = path.join(userDataDir, "DevToolsActivePort");
+    const deadline = Date.now() + STARTUP_TIMEOUT_MS;
+
+    return await new Promise((resolve, reject) => {
+      let done = false;
+      const finish = (err, val) => {
+        if (done) return;
+        done = true;
+        clearInterval(pollTimer);
+        state.exitListeners.delete(onExit);
+        if (err) reject(err);
+        else resolve(val);
+      };
+
+      const onExit = (code, signal) => {
+        finish(new Error(`Browser exited early before DevTools became ready (code=${code}, signal=${signal}).\n${formatLogs()}`));
+      };
+      proc.once("error", err => finish(err));
+      if (state.exited) {
+        onExit(state.exitCode, state.exitSignal);
+        return;
+      }
+      state.exitListeners.add(onExit);
+
+      const pollTimer = setInterval(() => {
+        try {
+          if (fs.existsSync(activePortPath)) {
+            const raw = fs.readFileSync(activePortPath, "utf8").trim();
+            const [portLine] = raw.split(/\r?\n/);
+            const port = Number.parseInt(portLine, 10);
+            if (Number.isInteger(port) && port > 0 && port <= 65535) {
+              finish(null, port);
+              return;
+            }
+          }
+        } catch {
+          // File may still be flushing; retry until deadline.
+        }
+        if (Date.now() >= deadline) {
+          finish(new Error(`Timed out after ${STARTUP_TIMEOUT_MS}ms waiting for DevToolsActivePort in ${userDataDir}.\n${formatLogs()}`));
+        }
+      }, 50);
+    });
+  }
+
+  return { state, formatLogs, discoverDebugPort };
+}
+
+async function waitForPageTarget(port, browserState, formatLogs) {
+  const deadline = Date.now() + TARGET_TIMEOUT_MS;
+  let lastErr = null;
+  while (Date.now() < deadline) {
+    if (browserState.exited) {
+      throw new Error(`Browser exited early while waiting for page target (code=${browserState.exitCode}, signal=${browserState.exitSignal}).\n${formatLogs()}`);
+    }
+    try {
+      const remaining = Math.max(500, Math.min(COMMAND_TIMEOUT_MS, deadline - Date.now()));
+      const res = await fetch(`http://127.0.0.1:${port}/json/list`, {
+        signal: AbortSignal.timeout(remaining)
+      });
+      if (res.ok) {
+        const targets = await res.json();
+        const pageTarget = targets.find(t => t.type === "page" && t.webSocketDebuggerUrl);
+        if (pageTarget) return pageTarget;
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+    await new Promise(r => setTimeout(r, 100));
+  }
+  throw new Error(
+    `Timed out after ${TARGET_TIMEOUT_MS}ms waiting for a DevTools page target on port ${port}` +
+    (lastErr ? ` (last error: ${lastErr.message})` : "") +
+    `\n${formatLogs()}`
+  );
+}
+
+async function createCdpClient(pageWsUrl, browserState) {
+  const ws = new WebSocket(pageWsUrl);
+  await new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("CDP WebSocket open timeout")), COMMAND_TIMEOUT_MS);
+    const onExit = (code, signal) => {
+      clearTimeout(t);
+      reject(new Error(`Browser exited while opening CDP WebSocket (code=${code}, signal=${signal})`));
+    };
+    browserState.exitListeners.add(onExit);
+    ws.addEventListener("open", () => {
+      clearTimeout(t);
+      browserState.exitListeners.delete(onExit);
+      resolve();
+    }, { once: true });
+    ws.addEventListener("error", err => {
+      clearTimeout(t);
+      browserState.exitListeners.delete(onExit);
+      reject(err instanceof Error ? err : new Error("CDP WebSocket error"));
+    }, { once: true });
+  });
+
+  let seq = 0;
+  const pending = new Map();
+  const exceptions = [];
+  const consoleErrors = [];
+
+  function rejectAllPending(reason) {
+    for (const [id, entry] of pending.entries()) {
+      clearTimeout(entry.timer);
+      pending.delete(id);
+      entry.reject(new Error(reason));
+    }
+  }
+
+  const onBrowserExit = (code, signal) => {
+    rejectAllPending(`Browser exited unexpectedly during CDP session (code=${code}, signal=${signal})`);
+  };
+  browserState.exitListeners.add(onBrowserExit);
+
+  ws.addEventListener("close", () => {
+    rejectAllPending("CDP WebSocket closed unexpectedly");
+  });
+
+  ws.addEventListener("message", ev => {
+    const msg = JSON.parse(String(ev.data));
+    if (msg.method === "Runtime.exceptionThrown") {
+      const d = msg.params?.exceptionDetails || {};
+      const desc = d.exception?.description || d.text || "Runtime exception";
+      const loc = d.lineNumber !== undefined ? ` (line ${d.lineNumber + 1}:${(d.columnNumber ?? 0) + 1})` : "";
+      exceptions.push(`${desc}${loc}`);
+    } else if (msg.method === "Runtime.consoleAPICalled" && msg.params?.type === "error") {
+      const args = (msg.params.args || []).map(a => a.value ?? a.description ?? "").join(" ").trim();
+      if (args) consoleErrors.push(args);
+    } else if (msg.method === "Log.entryAdded" && msg.params?.entry?.level === "error") {
+      const text = msg.params.entry.text || "Browser log error";
+      consoleErrors.push(text);
+    }
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject, timer } = pending.get(msg.id);
+      clearTimeout(timer);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(`CDP error (${msg.error.code}): ${msg.error.message}`));
+      else resolve(msg.result);
+    }
+  });
+
+  function send(method, params = {}) {
+    if (browserState.exited) {
+      return Promise.reject(new Error(`Browser already exited before CDP command ${method}`));
+    }
+    return new Promise((resolve, reject) => {
+      const id = ++seq;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`CDP command timed out after ${COMMAND_TIMEOUT_MS}ms: ${method}`));
+      }, COMMAND_TIMEOUT_MS);
+      pending.set(id, { resolve, reject, timer });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async function evalExpr(expression) {
+    const result = await send("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true
+    });
+    if (result.exceptionDetails) {
+      const desc = result.exceptionDetails.exception?.description || result.exceptionDetails.text;
+      throw new Error(`Page evaluation error: ${desc}`);
+    }
+    return result.result?.value;
+  }
+
+  return {
+    send,
+    evalExpr,
+    exceptions,
+    consoleErrors,
+    close() {
+      browserState.exitListeners.delete(onBrowserExit);
+      try { ws.close(); } catch {}
+    }
+  };
+}
+
+async function stopProcess(proc) {
+  if (!proc || proc.exitCode !== null) return;
+  try { proc.kill("SIGTERM"); } catch {}
+  await new Promise(resolve => {
+    const timer = setTimeout(() => {
+      if (proc.exitCode === null) {
+        try { proc.kill("SIGKILL"); } catch {}
+      }
+      resolve();
+    }, CLEANUP_TIMEOUT_MS);
+    proc.once("exit", () => { clearTimeout(timer); resolve(); });
+  });
+}
+
+async function main() {
+  const bin = findBrowserBinary();
+  if (!bin) {
+    console.error("[smoke] FAIL: No Chromium/Chrome binary found. Set CHROME_BIN or install Chromium.");
+    process.exit(1);
+  }
+  console.log(`[smoke] Using browser: ${bin}`);
+
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "kf01-chrome-"));
+  const { server, url } = await startStaticServer();
+  let browser = null;
+  let cdp = null;
+
+  try {
+    browser = launchBrowser(bin, userDataDir);
+    const port = await browser.discoverDebugPort();
+    const pageTarget = await waitForPageTarget(port, browser.state, browser.formatLogs);
+    cdp = await createCdpClient(pageTarget.webSocketDebuggerUrl, browser.state);
+
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Log.enable");
+    await cdp.send("Page.navigate", { url });
+
+    // Wait for game initialization with immediate exception diagnostics
+    const deadline = Date.now() + COMMAND_TIMEOUT_MS;
+    let ready = false;
+    while (Date.now() < deadline) {
+      if (cdp.exceptions.length > 0) {
+        const curUrl = await cdp.evalExpr("window.location.href").catch(() => "(unknown)");
+        throw new Error(
+          `Uncaught JS exception during page initialization at ${curUrl}:\n- ${cdp.exceptions.join("\n- ")}`
+        );
+      }
+      ready = await cdp.evalExpr("Boolean(window.__KF__ && document.querySelectorAll('#field .plot').length === 16)");
+      if (ready) break;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    if (!ready) {
+      const diag = await cdp.evalExpr(`({
+        href: window.location.href,
+        readyState: document.readyState,
+        title: document.title,
+        hasKF: Boolean(window.__KF__),
+        plots: document.querySelectorAll('#field .plot').length
+      })`).catch(err => ({ evalError: err.message }));
+      throw new Error(
+        `Game did not initialize within ${COMMAND_TIMEOUT_MS}ms.\n` +
+        `Page diagnostics: ${JSON.stringify(diag)}\n` +
+        `JS exceptions: ${cdp.exceptions.length ? cdp.exceptions.join(" | ") : "none"}\n` +
+        `Console errors: ${cdp.consoleErrors.length ? cdp.consoleErrors.join(" | ") : "none"}`
+      );
+    }
+
+    // 1. Dismiss welcome modal & verify Turkish HUD
+    const initCheck = await cdp.evalExpr(`(() => {
+      document.getElementById('okWelcome').click();
+      return {
+        title: document.title,
+        coins: window.__KF__.getState().coins,
+        welcomeOpen: document.getElementById('welcomeModal').classList.contains('on')
+      };
+    })()`);
+    if (initCheck.title !== "Küçük Çiftlik" || initCheck.coins !== 20 || initCheck.welcomeOpen) {
+      throw new Error(`Unexpected init state: ${JSON.stringify(initCheck)}`);
+    }
+
+    // 2. Plant, water, mature, harvest, sell via real DOM controls
+    const loopCheck = await cdp.evalExpr(`(() => {
+      const plot0 = document.querySelector('#field .plot[data-idx="0"]');
+      plot0.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      const afterPlant = window.__KF__.getState().plots[0].crop;
+      const coinsAfterPlant = window.__KF__.getState().coins;
+
+      document.getElementById('qWater').click();
+      const isWet = window.__KF__.getState().plots[0].wet;
+
+      window.__KF__.getState().plots[0].at -= 60000;
+      window.__KF__.api.render();
+      document.getElementById('qHarvest').click();
+      const wheatInv = window.__KF__.getState().inv.wheat;
+
+      const sellBtn = document.querySelector('#inv .mk[data-k="wheat"]');
+      sellBtn.click();
+      return {
+        afterPlant,
+        coinsAfterPlant,
+        isWet,
+        wheatInv,
+        wheatAfterSell: window.__KF__.getState().inv.wheat,
+        coinsAfterSell: window.__KF__.getState().coins
+      };
+    })()`);
+    if (loopCheck.afterPlant !== "wheat" || !loopCheck.isWet || loopCheck.wheatInv < 1 || loopCheck.wheatAfterSell !== 0 || loopCheck.coinsAfterSell <= loopCheck.coinsAfterPlant) {
+      throw new Error(`Core gameplay smoke assertion failed: ${JSON.stringify(loopCheck)}`);
+    }
+
+    // 3. Export, reject invalid import, re-import valid save, and full reset
+    const saveCheck = await cdp.evalExpr(`(() => {
+      document.getElementById('btnSettings').click();
+      document.getElementById('btnExport').click();
+      const exported = document.getElementById('saveBox').value;
+
+      document.getElementById('saveBox').value = '{"coins":-999,"plots":[]}';
+      document.getElementById('btnImport').click();
+      const invalidMsg = document.getElementById('saveStatus').textContent;
+      const coinsAfterInvalid = window.__KF__.getState().coins;
+
+      document.getElementById('saveBox').value = exported;
+      document.getElementById('btnImport').click();
+      const validMsg = document.getElementById('saveStatus').textContent;
+
+      document.getElementById('btnReset').click();
+      document.getElementById('btnReset').click();
+      return {
+        exportedLen: exported.length,
+        invalidMsg,
+        coinsAfterInvalid,
+        validMsg,
+        coinsAfterReset: window.__KF__.getState().coins
+      };
+    })()`);
+    if (saveCheck.exportedLen < 20 || !/Geçersiz/i.test(saveCheck.invalidMsg) || !/başarıyla/i.test(saveCheck.validMsg) || saveCheck.coinsAfterReset !== 20) {
+      throw new Error(`Save/reset smoke assertion failed: ${JSON.stringify(saveCheck)}`);
+    }
+
+    if (cdp.exceptions.length > 0) {
+      throw new Error(`Uncaught browser exceptions: ${cdp.exceptions.join("; ")}`);
+    }
+    console.log("[smoke] PASS: Browser smoke checks succeeded with 0 uncaught exceptions.");
+  } finally {
+    if (cdp) cdp.close();
+    if (browser) await stopProcess(browser.state.proc);
+    await new Promise(resolve => {
+      const t = setTimeout(() => resolve(), CLEANUP_TIMEOUT_MS);
+      server.close(() => { clearTimeout(t); resolve(); });
+    });
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true });
+    } catch {}
+  }
+}
+
+main().catch(err => {
+  console.error(`[smoke] FAIL: ${err.message}`);
+  process.exit(1);
+});
