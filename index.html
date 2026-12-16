@@ -642,6 +642,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules){
+  if(window.__KF_BOOTED__)return window.__KF__;
+  if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
+  window.__KF_BOOTED__=true;
+  window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
   wheat:{n:"Buğday",e:"🌾",cost:5,sell:12,t:8},
   carrot:{n:"Havuç",e:"🥕",cost:12,sell:30,t:20},
@@ -845,7 +850,7 @@ function validateAndMigrateSave(raw){
   if(!Array.isArray(raw.plots))return {ok:false,error:"Tarla verisi eksik veya geçersiz."};
   const setVal=raw.set===undefined?0:raw.set;
   if(!isFiniteInt(setVal,0,1000))return {ok:false,error:"Arazi seti değeri geçersiz."};
-  const expectedPlots=16+4*Math.min(setVal,5);
+  const expectedPlots=rules.plotCountForSet(setVal);
   if(raw.plots.length!==expectedPlots)return {ok:false,error:"Tarla sayısı arazi setiyle uyuşmuyor."};
 
   if(raw.gen!==undefined&&!Array.isArray(raw.gen))return {ok:false,error:"Üretilmiş ürün listesi geçersiz."};
@@ -1290,16 +1295,16 @@ const field=$("field"),toolsEl=$("tools"),msgEl=$("msg"),invEl=$("inv"),farmEl=$
 
 const setInfo=s=>SETS[Math.min(s,SETS.length-1)];
 const curSeason=()=>SEASONS[S.season%SEASONS.length];
-const achCount=()=>Object.keys(S.ach).length+Object.values(S.achTier||{}).reduce((a,b)=>a+b,0);
-const achMult=()=>1+0.02*achCount();
-const incomeMult=()=>(1+.25*S.set+.03*S.gen.length)*achMult();
-const growMult=()=>Math.max(.35,(1-.06*S.set)*(curSeason().k==="spring"?.85:1));
-const dblChance=()=>Math.min(.8,.08*S.set+.06*S.up.barn+(curSeason().k==="autumn"?.1:0));
-const nPlots=s=>16+4*Math.min(s,5);
-const startOpen=s=>4+s;
-const T=l=>Math.round(50*Math.pow(l-1,2.5)*(l>6?1+(l-6)*1.5:1));
-const lvReq=k=>CROPS[k]?(CROPS[k].lv||1):1;
-function lvl(){let l=1;while(S.xp>=T(l+1))l++;return l}
+const achCount=()=>rules.achievementCount(S);
+const achMult=()=>rules.achievementMultiplier(S);
+const incomeMult=()=>rules.incomeMultiplier(S);
+const growMult=()=>rules.growthMultiplier(S,SEASONS);
+const dblChance=()=>rules.doubleHarvestChance(S,SEASONS);
+const nPlots=s=>rules.plotCountForSet(s);
+const startOpen=s=>rules.startingOpenPlots(s);
+const T=l=>rules.levelThreshold(l);
+const lvReq=k=>rules.cropLevelRequirement(k,CROPS);
+function lvl(){return rules.playerLevel(S.xp)}
 let lastSaveError=null,lastSaveErrAt=0;
 function reportPersistenceError(action,err){
   lastSaveError=err;
@@ -1330,14 +1335,14 @@ function save(opts){
   }
 }
 function say(t){msgEl.textContent=t}
-function unlockCost(i){return Math.round(40*Math.pow(1.5,Math.max(0,i-startOpen(S.set)))*(1+.5*S.set))}
-function pct(p){return p.dur>0?Math.min(1,Math.max(0,(Date.now()-p.at)/p.dur)):1}
-const unit=k=>CROPS[k]?CROPS[k].sell:PROD[k].v;
+function unlockCost(i){return rules.plotUnlockCost(i,S.set)}
+function pct(p){return rules.cropProgress(p,Date.now())}
+const unit=k=>rules.itemBaseValue(k,CROPS,PROD);
 const nm=k=>CROPS[k]?CROPS[k].n:PROD[k].n;
 const have=x=>PROD[x]?S.prod[x]:S.inv[x];
 const ico=x=>PROD[x]?PROD[x].e:CROPS[x].e;
-const pm=()=>1+.1*S.up.craft;
-const animalCap=()=>5+3*(S.up.coop||0);
+const pm=()=>rules.productCraftMultiplier(S);
+const animalCap=()=>rules.animalCapacity(S);
 
 function fmtNum(n){
   const v=Math.round(n||0);
@@ -1356,26 +1361,10 @@ function rollHot(){
   }
   S.hot=pick;
 }
-function seasonPriceMult(k){
-  const sk=curSeason().k;
-  let m=1;
-  if(PROD[k]&&sk==="winter")m*=1.25;
-  if(CROPS[k]){
-    if(sk==="summer"&&CROPS[k].sea==="summer")m*=1.15;
-    if(sk==="autumn"&&CROPS[k].sea==="autumn")m*=1.2;
-  }
-  if(S.hot&&S.hot.includes(k))m*=1.5;
-  return m;
-}
-function cropGrowSpeed(k,isGh=false){
-  const sk=curSeason().k;
-  const sBonus=(sk==="summer"&&CROPS[k]&&CROPS[k].sea==="summer")?.75:1;
-  const bfly=(S.ev&&S.ev.k==="butterfly")?.5:1;
-  const ghBonus=isGh?.6:1;
-  return (1-.08*S.up.fert)*growMult()*sBonus*bfly*ghBonus;
-}
-const mult=()=>(S.ev&&S.ev.k==="fair"?1.3:1)*(1+.08*S.up.price)*incomeMult();
-const farmerPay=f=>Math.round(f.pay*mult()*seasonPriceMult(f.crop));
+function seasonPriceMult(k){return rules.seasonPriceMultiplier(k,S,CROPS,PROD,SEASONS)}
+function cropGrowSpeed(k,isGh=false){return rules.cropGrowSpeedMultiplier(k,S,CROPS,SEASONS,isGh)}
+const mult=()=>rules.saleMultiplier(S);
+const farmerPay=f=>rules.farmerOrderPayment(f,S,CROPS,PROD,SEASONS);
 
 function applyThemeMode(){
   if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
@@ -1656,7 +1645,7 @@ $("qWater").onclick=()=>{
   else say("Sulanacak büyüyen ekin yok.");
 };
 
-function xpFor(k,q,f){const u=unit(k);return Math.max(1,Math.round(u*q*(0.2+Math.min(u,1000)/400)*f*(1+.1*S.up.xp)))}
+function xpFor(k,q,f){return rules.xpForSale(k,q,f,S,CROPS,PROD)}
 function addXp(n){
   const before=lvl();S.xp+=n;const after=lvl();
   if(after<=before)return "";
@@ -1834,15 +1823,13 @@ $("bee").onclick=()=>{
 
 // Workshop
 let recSig="";
-function maxCraftable(r){
-  return Math.min(...Object.keys(r.need).map(x=>Math.floor((have(x)||0)/r.need[x])));
-}
+function maxCraftable(r){return rules.maxCraftableCount(r,S,PROD)}
 function renderRecipes(){
   const s=JSON.stringify([S.prod,S.inv,S.season,S.recFilter,S.hot]);
   if(s===recSig)return;recSig=s;
   const rows=RECIPES.map((r,i)=>({r,i,mx:maxCraftable(r)})).filter(x=>S.recFilter!=="can"||x.mx>0);
   $("recipes").innerHTML=rows.length?rows.map(({r,i,mx})=>{
-    const p=PROD[r.k],val=Math.round(p.v*mult()*pm()*seasonPriceMult(r.k));
+    const p=PROD[r.k],val=rules.productMarketUnitPrice(r.k,S,CROPS,PROD,SEASONS);
     return `<div class="card"><span class="av">${escHtml(p.e)}</span><div class="info"><b>${escHtml(p.n)}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small>${Object.keys(r.need).map(x=>r.need[x]+"× "+escHtml(ico(x))).join(" + ")} → 🪙 ${fmtNum(val)}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
   }).join(""):`<p class="hint">Şu an üretilebilecek tarif yok; önce malzeme topla.</p>`;
   $("recipes").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>craft(+b.dataset.i,1));
@@ -1913,7 +1900,7 @@ function renderQuests(){
 }
 
 // Shop & Prestige Land
-const upCost=k=>Math.round(UP[k].base*Math.pow(2.2,Number.isFinite(S.up[k])?S.up[k]:0));
+const upCost=k=>rules.upgradeCost(k,S.up[k],UP);
 let shSig="",landArm=false,landSig="";
 function renderShop(){
   const s=JSON.stringify([lvl(),S.up,Object.keys(UP).map(k=>S.coins>=upCost(k))]);
@@ -1930,7 +1917,7 @@ function buyUp(k){
   S.coins-=c;S.up[k]++;sfx.coin();say(`${UP[k].e} ${UP[k].n} yükseltildi: seviye ${S.up[k]}.`);render();save();
 }
 
-const setPrice=()=>Math.round(2500*Math.pow(1+S.set,1.5));
+const setPrice=()=>rules.landSetPrice(S.set);
 const plotRefund=()=>S.plots.filter(p=>p.open).length*120*(1+S.set);
 function applyTheme(){
   const t=setInfo(S.set);
@@ -1943,7 +1930,7 @@ function renderLand(){
   const key=[S.set,open,S.plots.length,ok,landArm,S.up.barn,S.season].join("|");
   if(key===landSig)return;landSig=key;
   const t=setInfo(S.set),nx=setInfo(S.set+1),n=S.set+1;
-  const nextDbl=Math.round(Math.min(.8,.08*n+.06*S.up.barn+(curSeason().k==="autumn"?.1:0))*100);
+  const nextDbl=Math.round(rules.doubleHarvestChance({set:n,up:S.up,season:S.season},SEASONS)*100);
   const now=`${t.n} (${n}. set): gelir +%${S.set*25}, büyüme −%${Math.round((1-growMult())*100)}, çift hasat %${Math.round(dblChance()*100)}`;
   const nxt=`Sonraki ${nx.e} ${nx.n}: ${nPlots(n)} tarla (${startOpen(n)} açık), gelir +%${n*25}, çift hasat %${nextDbl}`;
   const need=all?`Tarlalar +${ref} 🪙 ile satılır, set bedeli ${price} 🪙`:`Önce tüm tarlaları aç (${open}/${S.plots.length})`;
@@ -2042,7 +2029,7 @@ function sellTo(i){
 function sellMarket(k){
   const total=S.inv[k];if(!total)return;
   const n=S.sellMode==="one"?1:total;
-  const g=Math.round(CROPS[k].sell*(0.7+.08*S.up.stand)*mult()*seasonPriceMult(k))*n;
+  const g=rules.cropMarketSaleTotal(k,n,S,CROPS,PROD,SEASONS);
   S.inv[k]-=n;S.coins+=g;S.stats.earned+=g;
   if(g>S.stats.maxSale)S.stats.maxSale=g;
   questProg("earn",null,g);
@@ -2053,7 +2040,7 @@ function sellMarket(k){
 function sellProd(k){
   const total=S.prod[k];if(!total)return;
   const n=S.sellMode==="one"?1:total;
-  const g=Math.round(PROD[k].v*mult()*pm()*seasonPriceMult(k))*n;
+  const g=rules.productMarketSaleTotal(k,n,S,CROPS,PROD,SEASONS);
   S.prod[k]-=n;S.coins+=g;S.stats.earned+=g;
   if(g>S.stats.maxSale)S.stats.maxSale=g;
   questProg("earn",null,g);
@@ -2069,12 +2056,12 @@ function renderMarket(){
   if(s!==sig){
     sig=s;
     invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
-      const cnt=S.inv[k]||0,unitP=Math.round(CROPS[k].sell*(0.7+.08*S.up.stand)*m*seasonPriceMult(k));
+      const cnt=S.inv[k]||0,unitP=rules.cropMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
       const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
       return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"}>${escHtml(CROPS[k].e)} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join("");
     invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
-      const cnt=S.prod[k],unitP=Math.round(PROD[k].v*m*pMult*seasonPriceMult(k));
+      const cnt=S.prod[k],unitP=rules.productMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
       const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
       return `<button class="mk" data-p="${escHtml(k)}">${escHtml(PROD[k].e)} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join(""));
@@ -2513,8 +2500,10 @@ let loopId=setInterval(()=>{tick();render()},300);
 
 window.__KF__={
   getState:()=>S,
-  getCatalogs:()=>({CROPS,PROD,RECIPES,BASE_CROPS,BASE_PROD,BASE_RECIPES,toolList}),
+  getCatalogs:()=>({CROPS,PROD,RECIPES,BASE_CROPS,BASE_PROD,BASE_RECIPES,toolList,UP,SEASONS}),
   getStorageStatus:()=>({storageBlocked,storageLoadError,lastSaveError}),
+  getBootInfo:()=>({booted:!!window.__KF_BOOTED__,bootCount:window.__KF_BOOT_COUNT__||0,activeLoop:loopId!==null}),
+  rules,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2525,6 +2514,12 @@ window.__KF__={
     stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}}
   }
 };
+return window.__KF__;
+};
+</script>
+<script type="module">
+import * as rules from "./src/core/rules.mjs";
+window.__KF_INIT_APP__(rules);
 </script>
 </body>
 </html>

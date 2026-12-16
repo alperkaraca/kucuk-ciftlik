@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { spawnSync } from "node:child_process";
@@ -29,22 +30,52 @@ function checkNoDisallowedControlBytes(filePath) {
   }
 }
 
-function checkInlineScript(htmlPath) {
+function checkModuleSourceSyntax(code, label) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kf02a-syntax-"));
+  const tmpFile = path.join(tmpDir, "module-check.mjs");
+  try {
+    fs.writeFileSync(tmpFile, code, "utf8");
+    const res = spawnSync(process.execPath, ["--check", tmpFile], {
+      encoding: "utf8",
+      timeout: 10000
+    });
+    if (res.status !== 0) {
+      throw new Error(`ES module syntax error in ${label}:\n${res.stderr || res.stdout}`);
+    }
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+function checkInlineScripts(htmlPath) {
   checkNoDisallowedControlBytes(htmlPath);
   const html = fs.readFileSync(htmlPath, "utf8");
-  const matches = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  const matches = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   if (matches.length === 0) {
     throw new Error(`No <script> tag found in ${htmlPath}`);
   }
+  let classicCount = 0;
+  let moduleCount = 0;
   matches.forEach((m, idx) => {
-    const code = m[1];
-    try {
-      new vm.Script(code, { filename: `${path.basename(htmlPath)}#script-${idx + 1}` });
-    } catch (err) {
-      throw new Error(`Syntax error in ${htmlPath} <script #${idx + 1}>: ${err.message}`);
+    const attrs = m[1] || "";
+    const code = m[2];
+    const isModule = /\btype\s*=\s*["']?module["']?/i.test(attrs);
+    const label = `${path.basename(htmlPath)}#script-${idx + 1}(${isModule ? "module" : "classic"})`;
+    if (isModule) {
+      moduleCount++;
+      checkModuleSourceSyntax(code, label);
+    } else {
+      classicCount++;
+      try {
+        new vm.Script(code, { filename: label });
+      } catch (err) {
+        throw new Error(`Classic script syntax error in ${label}: ${err.message}`);
+      }
     }
   });
-  console.log(`[syntax] OK: ${path.relative(ROOT, htmlPath)} (${matches.length} inline script block, 0 disallowed control bytes)`);
+  console.log(
+    `[syntax] OK: ${path.relative(ROOT, htmlPath)} (${classicCount} classic, ${moduleCount} module script blocks, 0 disallowed control bytes)`
+  );
 }
 
 function collectMjsFiles(dir) {
@@ -71,8 +102,9 @@ function checkNodeFile(filePath) {
 }
 
 try {
-  checkInlineScript(path.join(ROOT, "index.html"));
+  checkInlineScripts(path.join(ROOT, "index.html"));
   const mjsFiles = [
+    ...collectMjsFiles(path.join(ROOT, "src")),
     ...collectMjsFiles(path.join(ROOT, "scripts")),
     ...collectMjsFiles(path.join(ROOT, "tests"))
   ].sort();

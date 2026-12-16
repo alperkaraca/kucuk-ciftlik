@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import * as coreRules from "../../src/core/rules.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -318,9 +319,10 @@ export function createMemoryStorage(initial = {}, opts = {}) {
 export function loadGame(options = {}) {
   const htmlPath = options.htmlPath || path.join(ROOT, "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
-  const match = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
-  if (!match) throw new Error(`Could not find inline <script> in ${htmlPath}`);
-  const scriptCode = match[1];
+  const scriptBlocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const classicBlock = scriptBlocks.find(m => !/\btype\s*=\s*["']?module["']?/i.test(m[1] || ""));
+  if (!classicBlock) throw new Error(`Could not find classic inline <script> in ${htmlPath}`);
+  const scriptCode = classicBlock[2];
 
   let now = options.startTime ?? 1_760_000_000_000;
   const rng = options.random || createMulberry32(options.seed ?? 42);
@@ -390,6 +392,10 @@ export function loadGame(options = {}) {
 
   const context = vm.createContext(sandbox);
   vm.runInContext(scriptCode, context, { filename: htmlPath });
+  if (typeof windowObj.__KF_INIT_APP__ !== "function") {
+    throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
+  }
+  windowObj.__KF_INIT_APP__(options.rules || coreRules);
 
   return {
     window: windowObj,

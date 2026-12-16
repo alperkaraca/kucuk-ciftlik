@@ -8,18 +8,20 @@ All future systems remain modular and optional where appropriate, preserving the
 
 ## Approved Sprint Sequence
 
-- **KF-00: Architecture audit**
+- **KF-00: Architecture audit** *(Closed)*
   - Baseline inventory of v1.4 (`index.html`, `README.md`, `_headers`), defect discovery, save-format review, and architectural boundary definition.
-- **KF-01: Foundation integrity and CI** *(Current Sprint)*
-  - Preserve 100% of existing Turkish UI, cozy aesthetics, audio, economy, progression, animals, workshop, upgrades, evolution, and prestige.
-  - Fix boot-time `save()` / `processOffline()` ordering defect and prevent reload reward duplication.
-  - Introduce explicit save schema versioning (`schemaVersion: 2`) with backward-compatible `ciftlik-v1` migration, strict pre-mutation validation, XSS/control-character protection, corrupt-save preservation, and transparent persistence error reporting.
-  - Guarantee clean `CROPS`/`PROD`/`RECIPES` catalog reconstruction on boot, import, and full reset.
-  - Establish zero-dependency Node.js characterization/regression tests, hardened headless Chromium smoke verification, and a minimal GitHub Actions verification workflow (no deployment).
-- **KF-02: Modular simulation core**
-  - Extract pure simulation rules, catalogs, economy math, and persistence/migration out of `index.html` with injected clock and PRNG interfaces.
+- **KF-01: Foundation integrity and CI** *(Closed — Verified Production Baseline `431a463ca027e1387b503bb70892fe129614c38c`, `index.html` SHA-256 `d85319e2578554b69f26c61346a65857415bd0a050bfecd03cdc8b4aecd3f091`)*
+  - Preserved 100% of existing Turkish UI, cozy aesthetics, audio, economy, progression, animals, workshop, upgrades, evolution, and prestige.
+  - Fixed boot-time `save()` / `processOffline()` ordering defect and reload reward duplication.
+  - Introduced `schemaVersion: 2` with backward-compatible `ciftlik-v1` migration, strict pre-mutation validation, XSS/control-character protection, corrupt-save preservation, and transparent persistence error reporting.
+  - Guaranteed clean `CROPS`/`PROD`/`RECIPES` catalog reconstruction on boot, import, and full reset.
+  - Verified with 15/15 regression tests, real macOS & CI Chromium smoke tests, and GitHub Actions runs #1 and #2.
+- **KF-02: Modular simulation core** *(In Progress — Split into KF-02A / KF-02B / KF-02C)*
+  - **KF-02A: Pure domain rules** *(Implementation Complete; Local/CI Runtime Verification PENDING)* — Extract deterministic progression, land, economy/pricing, and growth/production calculations into native ES module `src/core/rules.mjs`, wire `index.html` via native `<script type="module">` bootstrap, and add `tests/core-rules.test.mjs` parity coverage.
+  - **KF-02B: Simulation action transitions** *(Planned)* — Extract pure state transitions for planting, watering, harvesting, crafting, selling, upgrades, daily rewards, evolution, and prestige.
+  - **KF-02C: World loop, persistence and presentation integration** *(Planned)* — Extract tick/offline loop and persistence/migration modules behind clean interfaces.
 - **KF-03: Deterministic world simulation**
-  - Decouple wall-clock epoch timestamps into deterministic simulation ticks, reproducible event scheduling, and replayable world state transitions.
+  - Decouple wall-clock epoch timestamps into deterministic simulation ticks, seeded PRNG, reproducible event scheduling, and replayable world state transitions.
 - **KF-04: Independent NPC agents**
   - Introduce autonomous NPC actors with local goals, schedules, and bounded decision loops operating cleanly atop the simulation core.
 - **KF-05: Supply/demand economy**

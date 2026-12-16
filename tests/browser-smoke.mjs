@@ -46,25 +46,35 @@ function findBrowserBinary() {
 }
 
 function startStaticServer() {
+  const servedAssets = new Set();
+  const srcRoot = path.resolve(ROOT, "src");
+  const indexFile = path.resolve(ROOT, "index.html");
+
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const urlPath = (req.url || "/").split("?")[0];
       const rel = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
       const filePath = path.resolve(ROOT, rel);
-      if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath)) {
+
+      const isIndex = filePath === indexFile;
+      const isAllowedSrcModule =
+        filePath.startsWith(srcRoot + path.sep) &&
+        (filePath.endsWith(".mjs") || filePath.endsWith(".js"));
+
+      if ((!isIndex && !isAllowedSrcModule) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
         res.writeHead(404);
         res.end("Not Found");
         return;
       }
-      const ext = path.extname(filePath);
-      const mime = ext === ".html" ? "text/html; charset=utf-8" : "application/octet-stream";
+      const mime = isIndex ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8";
+      servedAssets.add(urlPath === "/" ? "/index.html" : urlPath);
       res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store" });
       fs.createReadStream(filePath).pipe(res);
     });
     server.on("error", reject);
     server.listen(0, "127.0.0.1", () => {
       const addr = server.address();
-      resolve({ server, url: `http://127.0.0.1:${addr.port}/` });
+      resolve({ server, url: `http://127.0.0.1:${addr.port}/`, servedAssets });
     });
   });
 }
@@ -325,7 +335,7 @@ async function main() {
   console.log(`[smoke] Using browser: ${bin}`);
 
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "kf01-chrome-"));
-  const { server, url } = await startStaticServer();
+  const { server, url, servedAssets } = await startStaticServer();
   let browser = null;
   let cdp = null;
 
@@ -370,17 +380,31 @@ async function main() {
       );
     }
 
-    // 1. Dismiss welcome modal & verify Turkish HUD
+    // 1. Verify native ES module boundary, single init, welcome modal & Turkish HUD
+    if (!servedAssets.has("/src/core/rules.mjs")) {
+      throw new Error(`Expected /src/core/rules.mjs to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
+    }
     const initCheck = await cdp.evalExpr(`(() => {
       document.getElementById('okWelcome').click();
+      const boot = window.__KF__.getBootInfo();
       return {
         title: document.title,
         coins: window.__KF__.getState().coins,
-        welcomeOpen: document.getElementById('welcomeModal').classList.contains('on')
+        welcomeOpen: document.getElementById('welcomeModal').classList.contains('on'),
+        bootCount: boot.bootCount,
+        activeLoop: boot.activeLoop,
+        hasRuleFn: typeof window.__KF__.rules?.cropMarketUnitPrice === 'function'
       };
     })()`);
-    if (initCheck.title !== "Küçük Çiftlik" || initCheck.coins !== 20 || initCheck.welcomeOpen) {
-      throw new Error(`Unexpected init state: ${JSON.stringify(initCheck)}`);
+    if (
+      initCheck.title !== "Küçük Çiftlik" ||
+      initCheck.coins !== 20 ||
+      initCheck.welcomeOpen ||
+      initCheck.bootCount !== 1 ||
+      !initCheck.activeLoop ||
+      !initCheck.hasRuleFn
+    ) {
+      throw new Error(`Unexpected init/module state: ${JSON.stringify(initCheck)}`);
     }
 
     // 2. Plant, water, mature, harvest, sell via real DOM controls

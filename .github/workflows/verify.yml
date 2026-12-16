@@ -1,4 +1,4 @@
-name: KF-01 Verification
+name: KF Verification
 
 on:
   push:
@@ -10,12 +10,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: kf01-verify-${{ github.ref }}
+  group: kf-verify-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
-    name: Syntax, Regression & Browser Smoke
+    name: Syntax, Core Rules, Regression & Browser Smoke
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,11 +27,15 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Syntax check (index.html inline script & test scripts)
+      - name: Syntax & source-integrity check
         timeout-minutes: 2
         run: node scripts/check-syntax.mjs
 
-      - name: Deterministic characterization & regression tests
+      - name: Pure domain rules characterization & parity tests
+        timeout-minutes: 3
+        run: node --test tests/core-rules.test.mjs
+
+      - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs
 
