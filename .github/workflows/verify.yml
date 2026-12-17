@@ -47,6 +47,10 @@ jobs:
         timeout-minutes: 3
         run: node --test tests/core-progression-actions.test.mjs
 
+      - name: Pure world simulation & offline progression tests
+        timeout-minutes: 3
+        run: node --test tests/core-world-actions.test.mjs
+
       - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs

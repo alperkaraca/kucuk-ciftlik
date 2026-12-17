@@ -642,12 +642,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
   if(!economyActions||typeof economyActions.beginFieldHarvest!=="function")throw new Error("KF-02B.2a: Core economy-actions module is required.");
   if(!progressionActions||typeof progressionActions.grantXp!=="function")throw new Error("KF-02B.2b: Core progression-actions module is required.");
+  if(!worldActions||typeof worldActions.advanceSeasonIfDue!=="function")throw new Error("KF-02C.1: Core world-actions module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1398,6 +1399,20 @@ function applyActionChanges(ch){
   if(ch.achTierUpdates){
     Object.keys(ch.achTierUpdates).forEach(k=>{if(VALID_TRACK_KEYS.has(k))S.achTier[k]=ch.achTierUpdates[k]});
   }
+  if(Array.isArray(ch.hot))S.hot=ch.hot;
+  if(ch.season!==undefined)S.season=ch.season;
+  if(ch.seasonUntil!==undefined)S.seasonUntil=ch.seasonUntil;
+  if(ch.animalUpdates){
+    Object.keys(ch.animalUpdates).forEach(k=>{if(k==="hen"||k==="cow"||k==="bee")Object.assign(S[k],ch.animalUpdates[k])});
+  }
+  if(Array.isArray(ch.plotPatches)){
+    ch.plotPatches.forEach(pp=>{if(S.plots[pp.index])Object.assign(S.plots[pp.index],pp.patch)});
+  }
+  if(ch.nextEv!==undefined)S.nextEv=ch.nextEv;
+  if(ch.ev!==undefined)S.ev=ch.ev;
+  if(ch.crow!==undefined)S.crow=ch.crow;
+  if(ch.lastPass!==undefined)S.lastPass=ch.lastPass;
+  if(ch.lastSeen!==undefined)S.lastSeen=ch.lastSeen;
 }
 
 function fmtNum(n){
@@ -1408,14 +1423,8 @@ function fmtNum(n){
   return v.toLocaleString("tr-TR");
 }
 function rollHot(){
-  const unlocked=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl());
-  const pool=[...unlocked];
-  const pick=[];
-  while(pick.length<2&&pool.length){
-    const idx=Math.floor(Math.random()*pool.length);
-    pick.push(pool.splice(idx,1)[0]);
-  }
-  S.hot=pick;
+  const res=worldActions.rollHotCrops(S,getActionCatalogs(),{rng:Math.random});
+  if(res.ok&&res.changes)applyActionChanges(res.changes);
 }
 function seasonPriceMult(k){return rules.seasonPriceMultiplier(k,S,CROPS,PROD,SEASONS)}
 function cropGrowSpeed(k,isGh=false){return rules.cropGrowSpeedMultiplier(k,S,CROPS,SEASONS,isGh)}
@@ -1437,36 +1446,17 @@ function updateMuteUI(){
 
 // Offline catch-up
 function processOffline(){
-  const now=Date.now(),away=now-(S.lastSeen||now);
-  if(away<30000)return {applied:false,away,lines:[]};
+  const now=Date.now();
+  const res=worldActions.processOfflineProgress(S,{nowMs:now});
+  if(!res.ok||!res.data.applied)return {applied:false,away:res.data?res.data.away:0,lines:[]};
+  applyActionChanges(res.changes);
+  const {away,mins,readyCrops,animals,passiveGain}=res.data;
   const lines=[];
-  const mins=Math.floor(away/60000);
-  const readyCrops=S.plots.filter(p=>p.open&&p.crop&&pct(p)>=1).length;
   if(readyCrops)lines.push(`🌾 ${readyCrops} tarlada ekinler hasada hazır.`);
-
-  const careMult=1-.12*S.up.care,cap=animalCap();
-  if(S.hen.own&&S.hen.eggs<cap){
-    const step=20000*careMult,elapsed=Math.max(0,now-S.hen.last),add=Math.min(cap-S.hen.eggs,Math.floor(elapsed/step));
-    if(add>0){S.hen.eggs+=add;S.hen.last=S.hen.eggs>=cap?now:S.hen.last+add*step;lines.push(`🥚 Tavuğun ${add} yumurta bıraktı.`);}
-  }
-  if(S.cow.own&&S.cow.milk<cap){
-    const step=30000*careMult,elapsed=Math.max(0,now-S.cow.last),add=Math.min(cap-S.cow.milk,Math.floor(elapsed/step));
-    if(add>0){S.cow.milk+=add;S.cow.last=S.cow.milk>=cap?now:S.cow.last+add*step;lines.push(`🥛 İneğin ${add} süt biriktirdi.`);}
-  }
-  if(S.bee.own&&S.bee.honey<cap){
-    const step=35000*careMult,elapsed=Math.max(0,now-S.bee.last),add=Math.min(cap-S.bee.honey,Math.floor(elapsed/step));
-    if(add>0){S.bee.honey+=add;S.bee.last=S.bee.honey>=cap?now:S.bee.last+add*step;lines.push(`🍯 Arıların ${add} bal üretti.`);}
-  }
-  if(S.up.fund){
-    const elapsed=Math.max(0,now-(S.lastPass||now));
-    const ticks=Math.min(8640,Math.floor(elapsed/10000));
-    if(ticks>0){
-      const gain=Math.round(8*S.up.fund*(1+lvl()/3)*incomeMult())*ticks;
-      S.coins+=gain;S.stats.earned+=gain;S.lastPass=now;
-      lines.push(`🏦 Kooperatiften +${gain.toLocaleString("tr-TR")} 🪙 pasif gelir geldi.`);
-    }
-  }
-  S.lastSeen=now;
+  if(animals.hen>0)lines.push(`🥚 Tavuğun ${animals.hen} yumurta bıraktı.`);
+  if(animals.cow>0)lines.push(`🥛 İneğin ${animals.cow} süt biriktirdi.`);
+  if(animals.bee>0)lines.push(`🍯 Arıların ${animals.bee} bal üretti.`);
+  if(passiveGain>0)lines.push(`🏦 Kooperatiften +${passiveGain.toLocaleString("tr-TR")} 🪙 pasif gelir geldi.`);
   save({label:"Çevrimdışı ilerleme kaydı"});
   if(lines.length){
     const tStr=mins>=60?`${Math.floor(mins/60)} sa ${mins%60} dk`:`${Math.max(1,mins)} dk`;
@@ -1770,73 +1760,38 @@ function confetti(){
 
 function tickEvents(now){
   // Season cycle
-  if(now>=S.seasonUntil){
-    S.season=(S.season+1)%SEASONS.length;
-    S.seasonUntil=now+SEASON_DUR;
-    rollHot();buildTools();
+  const seaRes=worldActions.advanceSeasonIfDue(S,getActionCatalogs(),{nowMs:now,rng:Math.random,seasonDurationMs:SEASON_DUR});
+  if(seaRes.ok&&seaRes.changes){
+    applyActionChanges(seaRes.changes);
+    buildTools();
     const cs=curSeason();
     say(`${cs.e} Mevsim değişti: ${cs.n}! ${cs.d}`);
     save();
   }
-  const careMult=1-.12*S.up.care,cap=animalCap();
-  const h=S.hen;
-  if(h.own){
-    const step=20000*careMult;
-    if(h.eggs>=cap)h.last=now;
-    else if(now-h.last>=step){
-      const add=Math.min(cap-h.eggs,Math.floor((now-h.last)/step));
-      h.eggs+=add;h.last=h.eggs>=cap?now:h.last+add*step;
-    }
+
+  const aniRes=worldActions.produceAnimalsOnline(S,{nowMs:now});
+  if(aniRes.ok&&aniRes.changes)applyActionChanges(aniRes.changes);
+
+  const crowRes=worldActions.resolveExpiredCrow(S,{nowMs:now});
+  if(crowRes.ok&&crowRes.changes){
+    if(crowRes.data.ateCrop)say("🐦 Kuzgun ekinini yedi!");
+    applyActionChanges(crowRes.changes);
+    save();
   }
-  const cw=S.cow;
-  if(cw.own){
-    const step=30000*careMult;
-    if(cw.milk>=cap)cw.last=now;
-    else if(now-cw.last>=step){
-      const add=Math.min(cap-cw.milk,Math.floor((now-cw.last)/step));
-      cw.milk+=add;cw.last=cw.milk>=cap?now:cw.last+add*step;
-    }
-  }
-  const b=S.bee;
-  if(b.own){
-    const step=35000*careMult;
-    if(b.honey>=cap)b.last=now;
-    else if(now-b.last>=step){
-      const add=Math.min(cap-b.honey,Math.floor((now-b.last)/step));
-      b.honey+=add;b.last=b.honey>=cap?now:b.last+add*step;
-    }
-  }
-  if(S.crow&&now>=S.crow.until){
-    if(!S.crow.kind||S.crow.kind==="crow"){
-      const p=S.plots[S.crow.i];
-      if(p&&p.crop){say("🐦 Kuzgun ekinini yedi!");Object.assign(p,{crop:null,wet:false})}
-    }
-    S.crow=null;save();
-  }
-  if(S.ev&&now>=S.ev.until)S.ev=null;
-  if(now>=S.nextEv){
-    S.nextEv=now+40000+Math.random()*40000;
-    if(!S.ev&&!S.crow){
-      const r=Math.random();
-      const openIdx=S.plots.map((p,i)=>p.open?i:-1).filter(i=>i>=0);
-      const grow=S.plots.map((p,i)=>p.open&&p.crop?i:-1).filter(i=>i>=0);
-      if(r<.28){
-        S.ev={k:"rain",until:now+15000};
-        S.plots.forEach(p=>{if(p.crop&&!p.wet){p.at-=(p.dur-(now-p.at))*0.3;p.wet=true}});
-        sfx.water();say("🌧️ Yağmur başladı, tüm ekinler sulandı!");
-      }else if(r<.52){
-        S.ev={k:"fair",until:now+30000};
-        say("🎪 Pazar günü! Satış fiyatları %30 yüksek.");
-      }else if(r<.7&&openIdx.length){
-        S.crow={i:openIdx[Math.floor(Math.random()*openIdx.length)],until:now+10000,kind:"butterfly"};
-        say("🦋 Altın Kelebek tarlaya kondu! Tıkla ve 2× hız kazan.");
-      }else if(r<.85&&openIdx.length){
-        S.crow={i:openIdx[Math.floor(Math.random()*openIdx.length)],until:now+9000,kind:"mole"};
-        say("🦔 Tarlada köstebek belirdi! Tıkla ve nadir ürün kap.");
-      }else if(grow.length){
-        S.crow={i:grow[Math.floor(Math.random()*grow.length)],until:now+9000,kind:"crow"};
-        say("🐦 Kuzgun bir ekine kondu! Hemen tıkla ve kovala.");
-      }
+
+  const evExpRes=worldActions.resolveExpiredEvent(S,{nowMs:now});
+  if(evExpRes.ok&&evExpRes.changes)applyActionChanges(evExpRes.changes);
+
+  const spawnRes=worldActions.spawnWorldEventIfDue(S,{nowMs:now,rng:Math.random});
+  if(spawnRes.ok&&spawnRes.changes){
+    applyActionChanges(spawnRes.changes);
+    if(spawnRes.data.spawned){
+      const k=spawnRes.data.eventKind;
+      if(k==="rain"){sfx.water();say("🌧️ Yağmur başladı, tüm ekinler sulandı!");}
+      else if(k==="fair"){say("🎪 Pazar günü! Satış fiyatları %30 yüksek.");}
+      else if(k==="butterfly"){say("🦋 Altın Kelebek tarlaya kondu! Tıkla ve 2× hız kazan.");}
+      else if(k==="mole"){say("🦔 Tarlada köstebek belirdi! Tıkla ve nadir ürün kap.");}
+      else if(k==="crow"){say("🐦 Kuzgun bir ekine kondu! Hemen tıkla ve kovala.");}
     }
     save();
   }
@@ -2266,13 +2221,8 @@ function tick(){
   S.farmers=S.farmers.filter(f=>f.until>now);
   tickEvents(now);
   ensureQuests();
-  if(S.up.fund&&now-(S.lastPass||0)>=10000){
-    const ticks=Math.min(360,Math.floor((now-(S.lastPass||now))/10000));
-    if(ticks>0){
-      const gain=Math.round(8*S.up.fund*(1+lvl()/3)*incomeMult())*ticks;
-      S.coins+=gain;S.stats.earned+=gain;S.lastPass=now;
-    }
-  }
+  const passRes=worldActions.collectOnlinePassiveIncome(S,{nowMs:now});
+  if(passRes.ok&&passRes.changes)applyActionChanges(passRes.changes);
   if(S.up.auto>0&&S.autoOn){
     const iv=S.up.auto===1?6000:S.up.auto===2?4000:2500;
     if(now-(S.lastAuto||0)>=iv){
@@ -2534,6 +2484,7 @@ window.__KF__={
   actions,
   economyActions,
   progressionActions,
+  worldActions,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2552,7 +2503,8 @@ import * as rules from "./src/core/rules.mjs";
 import * as actions from "./src/core/actions.mjs";
 import * as economyActions from "./src/core/economy-actions.mjs";
 import * as progressionActions from "./src/core/progression-actions.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions);
+import * as worldActions from "./src/core/world-actions.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions);
 </script>
 </body>
 </html>

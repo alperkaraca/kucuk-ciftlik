@@ -5,6 +5,7 @@ import * as coreRules from "../../src/core/rules.mjs";
 import * as coreActions from "../../src/core/actions.mjs";
 import * as coreEconomyActions from "../../src/core/economy-actions.mjs";
 import * as coreProgressionActions from "../../src/core/progression-actions.mjs";
+import * as coreWorldActions from "../../src/core/world-actions.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -398,7 +399,7 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions);
 
   return {
     window: windowObj,

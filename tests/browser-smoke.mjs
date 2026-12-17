@@ -380,8 +380,8 @@ async function main() {
       );
     }
 
-    // 1. Verify native ES module boundary (rules + actions + economy-actions + progression-actions), single init, welcome modal & Turkish HUD
-    for (const reqMod of ["/src/core/rules.mjs", "/src/core/actions.mjs", "/src/core/economy-actions.mjs", "/src/core/progression-actions.mjs"]) {
+    // 1. Verify native ES module boundary (rules + actions + economy-actions + progression-actions + world-actions), single init, welcome modal & Turkish HUD
+    for (const reqMod of ["/src/core/rules.mjs", "/src/core/actions.mjs", "/src/core/economy-actions.mjs", "/src/core/progression-actions.mjs", "/src/core/world-actions.mjs"]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
       }
@@ -398,7 +398,8 @@ async function main() {
         hasRuleFn: typeof window.__KF__.rules?.cropMarketUnitPrice === 'function',
         hasActionFn: typeof window.__KF__.actions?.plantFieldPlot === 'function',
         hasEconomyFn: typeof window.__KF__.economyActions?.beginFieldHarvest === 'function',
-        hasProgressionFn: typeof window.__KF__.progressionActions?.grantXp === 'function'
+        hasProgressionFn: typeof window.__KF__.progressionActions?.grantXp === 'function',
+        hasWorldFn: typeof window.__KF__.worldActions?.advanceSeasonIfDue === 'function'
       };
     })()`);
     if (
@@ -410,7 +411,8 @@ async function main() {
       !initCheck.hasRuleFn ||
       !initCheck.hasActionFn ||
       !initCheck.hasEconomyFn ||
-      !initCheck.hasProgressionFn
+      !initCheck.hasProgressionFn ||
+      !initCheck.hasWorldFn
     ) {
       throw new Error(`Unexpected init/module state: ${JSON.stringify(initCheck)}`);
     }
