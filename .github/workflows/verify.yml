@@ -55,6 +55,10 @@ jobs:
         timeout-minutes: 3
         run: node --test tests/core-scheduler-actions.test.mjs
 
+      - name: Pure save-state, migration, catalog & storage adapter tests
+        timeout-minutes: 3
+        run: node --test tests/core-save-state.test.mjs
+
       - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs

@@ -380,14 +380,16 @@ async function main() {
       );
     }
 
-    // 1. Verify native ES module boundary (all 6 core modules), single init, welcome modal & Turkish HUD
+    // 1. Verify native ES module boundary (all 8 production modules), single init, welcome modal & Turkish HUD
     for (const reqMod of [
       "/src/core/rules.mjs",
       "/src/core/actions.mjs",
       "/src/core/economy-actions.mjs",
       "/src/core/progression-actions.mjs",
       "/src/core/world-actions.mjs",
-      "/src/core/scheduler-actions.mjs"
+      "/src/core/scheduler-actions.mjs",
+      "/src/core/save-state.mjs",
+      "/src/adapters/storage-adapter.mjs"
     ]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
@@ -407,7 +409,9 @@ async function main() {
         hasEconomyFn: typeof window.__KF__.economyActions?.beginFieldHarvest === 'function',
         hasProgressionFn: typeof window.__KF__.progressionActions?.grantXp === 'function',
         hasWorldFn: typeof window.__KF__.worldActions?.advanceSeasonIfDue === 'function',
-        hasSchedulerFn: typeof window.__KF__.schedulerActions?.beginAutoFarmCycle === 'function'
+        hasSchedulerFn: typeof window.__KF__.schedulerActions?.beginAutoFarmCycle === 'function',
+        hasSaveStateFn: typeof window.__KF__.saveState?.validateAndMigrateSave === 'function',
+        hasStorageAdapterFn: typeof window.__KF__.storageAdapter?.createStorageAdapter === 'function'
       };
     })()`);
     if (
@@ -421,7 +425,9 @@ async function main() {
       !initCheck.hasEconomyFn ||
       !initCheck.hasProgressionFn ||
       !initCheck.hasWorldFn ||
-      !initCheck.hasSchedulerFn
+      !initCheck.hasSchedulerFn ||
+      !initCheck.hasSaveStateFn ||
+      !initCheck.hasStorageAdapterFn
     ) {
       throw new Error(`Unexpected init/module state: ${JSON.stringify(initCheck)}`);
     }
@@ -467,21 +473,38 @@ async function main() {
       const invalidMsg = document.getElementById('saveStatus').textContent;
       const coinsAfterInvalid = window.__KF__.getState().coins;
 
+      // Browser-native Base64 decoding: BOM inside the decoded JSON was
+      // rejected by the previous implementation and must remain rejected.
+      const persistedBeforeBom = localStorage.getItem('ciftlik-v1');
+      const stateBeforeBom = window.__KF__.getState();
+      const bomCode = btoa(String.fromCharCode(0xef,0xbb,0xbf) + atob(exported));
+      document.getElementById('saveBox').value = bomCode;
+      document.getElementById('btnImport').click();
+      const bomRejected = document.getElementById('saveStatus').textContent === 'Geçersiz kayıt kodu.';
+      const bomPreserved = window.__KF__.getState() === stateBeforeBom &&
+        localStorage.getItem('ciftlik-v1') === persistedBeforeBom;
+
       document.getElementById('saveBox').value = exported;
       document.getElementById('btnImport').click();
       const validMsg = document.getElementById('saveStatus').textContent;
 
+      const beforeReset = window.__KF__.getState();
       document.getElementById('btnReset').click();
+      const resetConfirmation = window.__KF__.getState() === beforeReset &&
+        document.getElementById('btnReset').textContent === 'Emin misin? Tekrar tıkla';
       document.getElementById('btnReset').click();
       return {
         exportedLen: exported.length,
         invalidMsg,
         coinsAfterInvalid,
         validMsg,
+        bomRejected,
+        bomPreserved,
+        resetConfirmation,
         coinsAfterReset: window.__KF__.getState().coins
       };
     })()`);
-    if (saveCheck.exportedLen < 20 || !/Geçersiz/i.test(saveCheck.invalidMsg) || !/başarıyla/i.test(saveCheck.validMsg) || saveCheck.coinsAfterReset !== 20) {
+    if (saveCheck.exportedLen < 20 || !/Geçersiz/i.test(saveCheck.invalidMsg) || !/başarıyla/i.test(saveCheck.validMsg) || !saveCheck.bomRejected || !saveCheck.bomPreserved || !saveCheck.resetConfirmation || saveCheck.coinsAfterReset !== 20) {
       throw new Error(`Save/reset smoke assertion failed: ${JSON.stringify(saveCheck)}`);
     }
 

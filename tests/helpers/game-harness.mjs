@@ -7,6 +7,8 @@ import * as coreEconomyActions from "../../src/core/economy-actions.mjs";
 import * as coreProgressionActions from "../../src/core/progression-actions.mjs";
 import * as coreWorldActions from "../../src/core/world-actions.mjs";
 import * as coreSchedulerActions from "../../src/core/scheduler-actions.mjs";
+import * as coreSaveState from "../../src/core/save-state.mjs";
+import * as coreStorageAdapter from "../../src/adapters/storage-adapter.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -343,7 +345,12 @@ export function loadGame(options = {}) {
       if (args.length === 0) super(now);
       else super(...args);
     }
-    static now() { return now; }
+    static now() {
+      const value = now;
+      now += options.clockReadStepMs ?? 0;
+      if (options.onClockRead) options.onClockRead(value);
+      return value;
+    }
   }
 
   const MathProxy = Object.create(Math);
@@ -385,8 +392,8 @@ export function loadGame(options = {}) {
     clearInterval: windowObj.clearInterval,
     setTimeout: windowObj.setTimeout,
     clearTimeout: windowObj.clearTimeout,
-    btoa: str => Buffer.from(str, "binary").toString("base64"),
-    atob: str => Buffer.from(str, "base64").toString("binary"),
+    btoa: globalThis.btoa,
+    atob: globalThis.atob,
     encodeURIComponent,
     decodeURIComponent,
     escape: str => globalThis.escape(str),
@@ -400,7 +407,7 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter);
 
   return {
     window: windowObj,

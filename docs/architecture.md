@@ -1,78 +1,84 @@
-# Küçük Çiftlik — Architecture (KF-02C.2 Auto-Farming & NPC Order Scheduling)
+# Küçük Çiftlik — Architecture (KF-02C.3 Persistence, Save State, Migration & Catalog Management)
 
-## 1. Current Architecture (KF-02C.1 Closed → KF-02C.2 Candidate)
+## 1. Current Architecture (KF-02C.2-R1 Closed → KF-02C.3-R1 Candidate)
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages (`index.html`, `src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`, `src/core/progression-actions.mjs`, `src/core/world-actions.mjs`, `src/core/scheduler-actions.mjs`, `_headers`). No build step, bundler, framework, or npm runtime dependency is required.
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 8 native ES modules plus `index.html` and `_headers`. No build step, bundler, framework, or npm runtime dependency is required.
 
 ### Module Dependency Diagram
 
 ```text
-+--------------------------------------------------------------------------------------+
-|  Browser Runtime / Application Shell: index.html                                     |
-|  - Classic <script>: window.__KF_INIT_APP__(rules,actions,econ,prog,world,scheduler) |
-|    * Thin tick() & tickEvents() orchestrator, DOM events, Turkish messages           |
-|    * SFX/BGM, popups, confetti, save()/localStorage persistence                      |
-|    * Thin allowlisted adapter: applyActionChanges(changes) onto live state S         |
-|    * Single-boot & single-interval guard (300ms loop)                                |
-|  - Native <script type="module">:                                                    |
-|      imports rules, actions, economy-actions, progression-actions,                   |
-|      world-actions, scheduler-actions                                                |
-+--------------------------------------------------------------------------------------+
-     |            |              |              |              |                |
-     v            v              v              v              v                v
-+---------+  +----------+  +-----------+  +-----------+  +-----------+  +--------------+
-| rules   |<-| actions  |  | economy-  |  | prog-     |  | world-    |  | scheduler-   |
-| .mjs    |  | .mjs     |  | actions   |  | actions   |  | actions   |  | actions.mjs  |
-| (02A)   |  | (02B.1)  |  | (02B.2a)  |  | (02B.2b)  |  | (02C.1)   |  | (02C.2)      |
-+---------+  +----------+  +-----------+  +-----------+  +-----------+  +--------------+
-     ^            ^              |              |              |                |
-     |            +--------------|--------------|--------------|----------------+
-     +---------------------------+--------------+--------------+----------------+
++-------------------------------------------------------------------------------------------+
+|  Browser Runtime / Presentation & Orchestration Shell: index.html                         |
+|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog, world, sched,     |
+|                                             saveState, storageAdapter)                    |
+|    * DOM rendering, Turkish UI/alerts, SFX/BGM, popups, confetti, 300ms game loop         |
+|    * Thin adapter: applyActionChanges(changes), rebuildCatalogs(), reportPersistenceError |
+|    * Single-boot & single-interval guard                                                  |
+|  - Native <script type="module">: imports all 8 production ES modules                     |
++-------------------------------------------------------------------------------------------+
+         |                                                         |
+         | uses injectable storage adapter                         | delegates pure domain logic
+         v                                                         v
++-----------------------------------+   +---------------------------------------------------+
+| src/adapters/storage-adapter.mjs  |   | Pure Core Layer: src/core/                        |
+| (KF-02C.3)                        |   | - rules.mjs               (KF-02A, unchanged)     |
+| - createStorageAdapter(provider)  |   | - actions.mjs             (KF-02B.1, unchanged)   |
+| - readRaw / writeRaw / removeRaw  |   | - economy-actions.mjs     (KF-02B.2a, unchanged)  |
+| - writeSave (blocked/force guard) |   | - progression-actions.mjs (KF-02B.2b, unchanged)  |
+| - loadInitialPersistedState       |   | - world-actions.mjs       (KF-02C.1, unchanged)   |
++-----------------------------------+   | - scheduler-actions.mjs   (KF-02C.2, unchanged)   |
+                                        | - save-state.mjs          (KF-02C.3, new)         |
+                                        +---------------------------------------------------+
 ```
 
 ---
 
-## 2. Scheduler Module Contract (`src/core/scheduler-actions.mjs`)
+## 2. Persistence & Catalog Boundary (`src/core/save-state.mjs` & `src/adapters/storage-adapter.mjs`)
 
-Consistent with KF-02B.1 / KF-02B.2a / KF-02B.2b / KF-02C.1:
-- **Accepted:** `{ ok: true, code, changes, data }`
-- **Rejected:** `{ ok: false, code, changes: null, data }`
-- **Purity:** Zero DOM, `window`, `localStorage`, Web Audio, `Date.now()`, `Math.random()`, timers, or input mutation. Timestamps (`nowMs`) are validated as finite numbers; all RNG samples are injected via `rng` and validated in `[0, 1)`. Order creation also accepts an injected `readNowMs` clock, read exactly once after successful selection, pricing and all creation RNG draws, matching baseline expiry semantics; blocked orders do not read the clock. Timer scheduling still uses the tick-start timestamp.
-- **Declarative Narrow Deltas:** `applyActionChanges(ch)` in `index.html` accepts only explicit allowlisted scheduler keys (`lastAuto`, `ghPlotPatches`, `appendFarmer`, `nextBulk`, `next`, plus existing `farmers`, `coins`, `plotPatches`) onto live `S` without replacing `S` or allowing dynamic property paths.
+### Pure Save-State Module (`src/core/save-state.mjs`)
+- **Zero Side Effects:** No DOM, `window`, `localStorage`, Web Audio, timers, `Date.now()`, or `Math.random()`. All timestamps are injected via `nowMs` or lazy `getNowMs` (preserving exact baseline clock-read timing—zero reads on early validation rejections).
+- **Non-Duplicated Base Catalogs:** `freezeBaseCatalogs({ crops, products, recipes })` freezes `BASE_CROPS`, `BASE_PROD`, and `BASE_RECIPES` directly from the single canonical definitions without duplicating catalog literals.
+- **Exported Functions:**
+  1. `freezeBaseCatalogs(rawCatalogs)` — Produces deeply frozen base crop, product, and recipe snapshots.
+  2. `buildToolList(crops)` — Produces `[...Object.keys(crops), "water"]`.
+  3. `buildGeneratedCatalogEntry(cropDef)` — Purely constructs generated crop, artisan product, and recipe entries without mutating inputs.
+  4. `buildCatalogs(baseCatalogs, genList)` — Reconstructs `{ crops, products, recipes, toolList }` cleanly from frozen base snapshots + `genList`, preserving sparse/non-sequential `gen`/`art` IDs without renumbering and preventing cross-save catalog contamination.
+  5. `createDefaultState(catalogs, params)` — Produces a fresh `schemaVersion: 2` state with exact key ordering and independent object/array instances.
+  6. `validateAndMigrateSave(raw, catalogs, params)` — Validates and migrates legacy unversioned/`schemaVersion: 1` and `schemaVersion: 2` saves on isolated temporary objects without touching live state or catalogs, preserving all baseline error messages and error priority order.
+  7. `serializeSaveState(state)` / `encodeBase64Utf8(str)` / `decodeBase64Utf8(b64)` / `encodeSaveCode(state)` / `decodeSaveCode(rawInput)` / `parseAndValidateSaveCode(rawInput, catalogs, params)` — UTF-8-safe JSON and Base64 round-trip encoding/decoding preserving Turkish characters and Unicode emojis.
+  8. Validation predicates: `isPlainObject`, `hasUnsafeKeys`, `isSafeString`, `isFiniteNonNeg`, `isFiniteInt`.
 
-### Exported Functions (`src/core/scheduler-actions.mjs`)
-1. `getAutoFarmConfig(autoLevel)` — Pure lookup for Kâhya tiers (Lv 1: 6000 ms / 1 harvest / 0 plant; Lv 2: 4000 ms / 2 / 2; Lv 3+: 2500 ms / 4 / 4).
-2. `beginAutoFarmCycle(state, params)` — Validates `up.auto > 0`, `autoOn`, and `nowMs - lastAuto >= intervalMs`; updates `lastAuto = nowMs` even when no action succeeds and prevents multi-round bursts on delayed ticks.
-3. `listAutoHarvestCandidates(state)` — Deterministic field-before-greenhouse traversal plan (`plots[0..N-1]`, then `gh.plots[0..3]` when owned). Each harvest executes sequentially against live state via `harvestOne` / `harvestGh` (`economy-actions.mjs`) so quests, XP, evolution, catalogs, coins, and inventory changes propagate to subsequent harvests and replanting.
-4. `runAutoReplant(state, catalogs, params)` — Reuses `actions.plantFieldPlot` and `actions.plantGreenhousePlot` in field-before-greenhouse order, respecting `plantCap`, partial funds, tool validity, irrigation RNG order, and greenhouse zero-RNG semantics.
-5. `pruneExpiredOrders(state, params)` — Removes expired orders (`f.until <= nowMs`) while preserving active order sequence.
-6. `getOrderableProducts(state, catalogs)` — Evaluates workshop recipe eligibility from animal ownership (`hen`/`cow`/`bee`) and crop level requirements (`rules.cropLevelRequirement`, `rules.playerLevel`).
-7. `createBulkOrder(state, catalogs, params)` — Single active bulk guard (0 RNG draws when blocked), workshop-first pool with unlocked-crop fallback, `u >= 300` (3–5) / `u >= 100` (5–8) / `< 100` (8–14) quantity brackets, `Math.round(u * q * 2.5)` payment, 600,000 ms duration, and merchant pool (`Tüccar Cemil`, `Tüccar Selma`, `Tüccar Murat`).
-8. `createFarmerOrder(state, catalogs, params)` — `3 + up.call` normal capacity (excluding bulk orders), farmer RNG draw before duplicate-name check, short-circuited 35% workshop product roll (drawn only when `orderable().length > 0`), `u >= 100` (1–2) / `< 100` (1–4) quantities, duration `Math.max(120, (crop exists ? crop.t : 60) * 3) * 1000`, and `Math.round(u * q * f.m)` payment.
-9. `isBulkOrderDue(state, params)` / `isFarmerOrderDue(state, params)` — Exact timer due checks (`nowMs >= state.nextBulk` / `nowMs >= state.next`).
-10. `scheduleNextBulkOrder(state, params)` / `scheduleNextFarmerOrder(state, params)` — `now + 150_000 + rng() * 120_000` and `now + (10_000 + rng() * 8_000) * (1 - 0.12 * up.call)`, always advancing timers and consuming 1 RNG draw when due even if order creation was blocked.
+### Injectable Storage Adapter (`src/adapters/storage-adapter.mjs`)
+- **`createStorageAdapter(storageProvider, key = "ciftlik-v1")`:** Accepts either a storage object or a lazy getter `() => localStorage` so even browser access exceptions (`SecurityError`) are captured safely. Exposes `readRaw`, `writeRaw`, `removeRaw`, and `writeSave`.
+- **`loadInitialPersistedState(adapter, saveStateApi, catalogs, params)`:** Encapsulates the exact boot load sequence: default state creation, raw read, JSON parse, `validateAndMigrateSave`, and corrupt-storage protection (`storageBlocked = true`, preserving raw unreadable data untouched).
+- **Save Semantics Preserved:** `save()` updates `S.schemaVersion = 2` and `S.lastSeen = Date.now()` before delegating to `storage.writeSave()`, matching baseline behavior even on blocked or failing writes, while UI error reporting and 3,000 ms throttling remain in `index.html`.
 
-### Preserved 9-Step `tick()` Sequence
-1. `pruneExpiredOrders`
-2. `tickEvents(now)`
-3. `ensureQuests()`
-4. `collectOnlinePassiveIncome`
-5. Auto-harvest (`beginAutoFarmCycle` → `listAutoHarvestCandidates` → live `harvestOne`/`harvestGh`)
-6. Auto-replant (`runAutoReplant` via `actions.plantFieldPlot` / `actions.plantGreenhousePlot`)
-7. `if (did) { checkAchs(); save(); }`
-8. Bulk order due check → `spawnBulk()` (injecting `Date.now` for the creation-time `order.until`) → `scheduleNextBulkOrder` (using `tick`'s `now`) → `save()`
-9. Normal farmer due check → `spawnFarmer()` (injecting `Date.now` for the creation-time `order.until`) → `scheduleNextFarmerOrder` (using `tick`'s `now`) → `save()`
+### Independent R1 Compatibility Review
+- Preserve legacy UTF-8 decoding exactly: a BOM inside Base64-decoded JSON is **not** stripped; raw JSON still uses the original trim behavior. Malformed UTF-8 and Base64 remain rejected. Serialization sets schema v2 without mutating input or changing existing key position.
+- Storage adapter resolves only the requested operation. For saves, provider and method lookup precede serialization; a blocked save touches neither. All failure paths preserve their existing UI/state contracts.
+- Exported validation memberships expose read-only `has()` methods backed by private sets. Freezing a Set alone did not prevent `add/delete/clear`.
+- The differential harness uses browser-compatible Base64 and executes the verified baseline HTML and candidate HTML with byte-identical prior core modules. It records boot operations, exact serialized data, clock reads, RNG draws, operation order and error/UI outcomes in fixed and advancing-clock runs.
+- R1 independent Node verification: 83 unit/regression tests, 118 persistence comparisons (59 scenarios at 0 ms and 5 ms advancement per clock read), and 24 syntax/source-integrity targets passed; prior progression (356), world (63), and scheduler (108 + 164) comparisons also passed. Real macOS Chrome, GitHub Actions and production delivery remain pending.
 
 ---
 
 ## 3. Save Format (`ciftlik-v1`, Schema v2 — Unchanged)
 
-- Storage key `ciftlik-v1`, `schemaVersion: 2`, legacy `v1` migration, corrupt-save preservation (`storageBlocked`), boot-time `processOffline()` ordering before `save()`, and `rebuildCatalogs()` remain unchanged.
+- Storage key remains `ciftlik-v1`; schema version remains `2`.
+- Legacy unversioned v1, explicit v1, and v2 saves remain fully compatible.
+- Boot sequence preserves `loadInitialPersistedState` → `rebuildCatalogs` → UI setup (`persist = false`) → `processOffline()` (unless `storageBlocked`) → `tick()` → `render()` → single `300ms` interval.
 
 ---
 
-## 4. Remaining Technical Debt
+## 4. Security Audit Notes & Remaining Technical Debt
 
-- **KF-02C.3:** Persistence, save validation/migration (`validateAndMigrateSave`), and catalog reconstruction (`rebuildCatalogs`) remain inside `index.html`.
-- **KF-03:** Seeded PRNG, deterministic world simulation ticks, unifying `tick()` and `order.until` timestamps under a single simulation clock, and separating cosmetic RNG (`confetti()`) from gameplay RNG remain deferred to KF-03.
-- **KF-10 / KF-11:** Isolated **SADE Farm Adapter** and **SADE Farm Lab** remain future sprints; SocraTest and SADE Core are untouched.
+### Existing Validation Observations (Preserved Without Silent Policy Changes)
+- `hasUnsafeKeys()` caps recursion at depth 12 (legitimate saves reach depth 4 and unknown fields are discarded during state reconstruction).
+- `raw.plots[i]` does not cross-validate `open: false` against `crop !== null` or enforce a contiguous open-plot prefix on import.
+- `raw.farmers[i]` accepts past `until` timestamps (pruned on the next `tick()`).
+- `raw.gen[i].need` validates against previously defined generated items sequentially (forward references are rejected).
+
+### Scheduled Next Stages
+- **UI & Visual UX Revision:** Separate dedicated stage once simulation-core extraction (KF-02) is independently accepted and closed.
+- **KF-03:** Deterministic world simulation, seeded PRNG, and separation of cosmetic RNG (`confetti()`) from gameplay RNG.
+- **KF-10 / KF-11:** Isolated **SADE Farm Adapter** and **SADE Farm Lab**; SocraTest and SADE Core remain strictly untouched.
