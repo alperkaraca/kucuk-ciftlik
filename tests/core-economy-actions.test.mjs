@@ -491,10 +491,9 @@ test("8. Live sales: multiple quest completions (deal + earn), level-up vs no-le
   }
 });
 
-// A sparse generated-ID save passes the current validator. Existing evolve() can
-// reuse its ID when gen.length matches that ID. This is legacy technical debt,
-// not a new feature; these characterization cases protect the original ordering
-// until KF-02B.2b fixes ID allocation independently.
+// KF-02B.2b fixed sparse generated-ID collision in evolve(). These tests verify
+// both non-colliding ID allocation on sparse legacy saves AND preserve the
+// post-quest sale XP timing and pre-quest harvest luck value guarantees.
 function setupSparseLegacy(g, s) {
   s.gen = [{ k: "gen1", n: "Legacy Crop", e: "L", cost: 25, sell: 50,
     t: 8, lv: 9, pk: "art1", pn: "Legacy Jam", pe: "J", pv: 150,
@@ -510,9 +509,19 @@ function setupSparseLegacy(g, s) {
   assert.equal(g.kf.api.validateAndMigrateSave(JSON.parse(JSON.stringify(s))).ok, true);
 }
 
-test("9. Quest-triggered catalog replacement: crop and farmer XP use post-quest values", () => {
+test("9. Sparse legacy evolution avoids ID collision and keeps post-quest sale XP timing", () => {
   for (const type of ["market", "farmer-crop", "farmer-product"]) {
-    const g = loadGame({ startTime: BASE_TIME, random: () => 0.01 });
+    // The old collision could distinguish pre-vs-post quest XP by changing the
+    // crop price. Now that collision is fixed, directly observe the live rule
+    // invocation so moving it ahead of quest/evolution still breaks this test.
+    const xpCalls = [];
+    const g = loadGame({ startTime: BASE_TIME, random: () => 0.01, rules: {
+      ...rules,
+      xpForSale: (key, quantity, factor, state, crops, products) => {
+        xpCalls.push({ key, quantity, factor, xp: state.xp, genCount: state.gen.length, newCropVisible: Boolean(crops.gen2), newProductVisible: Boolean(products.art2) });
+        return rules.xpForSale(key, quantity, factor, state, crops, products);
+      }
+    } });
     try {
       const s = g.kf.getState();
       setupSparseLegacy(g, s);
@@ -525,19 +534,22 @@ test("9. Quest-triggered catalog replacement: crop and farmer XP use post-quest 
           dur: 150000, until: BASE_TIME + 100000 }];
         g.kf.api.sellTo(0);
       }
-      // Constant RNG yields the known first discovery at level 10. This may
-      // reuse the sparse legacy ID; calculate XP from the value at that stage.
+      // KF-02B.2b: evolve() allocates unique IDs (gen2/art2), preserving legacy gen1/art1.
       const discovered = s.gen[1];
-      assert.equal(discovered.k, "gen1");
-      assert.equal(discovered.pk, "art1");
-      const u = type === "farmer-product" ? discovered.pv : discovered.sell;
+      assert.equal(discovered.k, "gen2");
+      assert.equal(discovered.pk, "art2");
+      assert.equal(g.kf.getCatalogs().CROPS.gen1.sell, 50);
+      assert.equal(g.kf.getCatalogs().PROD.art1.v, 150);
+      assert.equal(g.kf.api.validateAndMigrateSave(JSON.parse(JSON.stringify(s))).ok, true);
+      const u = type === "farmer-product" ? 150 : 50;
       const saleXp = Math.max(1, Math.round(u * qty * (0.2 + Math.min(u, 1000) / 400) * factor));
       assert.equal(s.xp, rules.levelThreshold(10) - 5 + 25 + saleXp, type);
+      assert.deepEqual(xpCalls, [{ key: item, quantity: qty, factor, xp: rules.levelThreshold(10) + 20, genCount: 2, newCropVisible: true, newProductVisible: true }], type);
     } finally { g.dispose(); }
   }
 });
 
-test("10. Harvest luck uses pre-quest crop value when evolution replaces its catalog entry", () => {
+test("10. Harvest luck preserves pre-quest crop value and sparse legacy IDs remain collision-free", () => {
   for (const greenhouse of [false, true]) {
     const g = loadGame({ startTime: BASE_TIME, random: () => 0.01 });
     try {
@@ -551,13 +563,41 @@ test("10. Harvest luck uses pre-quest crop value when evolution replaces its cat
       const coins = s.coins, earned = s.stats.earned;
       if (greenhouse) g.kf.api.harvestGh(0);
       else g.kf.api.harvestOne(0);
-      assert.equal(s.gen[1].k, "gen1");
-      assert.notEqual(s.gen[1].sell, 50);
+      assert.equal(s.gen[1].k, "gen2");
+      assert.equal(s.gen[1].pk, "art2");
+      assert.equal(g.kf.getCatalogs().CROPS.gen1.sell, 50);
       assert.equal(s.coins, coins + 100 + 200 + 50);
       assert.equal(s.stats.earned, earned + 100 + 200 + 50);
       assert.equal(p.crop, null);
       assert.equal(p.wet, greenhouse);
+      assert.equal(g.kf.api.validateAndMigrateSave(JSON.parse(JSON.stringify(s))).ok, true);
     } finally { g.dispose(); }
+  }
+});
+
+test("10b. Independent guarantee: finish*Harvest uses captured pre-quest sell value even if catalog changes", () => {
+  const s = makeFrozenState({
+    coins: 100,
+    stats: { harvested: 0, earned: 100, deals: 0, crows: 0, crafted: 0, maxSale: 0 },
+    up: { fert: 0, price: 0, call: 0, xp: 0, coop: 0, irrig: 0, barn: 0, auto: 0, stand: 0, care: 0, craft: 0, luck: 1, fund: 0 },
+    plots: [{ open: true, crop: "wheat", at: BASE_TIME - 10000, dur: 8000, wet: true }],
+    gh: { own: true, plots: [{ crop: "wheat", at: BASE_TIME - 10000, dur: 8000, wet: true }] }
+  });
+  const mutatedCatalogs = deepFreeze({
+    ...CATALOGS,
+    crops: { ...CROPS, wheat: { ...CROPS.wheat, sell: 9999 } }
+  });
+  for (const finish of [econ.finishFieldHarvest, econ.finishGreenhouseHarvest]) {
+    const res = finish(s, mutatedCatalogs, {
+      plotIndex: 0,
+      cropKey: "wheat",
+      harvestedCropSell: 12,
+      luckRoll: 0.01
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.data.luckTriggered, true);
+    assert.equal(res.data.luckBonus, 12);
+    assert.equal(res.changes.coins, 112);
   }
 });
 

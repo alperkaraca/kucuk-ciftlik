@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Syntax, Core Rules, Core Actions, Economy Actions, Regression & Browser Smoke
+    name: Syntax, Core Modules, Regression & Browser Smoke
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,6 +42,10 @@ jobs:
       - name: Pure connected economic action transitions & parity tests
         timeout-minutes: 3
         run: node --test tests/core-economy-actions.test.mjs
+
+      - name: Pure progression, quest, achievement, evolution, prestige & daily tests
+        timeout-minutes: 3
+        run: node --test tests/core-progression-actions.test.mjs
 
       - name: Deterministic regression tests
         timeout-minutes: 3

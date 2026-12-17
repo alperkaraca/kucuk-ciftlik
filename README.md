@@ -1,6 +1,6 @@
 # 🚜 Küçük Çiftlik
 
-Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
+Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`, `src/core/progression-actions.mjs`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
 
 ## Özellikler
 - **Tarla & Mevsimler:** 4 mevsim döngüsü, toplu ekim/sulama/hasat ve sürükleyerek işlem yapma.
@@ -24,9 +24,18 @@ node scripts/check-syntax.mjs
 node --test tests/core-rules.test.mjs
 node --test tests/core-actions.test.mjs
 node --test tests/core-economy-actions.test.mjs
+node --test tests/core-progression-actions.test.mjs
 node --test tests/regression.test.mjs
 node tests/browser-smoke.mjs
 ```
+
+KF-02B.2b-R1 davranış eşdeğerliğini doğrulamak için referans commit `6c0b303194606cd973b1be412178729f7e0c8958` dosyalarını ayrı bir klasöre arşivleyip aşağıdaki komutu çalıştırın:
+
+```bash
+node scripts/compare-progression-baseline.mjs /referans/klasor
+```
+
+Karşılaştırma, referans kaynak dosyalarının Git blob kimliklerini doğrular. Ayrıntılar için `docs/architecture.md` dosyasına bakın.
 
 ## Yayınlama (GitHub + Cloudflare Workers / Pages)
 1. Bu depodaki dosyaları (`index.html`, `src/`, `_headers`) GitHub deponuzun ana dizinine (`main`) yükleyin.

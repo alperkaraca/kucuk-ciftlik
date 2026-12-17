@@ -1,66 +1,58 @@
-# Küçük Çiftlik — Architecture (KF-02B.2a Connected Economic Actions)
+# Küçük Çiftlik — Architecture (KF-02B.2b Progression, Quests, Achievements, Evolution, Prestige & Daily Rewards)
 
-## 1. Current Architecture (KF-02B.1 Closed → KF-02B.2a Connected Economic Actions)
+## 1. Current Architecture (KF-02B.2a Closed → KF-02B.2b-R1 Candidate)
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages (`index.html`, `src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`, `_headers`). No build step, bundler, framework, or npm runtime dependency is required.
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages (`index.html`, `src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`, `src/core/progression-actions.mjs`, `_headers`). No build step, bundler, framework, or npm runtime dependency is required.
 
 ### Module Dependency Diagram
 
 ```text
-+-----------------------------------------------------------------------+
-|  Browser Runtime / Application Shell: index.html                      |
-|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ)     |
-|    * DOM events, Turkish messages, SFX/BGM, popups, confetti          |
-|    * Quest/XP/achievement/evolution orchestration (until KF-02B.2b)   |
-|    * Thin adapter: applyActionChanges(changes) onto live state S      |
-|    * Single-boot & single-interval guard (300ms loop)                 |
-|  - Native <script type="module">:                                     |
-|      import * as rules from "./src/core/rules.mjs";                   |
-|      import * as actions from "./src/core/actions.mjs";               |
-|      import * as economyActions from "./src/core/economy-actions.mjs";|
-|      window.__KF_INIT_APP__(rules, actions, economyActions);          |
-+-----------------------------------------------------------------------+
-         |                         |                          |
-         v                         v                          v
-+--------------------+  +--------------------+  +-----------------------+
-| src/core/rules.mjs |<-| src/core/actions   |  | src/core/economy-     |
-| (KF-02A)           |  | .mjs (KF-02B.1)    |  | actions.mjs (KF-02B.2a|
-| Pure Domain Rules  |  | 8 Basic Actions    |  | - begin/finishField   |
-| (27+ functions)    |  | (unchanged)        |  |   Harvest (internal)  |
-+--------------------+  +--------------------+  | - begin/finishGH      |
-         ^                                      |   Harvest (internal)  |
-         +--------------------------------------+ - sellCropAtMarket    |
-                                                | - sellProductAtMarket |
-                                                | - fulfillFarmerOrder  |
-                                                | - craftRecipe         |
-                                                +-----------------------+
++-----------------------------------------------------------------------------+
+|  Browser Runtime / Application Shell: index.html                            |
+|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog)     |
+|    * DOM events, Turkish messages, SFX/BGM, popups, confetti (72 RNG draws) |
+|    * Thin adapter: applyActionChanges(changes) onto live state S            |
+|    * Single-boot & single-interval guard (300ms loop)                       |
+|  - Native <script type="module">:                                           |
+|      import * as rules from "./src/core/rules.mjs";                         |
+|      import * as actions from "./src/core/actions.mjs";                     |
+|      import * as economyActions from "./src/core/economy-actions.mjs";      |
+|      import * as progressionActions from "./src/core/progression-actions.mjs";
+|      window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions);
++-----------------------------------------------------------------------------+
+       |                    |                    |                    |
+       v                    v                    v                    v
++--------------+  +------------------+  +-------------------+  +--------------------+
+| rules.mjs    |<-| actions.mjs      |  | economy-actions   |  | progression-actions|
+| (KF-02A)     |  | (KF-02B.1)       |  | .mjs (KF-02B.2a)  |  | .mjs (KF-02B.2b)   |
+| 27+ pure fns |  | 8 basic actions  |  | 8 economic fns    |  | 12 progression fns |
++--------------+  +------------------+  +-------------------+  +--------------------+
+       ^                                         |                    |
+       +-----------------------------------------+--------------------+
 ```
 
 ---
 
-## 2. Connected Economic Action Contract (`src/core/economy-actions.mjs`)
+## 2. Progression Module Contract (`src/core/progression-actions.mjs`)
 
-Consistent with KF-02B.1:
+Consistent with KF-02B.1 and KF-02B.2a:
 - **Accepted:** `{ ok: true, code, changes, data }`
 - **Rejected:** `{ ok: false, code, changes: null, data }`
-- **Purity:** Zero DOM, `window`, `localStorage`, Web Audio, `Date.now()`, `Math.random()`, timers, or input mutation. All random samples are validated as finite numbers in `[0, 1)` and evaluated lazily only after full eligibility is confirmed.
-- **Declarative Narrow Deltas:** `applyActionChanges(ch)` supports only explicit validated fields (`coins`, `plot`, `ghOwn`, `ghPlot`, `animal`, `prod`, `upgrade`, `invUpdates`, `prodUpdates`, `stats.{harvested,earned,deals,crafted,maxSale}`, `removeFarmerIndex`) without replacing live `S` or allowing dynamic property paths.
+- **Purity:** Zero DOM, `window`, `localStorage`, Web Audio, `Date.now()`, `Math.random()`, timers, or input mutation. Timestamps (`nowMs`) are injected as finite numbers; random samples from injected `rng` are validated in `[0, 1)`.
+- **Declarative Narrow Deltas:** `applyActionChanges(ch)` in `index.html` applies `appendGen` (updating `S.gen`, `CROPS`, `PROD`, `RECIPES`, `toolList`) before `invUpdates`/`prodUpdates`, along with explicit keys `xp`, `set`, `plots`, `farmers`, `clearCrow`, `clearEv`, `daily`, `appendQuests`, `questPatch`, `replaceQuest`, `achUpdates`, `achTierUpdates`.
 
-### Staged Harvest Design & Effect Ordering
+### Preserved Critical Ordering
+1. **XP & Level-Up (`addXp`):** `grantXp()` updates `S.xp`, `S.coins`, and `S.stats.earned` → application triggers `sfx.levelup()` and `confetti()` (exact 72 RNG draws) → `evolveForLevel()` runs for each `l >= 10` → newly unlocked crops/upgrades are formatted and `buildTools()` refreshes.
+2. **Quest Progression (`questProg`):** Each matching quest is evaluated sequentially via `advanceQuestAtIndex()`. On completion, rewards apply → `addXp(Math.round(rewardCoins / 4))` runs (including confetti & evolution) → `replaceQuestAtIndex()` generates the replacement quest against the post-level-up state and catalogs.
+3. **Harvest & Sale Sequencing:** Unchanged from KF-02B.2a-R1. Field/greenhouse harvest runs `begin*Harvest` → `questProg("harvest")` → `finish*Harvest` (using captured pre-quest `harvestedCropSell`). Farmer sales run `questProg("deal")` → `questProg("earn")` → post-quest `addXp`.
+4. **Achievements (`checkAchs`):** `evaluateAchievements()` checks all 8 static achievements and all 6 dynamic tracks (capped at 10 tiers per track per evaluation), preventing duplicate unlocks.
+5. **Prestige (`landClick`):** `landPlotRefund()` and `prestigeLandSet()` preserve refund (`open * 120 * (1 + set)`), set price, plot reset, farmer/crow/event clearing, and permanent progress retention.
+6. **Daily Rewards (`dailyStatus`, `btnClaimDaily`):** `getDailyRewardStatus()` and `claimDailyReward()` preserve the 24h cooldown (`DAY_MS = 86,400,000`), 48h streak reset, and 7-day reward cycle.
 
-Baseline harvesting interleaves quest progression between the double-harvest draw and the luck draw, and quest completion can itself trigger XP, level-up bonuses, confetti RNG draws, evolution RNG draws, and replacement quest generation:
-
-1. `beginFieldHarvest` / `beginGreenhouseHarvest` validates maturity and consumes `doubleRoll`, returning `invUpdates` and `stats.harvested`.
-2. Application applies Stage 1 changes, triggers harvest popup, and executes `questProg("harvest", cropKey, 1)`.
-3. `finishFieldHarvest` / `finishGreenhouseHarvest` runs against the post-quest state, consumes `luckRoll`, computes any luck bonus using the original `harvestedCropSell` captured by the begin stage (not the potentially replaced catalog entry), and clears the plot (`wet: false` for field, `wet: true` for greenhouse).
-4. Application applies Stage 2 changes, triggers luck popup if earned, and plays audio/announcements.
-
-> **Important Boundary:** `begin*Harvest` and `finish*Harvest` are internal implementation primitives required to preserve exact baseline RNG and side-effect ordering prior to KF-02B.2b/KF-03. They are **not** independently callable public agent commands and do not claim single-step transactional atomicity.
-
-### Market, Farmer & Crafting Semantics Preserved
-- **Crop vs. Product Market XP:** `sellCropAtMarket` returns `xpFactor: 0.5`; after revenue/stats and `questProg("earn", ...)` the application evaluates `rules.xpForSale` against the current state and catalogs. `sellProductAtMarket` computes `Math.round(revenue * 0.2)` from the original sale revenue. Both preserve the baseline `addXp` stage.
-- **Farmer / Bulk Orders:** `fulfillFarmerOrder` preserves ordinary (`1`) and bulk (`2`) XP factors, does not introduce sale-time expiry (expiry stays in `tick()`), and returns the XP factor for the application to evaluate after `questProg("deal")` → `questProg("earn")` and before `addXp`.
-- **Workshop Crafting:** `craftRecipe` caps requested count by `rules.maxCraftableCount`, handles mixed crop/product ingredients and generated artisan recipes, and awards `Math.round(product.v * 0.15 * craftedQuantity)` XP.
+### Mandatory Sparse-ID Collision Fix (`evolveForLevel`)
+- **Previous Defect:** `evolve(l)` derived new IDs directly from `S.gen.length` (`gen${g}` / `art${g}`), causing collisions when a valid sparse-ID legacy save (e.g., `gen1`/`art1` with `S.gen.length === 1`) evolved—overwriting existing catalog entries and breaking subsequent reload validation.
+- **Fix:** `allocateUniqueId()` checks crop keys (`CROPS` + `state.gen[*].k`) and product keys (`PROD` + `state.gen[*].pk` + `RECIPES[*].k`) independently, probing forward from `state.gen.length + m` until a free key is found separately for each namespace. Crop and product suffixes may differ.
+- **Properties:** Preserves exact sequential `gen0/art0, gen1/art1...` numbering in normal games; never renames existing legacy IDs; preserves all inventory/product/recipe/quest/plot references; immune to `Number.MAX_SAFE_INTEGER` overflow on huge numeric legacy IDs; no save schema or storage key changes.
 
 ---
 
@@ -72,16 +64,18 @@ Baseline harvesting interleaves quest progression between the double-harvest dra
 
 ## 4. Remaining Coupling & Technical Debt
 
-- **KF-02B.2b:** `addXp`, `questProg`, `newQuest`, `checkAchs`, `evolve`, prestige (`landClick`), and daily reward claims remain in `index.html`.
 - **KF-02C:** World loop (`tick`, `processOffline`), persistence (`save`, `validateAndMigrateSave`, `rebuildCatalogs`), and presentation rendering remain in `index.html`.
-- **KF-03:** Cosmetic RNG (e.g., confetti) and gameplay RNG are still shared on `Math.random()`; wall-clock timestamps remain in `index.html`.
+- **KF-03:** Cosmetic RNG (`confetti()`, 72 draws) and gameplay RNG still share `Math.random()`, and wall-clock timestamps remain in `index.html`.
 - **KF-10 / KF-11:** Isolated **SADE Farm Adapter** and **SADE Farm Lab** remain future sprints; SocraTest and SADE Core are untouched.
 
-### KF-02B.2a-R1 independent audit
 
-- Baseline production commit: `8ee28400bf48f1d6229f84ac034c69fab992a242`. Executable baseline source/harness/test files reconstructed and checked against remote Git blob IDs.
-- Original candidate: 40/40 Node tests; 230/235 fixed-clock cross-version scenarios matched. Five mismatches were found with sparse generated IDs accepted by the existing save validator: three sale XP cases and two harvest luck cases.
-- R1 restores original timing of crop/farmer sale XP and carries the original harvest sell value across quest/evolution effects. Added three characterization tests. R1: 43/43 Node tests, 11/11 syntax targets, 235/235 fixed-clock cross-version comparisons in the independent harness, including state, catalogs, serialized saves, RNG sequence, selected UI output and popups. These comparisons use controlled fixtures, not exhaustive proof of all possible states.
-- **Existing debt (KF-02B.2b priority):** imported generated IDs can be nonsequential. Current `evolve()` uses `S.gen.length` as the next ID, so a valid sparse-ID import can collide with an existing generated crop/artisan ID; duplicate IDs can subsequently cause save validation to reject a reload. This defect predates KF-02B.2a. R1 does not change evolution or migration policy; fix ID allocation and test import/evolution/reload separately in KF-02B.2b. The sparse-ID tests characterize effect timing until that fix, not a desired duplicate-ID behavior.
-- The staged harvest helpers remain internal only; they do not provide rollback or an atomic public agent action.
-- Original KF-02B.2a macOS Chrome smoke passed on the owner's restored R1 baseline. Independent container Chromium navigation did not reach the game (chrome-error page); R1 macOS and CI browser verification remain pending.
+## 5. KF-02B.2b-R1 independent audit
+
+- Reference commit: `6c0b303194606cd973b1be412178729f7e0c8958`. Baseline executable files retrieved from the exact commit and checked against Git blob IDs; the eight protected baseline files are byte-identical.
+- Original candidate SHA-256: `ea679eab2b69ad1252aa34660532e4ed8bcec4774cd6e9abd3e7c3c02aa2244f`. Original unit/regression result: 51/52; the failing sparse evolution reload test used the unsaved internal `addXp` primitive. `exportSaveCode` serializes the live state, but is not a localStorage write. R1 explicitly checks the old persisted state, calls and verifies the existing save boundary, then independently verifies storage reload and fresh-storage export import. A separate real daily-reward UI test verifies that its ordinary action persists the evolved state without the test manually saving it.
+- Independent fixed-clock/RNG comparison: original 349/356, R1 356/356. Seven discrepancies came from two production behavior changes: zero-revenue sales must still evaluate a previously completed earn quest (the legacy validator accepts such saves and positive values can round to zero); prestige's arithmetic must retain `coins + (refund - price)` rather than changing floating-point association. R1 restores both, with targeted regression tests.
+- Strengthened economy test 9 to directly observe the sale XP rule invocation after quest completion/evolution, independent of the removed ID collision. Strengthened confetti ordering verification with exact expected generated items and RNG count. All prior regression assertions remain, except those intentionally updated to reflect the corrected collision and explicit save boundary.
+- R1: 55/55 Node tests, 14/14 syntax/integrity targets, 356/356 fixed-clock comparisons of state, catalogs, save/export, RNG samples, selected UI and popups. The parity runner intentionally excludes fixtures where legacy evolution overwrites existing IDs; those are tested independently against corrected expected behavior. Controlled fixture comparisons are not exhaustive proof.
+- Reproduce using `node scripts/compare-progression-baseline.mjs <baseline-directory>` with a fresh archive of the reference commit. The runner verifies five original executable Git blob IDs before comparison.
+- Original candidate Mac Chromium smoke passed; R1 container browser launch failed because the chromium executable is missing (exit 127). R1 Mac browser, GitHub Actions and live production verification remain pending.
+- No automatic commit, push, merge or deploy. Save schema and storage key unchanged; no new gameplay features or UI redesign.
