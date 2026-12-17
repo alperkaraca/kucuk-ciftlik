@@ -463,6 +463,9 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
   padding:8px;resize:vertical;margin:6px 0;
 }
 .modal-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.audio-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.vol-wrap{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
+.vol-slider{width:88px;accent-color:var(--accent);cursor:pointer}
 .modal-row:last-of-type{border-bottom:0}
 .about-box{margin-top:14px;padding:12px 10px 10px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);text-align:center}
 .about-box small{display:block;color:var(--muted);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
@@ -727,15 +730,28 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
     </div>
     <div class="modal-row">
       <span>Arka Plan Müziği</span>
-      <button class="sell sec" id="modalMusic">Açık</button>
+      <div class="audio-ctl">
+        <label class="vol-wrap" for="volMusic"><input class="vol-slider" id="volMusic" type="range" min="0" max="100" step="5" value="70" aria-label="Müzik ses düzeyi"><span id="volMusicVal">%70</span></label>
+        <button class="sell sec" id="modalMusic">Açık</button>
+      </div>
+    </div>
+    <div class="modal-row">
+      <span>Ses Efektleri</span>
+      <div class="audio-ctl">
+        <label class="vol-wrap" for="volSfx"><input class="vol-slider" id="volSfx" type="range" min="0" max="100" step="5" value="80" aria-label="Efekt ses düzeyi"><span id="volSfxVal">%80</span></label>
+        <button class="sell sec" id="modalMute">Açık</button>
+      </div>
+    </div>
+    <div class="modal-row">
+      <span>Doğal Ortam Sesleri</span>
+      <div class="audio-ctl">
+        <label class="vol-wrap" for="volAmbience"><input class="vol-slider" id="volAmbience" type="range" min="0" max="100" step="5" value="55" aria-label="Ortam ses düzeyi"><span id="volAmbienceVal">%55</span></label>
+        <button class="sell sec" id="modalAmbience">Açık</button>
+      </div>
     </div>
     <div class="modal-row">
       <span>Nasıl Oynanır?</span>
       <button class="sell sec" id="btnShowTut">Rehberi Aç</button>
-    </div>
-    <div class="modal-row">
-      <span>Ses Efektleri</span>
-      <button class="sell sec" id="modalMute">Açık</button>
     </div>
     <div style="margin-top:10px">
       <b style="font-size:.9rem">Kayıt Dışa / İçe Aktar</b>
@@ -800,7 +816,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -811,6 +827,8 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   if(!saveState||typeof saveState.validateAndMigrateSave!=="function")throw new Error("KF-02C.3: Core save-state module is required.");
   if(!storageAdapter||typeof storageAdapter.createStorageAdapter!=="function")throw new Error("KF-02C.3: Storage adapter module is required.");
   if(!farmArt||typeof farmArt.getPlotVisual!=="function")throw new Error("KF-UX.1: Farm art module is required.");
+  if(!farmAudio||typeof farmAudio.createAudioController!=="function")throw new Error("KF-UX.2: Farm audio module is required.");
+  if(!farmMusic||typeof farmMusic.getSeasonArrangement!=="function")throw new Error("KF-UX.2: Farm music module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -996,99 +1014,27 @@ function applyGen(c){
   S.prod[entry.prodKey]=S.prod[entry.prodKey]||0;
 }
 
-// Web Audio API synthesized sound effects & cozy pastoral background music
-let actx=null,bgmBus=null,bgmTimer=null,bgmStep=0;
-function ensureAudio(){
-  try{
-    if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;actx=new AC();}
-    if(actx.state==="suspended")actx.resume();
-    if(!bgmBus){
-      const flt=actx.createBiquadFilter();flt.type="lowpass";flt.frequency.value=1650;flt.Q.value=0.6;
-      const g=actx.createGain();g.gain.value=0.14;
-      flt.connect(g);g.connect(actx.destination);
-      bgmBus=flt;
-    }
-    return actx;
-  }catch(e){return null}
-}
-function beep(freq,dur,type="sine",vol=0.08,delay=0){
-  if(S.muted)return;
-  const ctx=ensureAudio();if(!ctx)return;
-  try{
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.type=type;o.frequency.value=freq;
-    const t=ctx.currentTime+delay;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g);g.connect(ctx.destination);
-    o.start(t);o.stop(t+dur+0.02);
-  }catch(e){}
-}
-const BGM_MEL=[
-  523.25,0,659.25,587.33, 523.25,0,392.00,0,
-  440.00,0,523.25,587.33, 659.25,0,0,0,
-  659.25,0,783.99,659.25, 587.33,0,523.25,440.00,
-  392.00,0,440.00,523.25, 523.25,0,0,0
-];
-const BGM_BASS=[
-  130.81,0,196.00,0, 196.00,0,246.94,0,
-  220.00,0,164.81,0, 174.61,0,220.00,0,
-  130.81,0,196.00,0, 174.61,0,220.00,0,
-  196.00,0,246.94,0, 130.81,0,196.00,0
-];
-function pluck(freq,dur,vol,type){
-  if(!actx||!bgmBus||!freq)return;
-  try{
-    const o=actx.createOscillator(),g=actx.createGain();
-    o.type=type;o.frequency.value=freq;
-    const t=actx.currentTime;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g);g.connect(bgmBus);
-    o.start(t);o.stop(t+dur+0.03);
-  }catch(e){}
-}
-function bgmTick(){
-  if(!S.musicOn||document.hidden)return;
-  const ctx=ensureAudio();if(!ctx||ctx.state!=="running")return;
-  const i=bgmStep%BGM_MEL.length;bgmStep++;
-  const isRain=!!(S.ev&&S.ev.k==="rain");
-  const isWinter=curSeason().k==="winter";
-  const m=BGM_MEL[i],b=BGM_BASS[i];
-  if(m){
-    pluck(isWinter?m*2:m,isRain?0.72:0.52,isRain?0.16:0.22,isWinter?"sine":"triangle");
-    if(!isWinter)pluck(m*2,0.22,0.04,"sine");
-  }
-  if(b)pluck(b,0.75,isRain?0.18:0.24,"sine");
-}
-function syncMusic(){
-  if(S.musicOn&&!document.hidden){
-    if(!bgmTimer){
-      ensureAudio();
-      bgmTimer=setInterval(bgmTick,360);
-    }
-  }else if(bgmTimer){
-    clearInterval(bgmTimer);bgmTimer=null;
-  }
-}
-function unlockAudio(){
-  if(S.musicOn){ensureAudio();syncMusic()}
-}
+// Modular Pastoral Audio Engine (KF-UX.2 — src/ui/farm-audio.mjs + src/ui/farm-music.mjs)
+const audio=farmAudio.createAudioController({
+  getAudioContextCtor:()=>window.AudioContext||window.webkitAudioContext||null,
+  getWorldSnapshot:()=>({
+    seasonKey:SEASONS[S.season%SEASONS.length].k,
+    isRain:Boolean(S.ev&&S.ev.k==="rain"),
+    isFair:Boolean(S.ev&&S.ev.k==="fair"),
+    musicOn:Boolean(S.musicOn),
+    muted:Boolean(S.muted)
+  }),
+  isDocumentHidden:()=>Boolean(document.hidden),
+  storageProvider:()=>localStorage,
+  prefsKey:farmAudio.AUDIO_PREFS_KEY
+});
+const sfx=audio.sfx;
+function syncMusic(){audio.syncState()}
+function unlockAudio(e){if(!e?.isTrusted)return;audio.unlock();updateAudioPrefsUI()}
 window.addEventListener("pointerdown",unlockAudio,{passive:true});
 window.addEventListener("keydown",unlockAudio,{passive:true});
-document.addEventListener("visibilitychange",syncMusic);
-const sfx={
-  plant:()=>{beep(320,.07,"triangle",.07);beep(420,.08,"triangle",.06,.05)},
-  water:()=>{beep(520,.06,"sine",.06);beep(720,.09,"sine",.05,.04)},
-  harvest:()=>{beep(480,.07,"sine",.08);beep(680,.1,"sine",.07,.05)},
-  coin:()=>{beep(880,.08,"sine",.07);beep(1175,.14,"sine",.07,.06)},
-  craft:()=>{beep(440,.08,"triangle",.07);beep(554,.08,"triangle",.07,.07);beep(659,.12,"triangle",.07,.14)},
-  crow:()=>{beep(260,.08,"sawtooth",.05);beep(540,.1,"sine",.06,.07)},
-  levelup:()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.14,"triangle",.08,i*.08))},
-  err:()=>{beep(190,.1,"square",.04)}
-};
+window.addEventListener("click",unlockAudio,{passive:true});
+document.addEventListener("visibilitychange",()=>audio.syncState(!document.hidden));
 
 const field=$("field"),toolsEl=$("tools"),msgEl=$("msg"),invEl=$("inv"),farmEl=$("farmers");
 
@@ -1235,12 +1181,27 @@ function applyThemeMode(){
   else document.documentElement.setAttribute("data-theme",S.theme);
   document.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===S.theme));
 }
+function updateAudioPrefsUI(loadIfNeeded=false){
+  const p=audio.getPrefs(loadIfNeeded);
+  const ambBtn=$("modalAmbience");
+  if(ambBtn)ambBtn.textContent=p.ambienceOn?"Açık":"Kapalı";
+  const mPct=Math.round(p.musicVol*100);
+  const sPct=Math.round(p.sfxVol*100);
+  const aPct=Math.round(p.ambienceVol*100);
+  if($("volMusic"))$("volMusic").value=String(mPct);
+  if($("volMusicVal"))$("volMusicVal").textContent="%"+mPct;
+  if($("volSfx"))$("volSfx").value=String(sPct);
+  if($("volSfxVal"))$("volSfxVal").textContent="%"+sPct;
+  if($("volAmbience"))$("volAmbience").value=String(aPct);
+  if($("volAmbienceVal"))$("volAmbienceVal").textContent="%"+aPct;
+}
 function updateMuteUI(){
   $("btnMute").textContent=S.muted?"🔇":"🔊";
   $("btnMute").classList.toggle("off",!!S.muted);
   $("modalMute").textContent=S.muted?"Kapalı":"Açık";
   $("btnMusic").classList.toggle("off",!S.musicOn);
   $("modalMusic").textContent=S.musicOn?"Açık":"Kapalı";
+  updateAudioPrefsUI(false);
 }
 
 // Offline catch-up
@@ -1433,13 +1394,13 @@ function clickPlot(i,fromDrag=false){
     S.crow=null;
     if(kind==="butterfly"){
       S.ev={k:"butterfly",until:Date.now()+30000};
-      const up=addXp(25);sfx.levelup();pop(cells[i],"🦋 2× HIZ!");
+      const up=addXp(25);sfx.butterfly();pop(cells[i],"🦋 2× HIZ!");
       say(`🦋 Altın Kelebek yakalandı! 30 sn boyunca 2× büyüme hızı +25 XP. ${up}`);
     }else if(kind==="mole"){
       const unlocked=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl());
       const rk=unlocked[unlocked.length-1]||"wheat",qty=2+Math.floor(Math.random()*3);
       S.inv[rk]=(S.inv[rk]||0)+qty;const up=addXp(20);
-      sfx.harvest();pop(cells[i],`+${qty} ${CROPS[rk].e}`);
+      sfx.mole();pop(cells[i],`+${qty} ${CROPS[rk].e}`);
       say(`🦔 Köstebek kaçarken ${qty}× ${CROPS[rk].e} ${CROPS[rk].n} bıraktı! +20 XP. ${up}`);
     }else{
       S.stats.crows++;const xp=15,up=addXp(xp);
@@ -1454,7 +1415,7 @@ function clickPlot(i,fromDrag=false){
     const res=actions.unlockFieldPlot(S,{plotIndex:i});
     if(res.ok){
       applyActionChanges(res.changes);
-      sfx.coin();say("Yeni tarla açıldı! 🎉");
+      sfx.unlock();say("Yeni tarla açıldı! 🎉");
     }else if(res.code==="OUT_OF_ORDER_UNLOCK"){
       sfx.err();say("Tarlaları sırayla açman gerekiyor.");return;
     }else if(res.code==="INSUFFICIENT_COINS"){
@@ -1562,11 +1523,11 @@ function checkAchs(){
   if(!res.ok||!res.changes)return;
   applyActionChanges(res.changes);
   res.data.unlockedStatic.forEach(a=>{
-    sfx.levelup();pop($("lv"),`🏆 ${a.n}`);
+    sfx.achieve();pop($("lv"),`🏆 ${a.n}`);
     say(`🏆 Başarım açıldı: ${a.e} ${a.n} (${a.bonus})`);
   });
   res.data.unlockedDynamic.forEach(tr=>{
-    sfx.levelup();pop($("lv"),`🏆 ${tr.n} ${tr.tier}`);
+    sfx.achieve();pop($("lv"),`🏆 ${tr.n} ${tr.tier}`);
     say(`🏆 Yeni başarım kademesi: ${tr.e} ${tr.n} ${tr.tier} (+%2 kalıcı gelir)!`);
   });
   achSig="";
@@ -2170,12 +2131,30 @@ $("btnShowTut").onclick=()=>{$("settingsModal").classList.remove("on");$("welcom
 // Season pill click info
 $("seasonPill").onclick=()=>{const cs=curSeason();say(`${cs.e} ${cs.n}: ${cs.d}`)};
 
-// Mute & Settings modal
-$("btnMute").onclick=$("modalMute").onclick=()=>{S.muted=!S.muted;updateMuteUI();save()};
+// Mute, Ambience, Volume & Settings modal
+$("btnMute").onclick=$("modalMute").onclick=()=>{S.muted=!S.muted;audio.syncState();updateMuteUI();save()};
 $("btnMusic").onclick=$("modalMusic").onclick=()=>{S.musicOn=!S.musicOn;updateMuteUI();syncMusic();save()};
+if($("modalAmbience"))$("modalAmbience").onclick=()=>{
+  const cur=audio.getPrefs(true).ambienceOn;
+  audio.setAmbienceEnabled(!cur);
+  updateAudioPrefsUI(false);
+};
+if($("volMusic"))$("volMusic").oninput=e=>{
+  audio.setMusicVolume(Number(e.target.value)/100);
+  updateAudioPrefsUI(false);
+};
+if($("volSfx"))$("volSfx").oninput=e=>{
+  audio.setSfxVolume(Number(e.target.value)/100);
+  updateAudioPrefsUI(false);
+};
+if($("volAmbience"))$("volAmbience").oninput=e=>{
+  audio.setAmbienceVolume(Number(e.target.value)/100);
+  updateAudioPrefsUI(false);
+};
 $("btnSettings").onclick=()=>{
   $("saveBox").value="";$("saveStatus").textContent="";
   resetArm=false;$("btnReset").textContent="Oyunu Sıfırla";
+  updateAudioPrefsUI(true);
   $("settingsModal").classList.add("on");
 };
 $("closeSettings").onclick=()=>$("settingsModal").classList.remove("on");
@@ -2194,7 +2173,7 @@ function importSaveCode(rawInput){
   storageLoadError=null;
   S=res.state;
   rebuildCatalogs(S.gen);
-  buildTools();buildField();applyThemeMode();updateMuteUI();
+  buildTools();buildField();applyThemeMode();updateMuteUI();syncMusic();
   setToolFilter(S.toolFilter||"all",false);
   setRecFilter(S.recFilter||"all",false);
   setSellMode(S.sellMode||"all",false);
@@ -2243,7 +2222,7 @@ function performFullReset(){
   rebuildCatalogs([]);
   S=defaultState();
   rollHot();
-  buildTools();buildField();applyThemeMode();updateMuteUI();
+  buildTools();buildField();applyThemeMode();updateMuteUI();syncMusic();
   setToolFilter("all",false);
   setRecFilter("all",false);
   setSellMode("all",false);
@@ -2303,7 +2282,7 @@ $("btnClaimDaily").onclick=()=>{
   if(!res.ok)return;
   applyActionChanges(res.changes);
   const up=addXp(res.data.xp);
-  sfx.levelup();confetti();
+  sfx.reward();confetti();
   pop($("btnGift"),`+${res.data.coins} 🪙`);
   say(`🎁 ${res.data.nextDay}. gün bonusu alındı: +${res.data.coins.toLocaleString("tr-TR")} 🪙, +${res.data.xp} XP! ${up}`);
   $("dailyModal").classList.remove("on");
@@ -2348,6 +2327,9 @@ window.__KF__={
   saveState,
   storageAdapter,
   farmArt,
+  farmAudio,
+  farmMusic,
+  audio,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2355,7 +2337,7 @@ window.__KF__={
     clickPlot,clickGh,harvestOne,harvestGh,buyUp,craft,sellTo,sellMarket,sellProd,
     landClick,evolve,dailyStatus,tick,render,lvl,T,pct,rollHot,spawnFarmer,spawnBulk,
     checkAchs,addXp,switchTab,setSellMode,setToolFilter,setRecFilter,
-    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}}
+    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}audio.destroy()}
   }
 };
 return window.__KF__;
@@ -2371,7 +2353,9 @@ import * as schedulerActions from "./src/core/scheduler-actions.mjs";
 import * as saveState from "./src/core/save-state.mjs";
 import * as storageAdapter from "./src/adapters/storage-adapter.mjs";
 import * as farmArt from "./src/ui/farm-art.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt);
+import * as farmAudio from "./src/ui/farm-audio.mjs";
+import * as farmMusic from "./src/ui/farm-music.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic);
 </script>
 </body>
 </html>

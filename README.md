@@ -1,14 +1,14 @@
 # 🚜 Küçük Çiftlik
 
-Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/farm-art.mjs`) ve özgün yerel vektör sanat varlıkları (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
+Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`) ve özgün yerel vektör sanat varlıkları (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
 
 ## Özellikler
 - **Görsel Çiftlik Sahnesi & Mevsimler:** Özgün 2D/2.5D illüstrasyonlu 11 temel mahsul, dinamik evrim mahsulleri için deterministik görsel yedekleme, çitli çayır avlusu, cam çatılı sera, 4 mevsim atmosferi ve açık/koyu tema desteği.
+- **Özgün Pastoral Müzik & Doğal Ambiyans:** 4 mevsime özel 56–77 saniyelik özgün ana tema düzenlemeleri, mevsimsel doğa ortam sesleri (kuş cıvıltısı, rüzgâr, yaprak hışırtısı, yaz doğası, yağmur, kış rüzgârı), doğal akustik etkileşim efektleri ve bağımsız müzik/efekt/ortam ses kontrolleri.
 - **Tarla Etkileşimleri:** Toplu ekim/sulama/hasat, sürükleyerek işlem yapma ve azaltılmış hareket tercihi desteği.
 - **Hayvanlar & Atölye:** Tavuk, inek ve arı kovanı; süt, yumurta ve bal ile zanaat tarifleri.
 - **Sürekli Yenilenen İçerik:** Seviye 10'dan 1000+ seviyeye kadar her seviyede 1–3 yeni rastgele meyve/sebze, yeni atölye tarifi ve sonsuz kademeli başarımlar.
-- **Ses & Müzik:** Web Audio API ile sentetik ses efektleri ve pastoral arka plan müziği (KF-UX.2'de genişletilecek).
-- **Kayıt Sistemi:** Tarayıcıda otomatik kayıt (`localStorage`, `ciftlik-v1`, şema v2), çevrimdışı üretim hesaplama ve doğrulanmış kayıt dışa/içe aktarma.
+- **Kayıt Sistemi:** Tarayıcıda otomatik kayıt (`localStorage`, `ciftlik-v1`, şema v2), çevrimdışı üretim hesaplama, doğrulanmış kayıt dışa/içe aktarma ve ayrı yerel ses tercihleri (`ciftlik-audio-v1`).
 
 ## Yerel Çalıştırma (HTTP)
 Oyun tarayıcıda yerel ES modülleri (`<script type="module">`) ve yerel SVG varlıkları kullandığı için bir yerel HTTP sunucusu üzerinden açılmalıdır (doğrudan `file://` ile açma desteklenmez):
@@ -30,6 +30,7 @@ node --test tests/core-world-actions.test.mjs
 node --test tests/core-scheduler-actions.test.mjs
 node --test tests/core-save-state.test.mjs
 node --test tests/ux-farm-scene.test.mjs
+node --test tests/ux-farm-audio.test.mjs
 node --test tests/regression.test.mjs
 node tests/browser-smoke.mjs
 ```

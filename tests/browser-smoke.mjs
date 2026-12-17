@@ -398,7 +398,9 @@ async function main() {
       "/src/core/scheduler-actions.mjs",
       "/src/core/save-state.mjs",
       "/src/adapters/storage-adapter.mjs",
-      "/src/ui/farm-art.mjs"
+      "/src/ui/farm-art.mjs",
+      "/src/ui/farm-audio.mjs",
+      "/src/ui/farm-music.mjs"
     ]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
@@ -422,6 +424,8 @@ async function main() {
         hasSaveStateFn: typeof window.__KF__.saveState?.validateAndMigrateSave === 'function',
         hasStorageAdapterFn: typeof window.__KF__.storageAdapter?.createStorageAdapter === 'function',
         hasFarmArtFn: typeof window.__KF__.farmArt?.getPlotVisual === 'function',
+        hasFarmAudioFn: typeof window.__KF__.farmAudio?.createAudioController === 'function',
+        hasFarmMusicFn: typeof window.__KF__.farmMusic?.getSeasonArrangement === 'function',
         seasonAttr: document.documentElement.getAttribute('data-season'),
         toolSpritesLoaded: [...document.querySelectorAll('#tools .tool-sprite')].every(img => img.complete && img.naturalWidth > 0),
         desktopOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
@@ -442,6 +446,8 @@ async function main() {
       !initCheck.hasSaveStateFn ||
       !initCheck.hasStorageAdapterFn ||
       !initCheck.hasFarmArtFn ||
+      !initCheck.hasFarmAudioFn ||
+      !initCheck.hasFarmMusicFn ||
       !initCheck.seasonAttr ||
       !initCheck.toolSpritesLoaded ||
       initCheck.desktopOverflow
@@ -523,6 +529,63 @@ async function main() {
     })()`);
     if (saveCheck.exportedLen < 20 || !/Geçersiz/i.test(saveCheck.invalidMsg) || !/başarıyla/i.test(saveCheck.validMsg) || !saveCheck.bomRejected || !saveCheck.bomPreserved || !saveCheck.resetConfirmation || saveCheck.coinsAfterReset !== 20) {
       throw new Error(`Save/reset smoke assertion failed: ${JSON.stringify(saveCheck)}`);
+    }
+
+    // 3b. Verify KF-UX.2 audio unlock, independent toggles & volume controls, and save-schema isolation
+    // Use real CDP input rather than synthetic dispatchEvent: only trusted input can unlock audio.
+    const preAudio = await cdp.evalExpr("window.__KF__.audio.getDiagnostics()");
+    if (preAudio.hasContext || preAudio.unlocked) {
+      throw new Error(`Audio initialized before trusted user input: ${JSON.stringify(preAudio)}`);
+    }
+    const settingsPoint = await cdp.evalExpr(`(() => {
+      const button = document.getElementById('btnSettings');
+      button.scrollIntoView({ block: 'center' });
+      const r = button.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...settingsPoint, button: "left", clickCount: 1 });
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...settingsPoint, button: "left", clickCount: 1 });
+    let audioReady = false;
+    const audioDeadline = Date.now() + 5000;
+    while (Date.now() < audioDeadline) {
+      audioReady = await cdp.evalExpr("window.__KF__.audio.getDiagnostics().contextState === 'running'");
+      if (audioReady) break;
+      await new Promise(r => setTimeout(r, 100));
+    }
+    if (!audioReady) throw new Error("AudioContext did not enter running state after trusted input");
+    const audioCheck = await cdp.evalExpr(`(() => {
+      const diagUnlocked = window.__KF__.audio.getDiagnostics();
+      document.getElementById('btnSettings').click();
+      const volMusic = document.getElementById('volMusic');
+      volMusic.value = '45';
+      volMusic.oninput({ target: volMusic });
+      const volSfx = document.getElementById('volSfx');
+      volSfx.value = '60';
+      volSfx.oninput({ target: volSfx });
+      document.getElementById('modalAmbience').click();
+      const afterToggle = window.__KF__.audio.getDiagnostics();
+      document.getElementById('modalAmbience').click();
+      document.getElementById('closeSettings').click();
+      const savedGame = JSON.parse(localStorage.getItem('ciftlik-v1') || '{}');
+      const savedAudio = JSON.parse(localStorage.getItem('ciftlik-audio-v1') || '{}');
+      return {
+        unlocked: diagUnlocked.unlocked && diagUnlocked.contextState === "running",
+        ambOffAfterToggle: afterToggle.prefs.ambienceOn === false,
+        musicVol: savedAudio.musicVol,
+        sfxVol: savedAudio.sfxVol,
+        schemaVersion: savedGame.schemaVersion,
+        noLeakToGameSave: savedGame.musicVol === undefined && savedGame.ambienceOn === undefined
+      };
+    })()`);
+    if (
+      !audioCheck.unlocked ||
+      !audioCheck.ambOffAfterToggle ||
+      audioCheck.musicVol !== 0.45 ||
+      audioCheck.sfxVol !== 0.6 ||
+      audioCheck.schemaVersion !== 2 ||
+      !audioCheck.noLeakToGameSave
+    ) {
+      throw new Error(`Audio smoke check failed: ${JSON.stringify(audioCheck)}`);
     }
 
     // 4. Verify local SVG assets served over HTTP & mobile viewport layout (390x844) without overflow

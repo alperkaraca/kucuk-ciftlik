@@ -63,6 +63,10 @@ jobs:
         timeout-minutes: 3
         run: node --test tests/ux-farm-scene.test.mjs
 
+      - name: Pastoral audio, music, ambience & lifecycle tests
+        timeout-minutes: 3
+        run: node --test tests/ux-farm-audio.test.mjs
+
       - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs

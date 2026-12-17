@@ -1,80 +1,61 @@
-# Küçük Çiftlik — Architecture (KF-02 Closed → KF-UX.1 Visual Farm Scene & Original Art Identity)
+# Küçük Çiftlik — Architecture (KF-UX.1 Closed → KF-UX.2 Pastoral Audio & Ambience)
 
 ## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 9 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/farm-art.mjs`), 25 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, paid external service, or runtime npm dependency is required.
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 11 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/farm-art.mjs`, `src/ui/farm-music.mjs`, `src/ui/farm-audio.mjs`), 25 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, CDN audio dependency, paid API, or runtime npm package is required.
 
 ### Layered Dependency Diagram
 
 ```text
-+----------------------------------------------------------------------------------------------+
-|  Presentation & Application Shell: index.html                                                |
-|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog, world, sched,        |
-|                                             saveState, storageAdapter, farmArt)              |
-|  - Native <script type="module">: imports all 9 production ES modules                        |
-|  - Pastoral 2D/2.5D farm courtyard (.farm-stage, .fence-rail, .gh-conservatory)              |
-|  - Signature-cached plot DOM updates (zero innerHTML thrashing per tick)                     |
-+----------------------------------------------------------------------------------------------+
-       |                                      |                                      |
-       v                                      v                                      v
-+---------------------------+  +------------------------------------+  +---------------------------+
-| Presentation Art Layer    |  | Pure Core Layer (KF-02 — Frozen)   |  | Injectable Adapter Layer  |
-| src/ui/farm-art.mjs       |  | src/core/rules.mjs                 |  | src/adapters/             |
-| (KF-UX.1 — Pure, 0 RNG)   |  | src/core/actions.mjs               |  | storage-adapter.mjs       |
-| -> assets/farm/crops/*    |  | src/core/economy-actions.mjs       |  | (KF-02C.3 — Frozen)       |
-| -> assets/farm/stages/*   |  | src/core/progression-actions.mjs   |  +---------------------------+
-| -> assets/farm/textures/* |  | src/core/world-actions.mjs         |
-| -> assets/farm/critters/* |  | src/core/scheduler-actions.mjs     |
-+---------------------------+  | src/core/save-state.mjs            |
-                               +------------------------------------+
++--------------------------------------------------------------------------------------------------+
+|  Presentation & Application Shell: index.html                                                    |
+|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog, world, sched,            |
+|                                             saveState, storageAdapter, farmArt,                  |
+|                                             farmAudio, farmMusic)                                |
+|  - Native <script type="module">: imports all 11 production ES modules                           |
+|  - Pastoral 2D/2.5D courtyard, signature-cached DOM updates, Turkish Settings modal              |
++--------------------------------------------------------------------------------------------------+
+        |                                       |                                       |
+        v                                       v                                       v
++------------------------------+  +------------------------------------+  +------------------------+
+| Presentation Layer (src/ui/) |  | Pure Core Layer (KF-02 — Frozen)   |  | Adapter Layer          |
+| - farm-art.mjs   (KF-UX.1)   |  | - rules.mjs                        |  | src/adapters/          |
+|   -> assets/farm/**/*.svg    |  | - actions.mjs                      |  | storage-adapter.mjs    |
+| - farm-music.mjs (KF-UX.2)   |  | - economy-actions.mjs              |  | (KF-02C.3 — Frozen)    |
+|   -> 4 seasonal themes       |  | - progression-actions.mjs          |  +------------------------+
+| - farm-audio.mjs (KF-UX.2)   |  | - world-actions.mjs                |
+|   -> Web Audio synthesis,    |  | - scheduler-actions.mjs            |
+|      ambience, SFX & buses   |  | - save-state.mjs                   |
++------------------------------+  +------------------------------------+
 ```
 
 ---
 
-## 2. KF-UX.1 Visual Farm Scene & Original Art Architecture
+## 2. KF-UX.2 Pastoral Music, Natural Ambience & Interaction Soundscape
 
-### Local Art Assets (`assets/farm/`, 25 Static SVG Files)
-- **11 Base Crop Sprites (`assets/farm/crops/*.svg`):** Original warm-palette 2D/2.5D storybook illustrations for `wheat`, `carrot`, `pumpkin`, `strawberry`, `corn`, `tomato`, `eggplant`, `grape`, `pineapple`, `mango`, and `melon`.
-- **Dynamic Evolved Crop Fallback (`assets/farm/crops/generated-fallback.svg`):** Botanical golden-wreath medallion tinted deterministically via non-RNG DJB2 hashing (`hashStringDeterministic`) and paired with the crop's escaped emoji crest.
-- **4 Growth Stage & Tool Sprites (`assets/farm/stages/*.svg`):** `seed.svg` (tilled mound & sprout), `mid.svg` (leafy growing plant), `locked.svg` (wild meadow tuft, boundary stake & padlock), and `water-can.svg` (watering can tool).
-- **6 Ground & Structure Textures (`assets/farm/textures/*.svg`):** `soil-dry.svg` (plowed furrows), `soil-wet.svg` (darkened moist earth with dew sheen), `soil-gh.svg` (cedar-trimmed conservatory soil with glass glint), `meadow-turf.svg` (grass & wildflowers), `wood-fence.svg` (perimeter timber rail), and `gh-canopy.svg` (pitched conservatory glass roof).
-- **3 Critter Sprites (`assets/farm/critters/*.svg`):** `crow.svg`, `butterfly.svg`, and `mole.svg`.
+### Original Musical Composition (`src/ui/farm-music.mjs`)
+- Pure data module with zero DOM, Web Audio, `Date.now()`, or `Math.random()` access.
+- Built around an original 5-note rising-and-settling pastoral motif (`MAIN_MOTIF_INTERVALS = [0, 4, 7, 2, 4, 0]`) expanded into four full 128-step (`A – A' – B – C`) seasonal arrangements:
+  - **İlkbahar (`spring` — "Bahar Uyanışı"):** F Major, `460 ms/step` (**~58.9 s**), felt piano lead, plucked strings harmony, warm bass, airy pad.
+  - **Yaz (`summer` — "Sıcak Yaz İkindisi"):** G Major, `440 ms/step` (**~56.3 s**), warm nylon acoustic guitar lead, wooden marimba accents, relaxed bass, gentle pad.
+  - **Sonbahar (`autumn` — "Altın Yapraklar"):** D Minor / F Major, `520 ms/step` (**~66.6 s**), mellow wooden flute lead, soft guitar harmony, warm cello bass, nostalgic pad.
+  - **Kış (`winter` — "Kar Altında Dinginlik"):** C Major / A Minor 9, `600 ms/step` (**~76.8 s**), sparse crystalline celesta lead, felt piano chords, deep quiet bass, spacious breathing silences.
 
-### Presentation Purity & Performance Rules
-- `src/ui/farm-art.mjs` is strictly pure: zero `Math.random()`, zero `Date.now()`, zero `localStorage`, zero state mutations, and zero gameplay rule duplication.
-- All 7 modules in `src/core/` and `src/adapters/storage-adapter.mjs` remain byte-identical to KF-02 production commit `0c533aa669581273a2e9d620ba5a1c1b67ef9660`.
-- Plot DOM nodes are allocated once in `buildField()` / `buildGreenhouse()` with direct element references (`cellParts`, `ghParts`) and updated only when the plot signature (`cellSig[i]` / `ghSig[i]`) changes, avoiding DOM thrashing during the 300 ms loop.
-- Four seasons (`data-season="spring|summer|autumn|winter"`), light/dark theme (`data-theme`), touch drag (`touch-action: none`), keyboard focus outlines, Turkish `aria-label` descriptions, and `@media (prefers-reduced-motion: reduce)` are all supported.
+### Synthesis, Ambience & Lifecycle Engine (`src/ui/farm-audio.mjs`)
+- **Zero Gameplay Contamination:** Uses an isolated audio-only PRNG (`createAudioPrng`, Mulberry32) and `ctx.currentTime` (never `Math.random()` or `Date.now()`). Does not alter gameplay RNG, 72-draw confetti sequence, tick timing, save order, or offline progression.
+- **Independent Bus Mixing:** Master gain + dedicated `musicBus` (with warm low-pass filter and smooth crossfade on season/rain transitions), `ambienceBus` (calibrated softer than music), and `sfxBus`.
+- **Natural Ambience (Read-Only World Snapshot):** Bird chirps & warm breeze (spring), subtle meadow shimmer & breeze (summer), crisp leaf rustle & breeze (autumn), quiet winter wind (winter), and gentle raindrop patter during rain events.
+- **Distinct Natural Interaction SFX:** Backward-compatible `sfx` adapter (`plant`, `water`, `harvest`, `coin`, `craft`, `crow`, `levelup`, `err`) plus dedicated voices (`unlock`, `butterfly`, `mole`, `achieve`, `reward`). Enforces `MAX_CONCURRENT_VOICES = 20` and per-SFX cooldowns to bound rapid drag/bulk action overlap; perceived loudness and mix quality require listening.
+- **Browser & Safari Reliability:** No `AudioContext` before trusted pointer/key/click input; resume is requested only on trusted gestures or visibility recovery, with a single pending request. Suspended contexts and hidden tabs never schedule new effects. Hidden tabs clear all layers; mute clears queued SFX, and individual layer toggles clear their own layer. Import/reset sync preferences; destroy clears all resources. Browser smoke uses trusted CDP input and requires a running context.
 
----
-
-## 3. Audio-Visual Alignment Plan for KF-UX.2 (Documentation Only — Audio Unchanged in KF-UX.1)
-
-The existing Web Audio API implementation in `index.html` is intentionally untouched in KF-UX.1. The following mapping guides KF-UX.2 acoustic & pastoral audio design so sound matches the new visual identity:
-
-| Visual Element / State (KF-UX.1) | Planned Acoustic & Pastoral Audio Pairing (KF-UX.2) |
-|---|---|
-| **Spring (`data-season="spring"`)** — blossom petals, bright meadow | Warm acoustic guitar / harp arpeggio in major pentatonic + soft morning songbird bed |
-| **Summer (`data-season="summer"`)** — sunbeams, lush golden fields | Gentle marimba / plucked folk melody + faint breeze & cicada ambience |
-| **Autumn (`data-season="autumn"`)** — amber leaves, harvest warmth | Mellow wooden flute / cello drone + crisp leaf rustle texture |
-| **Winter (`data-season="winter"`)** — frost palette, glowing barn window | Celesta / music-box chimes + hearth crackle & soft wind |
-| **Rain Event (`body.rain`)** — slanted rain drops, darkened sky | Soft filtered rain patter + muted BGM low-pass warmth |
-| **Fair Event (`body.fair`)** — golden sunlit fair tint | Lively acoustic folk chord lift + distant market bell |
-| **Soil Dry → Wet (`soil-dry` → `soil-wet`)** — water-can splash & dew | Soft water-pour trickle + ceramic/metal can resonance |
-| **Seed / Harvest (`seed` → `ripe`)** — earthy sprout & golden shimmer | Soft soil pat on plant; crisp leafy rustle + warm wooden chime on ripe harvest |
-| **Greenhouse (`gh-conservatory`)** — glass canopy & cedar beds | Subtle airy glass-bell harmonic overtone on plant/harvest |
-| **Critters (`crow`, `butterfly`, `mole`)** — perched SVG critters | Crow caw + wing flutter; sparkling harp glissando for butterfly; soft dirt burrow thump for mole |
+### Preference Storage Separation
+- Game save remains `ciftlik-v1` (`schemaVersion: 2`) preserving `S.musicOn` and `S.muted` with zero schema changes.
+- Extended audio preferences (`ambienceOn`, `musicVol`, `sfxVol`, `ambienceVol`) are stored separately under `ciftlik-audio-v1`, lazy-loaded on first user audio/settings interaction (zero extra boot-time `localStorage` reads), and written **only** when the user explicitly modifies a control.
 
 ---
 
-## 4. Save Format (`ciftlik-v1`, Schema v2 — Unchanged)
+## 3. Protected Boundaries & Remaining Technical Debt
 
-- Storage key `ciftlik-v1`, `schemaVersion: 2`, legacy v1 migration, corrupt-save protection, offline catch-up limits, and catalog reconstruction remain completely unchanged.
-
----
-
-## 5. Remaining Technical Debt & Future Boundaries
-
-- **KF-UX.2 / KF-UX.3 / KF-UX.4:** Pastoral audio overhaul, animal/workshop/NPC visual illustrations, and HUD/panel layout cohesion.
-- **KF-03:** Deterministic world simulation, seeded PRNG, and separation of cosmetic RNG (`confetti()`) from gameplay RNG.
-- **KF-10 / KF-11:** Isolated **SADE Farm Adapter** and **SADE Farm Lab**; SocraTest and SADE Core remain strictly untouched.
+- **Protected Files (Byte-Identical to KF-UX.1 `4af21962dde229e04808e97992a57bf9cba6ffe7`):** All 7 `src/core/` modules, `src/adapters/storage-adapter.mjs`, `src/ui/farm-art.mjs`, all 25 SVG files in `assets/farm/`, all 87 previous tests, all 4 comparison scripts, `scripts/check-syntax.mjs`, and `_headers`.
+- **Subjective Listening Audit:** Automated unit and smoke tests verify structural validity, RNG isolation, lifecycle, polyphony limits, and browser wiring; human musical/acoustic listening verification remains a manual owner review step on macOS/Safari/Chrome.
+- **Scheduled Next Stages:** KF-UX.3 (animals/workshop/NPC art), KF-UX.4 (HUD/panel hierarchy polish), KF-03 (deterministic world simulation, seeded PRNG, cosmetic vs. gameplay RNG split), and future KF-10/KF-11 isolated SADE Farm Adapter & Lab (SocraTest and SADE Core untouched).

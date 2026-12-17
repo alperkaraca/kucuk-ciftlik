@@ -10,6 +10,8 @@ import * as coreSchedulerActions from "../../src/core/scheduler-actions.mjs";
 import * as coreSaveState from "../../src/core/save-state.mjs";
 import * as coreStorageAdapter from "../../src/adapters/storage-adapter.mjs";
 import * as uiFarmArt from "../../src/ui/farm-art.mjs";
+import * as uiFarmAudio from "../../src/ui/farm-audio.mjs";
+import * as uiFarmMusic from "../../src/ui/farm-music.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -251,7 +253,7 @@ class FakeDocument {
       "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
       "quests", "evo", "stats", "achs",
       "land", "shop",
-      "settingsModal", "closeSettings", "modalMusic", "btnShowTut", "modalMute",
+      "settingsModal", "closeSettings", "modalMusic", "btnShowTut", "modalMute", "modalAmbience", "volMusic", "volSfx", "volAmbience", "volMusicVal", "volSfxVal", "volAmbienceVal",
       "saveBox", "btnExport", "btnImport", "saveStatus", "btnReset",
       "welcomeModal", "closeWelcome", "okWelcome",
       "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
@@ -408,7 +410,7 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic);
 
   return {
     window: windowObj,
