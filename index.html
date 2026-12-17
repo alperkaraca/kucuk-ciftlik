@@ -642,13 +642,14 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
   if(!economyActions||typeof economyActions.beginFieldHarvest!=="function")throw new Error("KF-02B.2a: Core economy-actions module is required.");
   if(!progressionActions||typeof progressionActions.grantXp!=="function")throw new Error("KF-02B.2b: Core progression-actions module is required.");
   if(!worldActions||typeof worldActions.advanceSeasonIfDue!=="function")throw new Error("KF-02C.1: Core world-actions module is required.");
+  if(!schedulerActions||typeof schedulerActions.beginAutoFarmCycle!=="function")throw new Error("KF-02C.2: Core scheduler-actions module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1347,7 +1348,7 @@ const have=x=>PROD[x]?S.prod[x]:S.inv[x];
 const ico=x=>PROD[x]?PROD[x].e:CROPS[x].e;
 const pm=()=>rules.productCraftMultiplier(S);
 const animalCap=()=>rules.animalCapacity(S);
-const getActionCatalogs=()=>({crops:CROPS,products:PROD,recipes:RECIPES,seasons:SEASONS,upgrades:UP,prefixes:GP,bases:GB,artisans:ARTISAN});
+const getActionCatalogs=()=>({crops:CROPS,products:PROD,recipes:RECIPES,seasons:SEASONS,upgrades:UP,prefixes:GP,bases:GB,artisans:ARTISAN,farmers:FARMERS});
 function applyActionChanges(ch){
   if(!ch)return;
   if(Array.isArray(ch.appendGen)){
@@ -1413,6 +1414,13 @@ function applyActionChanges(ch){
   if(ch.crow!==undefined)S.crow=ch.crow;
   if(ch.lastPass!==undefined)S.lastPass=ch.lastPass;
   if(ch.lastSeen!==undefined)S.lastSeen=ch.lastSeen;
+  if(ch.lastAuto!==undefined)S.lastAuto=ch.lastAuto;
+  if(Array.isArray(ch.ghPlotPatches)){
+    ch.ghPlotPatches.forEach(pp=>{if(S.gh.plots[pp.index])Object.assign(S.gh.plots[pp.index],pp.patch)});
+  }
+  if(ch.appendFarmer)S.farmers.push(ch.appendFarmer);
+  if(ch.nextBulk!==undefined)S.nextBulk=ch.nextBulk;
+  if(ch.next!==undefined)S.next=ch.next;
 }
 
 function fmtNum(n){
@@ -1993,26 +2001,19 @@ function renderEvo(){
 
 // Farmers & Market
 function orderable(){
-  return RECIPES.filter(r=>Object.keys(r.need).every(x=>x==="egg"?S.hen.own:x==="milk"?S.cow.own:x==="honey"?S.bee.own:lvReq(x)<=lvl())).map(r=>r.k);
+  return schedulerActions.getOrderableProducts(S,getActionCatalogs());
 }
 function spawnBulk(){
-  if(S.farmers.some(x=>x.bulk))return;
-  const ps=orderable(),pool=ps.length?ps:Object.keys(CROPS).filter(c=>lvReq(c)<=lvl());
-  const k=pool[Math.floor(Math.random()*pool.length)],u=unit(k);
-  const q=u>=300?3+Math.floor(Math.random()*3):u>=100?5+Math.floor(Math.random()*4):8+Math.floor(Math.random()*7);
-  const names=["Tüccar Cemil","Tüccar Selma","Tüccar Murat"],D=600000;
-  S.farmers.push({n:names[Math.floor(Math.random()*names.length)],e:"🧳",crop:k,q,pay:Math.round(u*q*2.5),dur:D,until:Date.now()+D,bulk:true});
+  const res=schedulerActions.createBulkOrder(S,getActionCatalogs(),{readNowMs:Date.now,rng:Math.random});
+  if(!res.ok)return;
+  applyActionChanges(res.changes);
+  const {itemKey:k,quantity:q}=res.data;
   say(`🧳 Toptan sipariş! ${q}× ${ico(k)} ${nm(k)} isteniyor, normalin 2,5 katı ödenir (10 dk).`);
 }
 function spawnFarmer(){
-  if(S.farmers.filter(x=>!x.bulk).length>=3+S.up.call)return;
-  const f=FARMERS[Math.floor(Math.random()*FARMERS.length)];
-  if(S.farmers.some(x=>x.n===f.n))return;
-  const keys=Object.keys(CROPS).filter(c=>lvReq(c)<=lvl()),ps=orderable();
-  const k=ps.length&&Math.random()<.35?ps[Math.floor(Math.random()*ps.length)]:keys[Math.floor(Math.random()*keys.length)];
-  const q=unit(k)>=100?1+Math.floor(Math.random()*2):1+Math.floor(Math.random()*4);
-  const D=Math.max(120,(CROPS[k]?CROPS[k].t:60)*3)*1000;
-  S.farmers.push({n:f.n,e:f.e,crop:k,q,pay:Math.round(unit(k)*q*f.m),dur:D,until:Date.now()+D});
+  const res=schedulerActions.createFarmerOrder(S,getActionCatalogs(),{readNowMs:Date.now,rng:Math.random});
+  if(!res.ok)return;
+  applyActionChanges(res.changes);
 }
 function sellTo(i){
   const res=economyActions.fulfillFarmerOrder(S,getActionCatalogs(),{orderIndex:i});
@@ -2218,38 +2219,38 @@ function render(){
 
 function tick(){
   const now=Date.now();
-  S.farmers=S.farmers.filter(f=>f.until>now);
+  const pruneRes=schedulerActions.pruneExpiredOrders(S,{nowMs:now});
+  if(pruneRes.ok&&pruneRes.changes)applyActionChanges(pruneRes.changes);
   tickEvents(now);
   ensureQuests();
   const passRes=worldActions.collectOnlinePassiveIncome(S,{nowMs:now});
   if(passRes.ok&&passRes.changes)applyActionChanges(passRes.changes);
-  if(S.up.auto>0&&S.autoOn){
-    const iv=S.up.auto===1?6000:S.up.auto===2?4000:2500;
-    if(now-(S.lastAuto||0)>=iv){
-      S.lastAuto=now;
-      let cap=S.up.auto===1?1:S.up.auto===2?2:4,did=false;
-      for(let i=0;i<S.plots.length&&cap>0;i++){
-        if(harvestOne(i,false)){cap--;did=true}
-      }
-      if(S.gh.own)for(let i=0;i<S.gh.plots.length&&cap>0;i++){
-        if(harvestGh(i,false)){cap--;did=true}
-      }
-      if(S.up.auto>=2&&S.tool!=="water"&&CROPS[S.tool]){
-        const catalogs=getActionCatalogs();let pCap=S.up.auto===2?2:4;
-        for(let i=0;i<S.plots.length&&pCap>0;i++){
-          const res=actions.plantFieldPlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:now,irrigationRoll:Math.random});
-          if(res.ok){applyActionChanges(res.changes);pCap--;did=true}
-        }
-        if(S.gh.own)for(let i=0;i<S.gh.plots.length&&pCap>0;i++){
-          const res=actions.plantGreenhousePlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:now});
-          if(res.ok){applyActionChanges(res.changes);pCap--;did=true}
-        }
-      }
-      if(did){checkAchs();save()}
+  const autoCycle=schedulerActions.beginAutoFarmCycle(S,{nowMs:now});
+  if(autoCycle.ok&&autoCycle.changes){
+    applyActionChanges(autoCycle.changes);
+    let cap=autoCycle.data.harvestCap,did=false;
+    const targets=schedulerActions.listAutoHarvestCandidates(S);
+    for(let i=0;i<targets.length&&cap>0;i++){
+      const target=targets[i];
+      const harvested=target.isGreenhouse?harvestGh(target.index,false):harvestOne(target.index,false);
+      if(harvested){cap--;did=true}
     }
+    const replantRes=schedulerActions.runAutoReplant(S,getActionCatalogs(),{nowMs:now,rng:Math.random});
+    if(replantRes.ok&&replantRes.changes){applyActionChanges(replantRes.changes);did=true}
+    if(did){checkAchs();save()}
   }
-  if(now>=S.nextBulk){spawnBulk();S.nextBulk=now+150000+Math.random()*120000;save()}
-  if(now>=S.next){spawnFarmer();S.next=now+(10000+Math.random()*8000)*(1-.12*S.up.call);save()}
+  if(schedulerActions.isBulkOrderDue(S,{nowMs:now})){
+    spawnBulk();
+    const bulkSched=schedulerActions.scheduleNextBulkOrder(S,{nowMs:now,rng:Math.random});
+    if(bulkSched.ok&&bulkSched.changes)applyActionChanges(bulkSched.changes);
+    save();
+  }
+  if(schedulerActions.isFarmerOrderDue(S,{nowMs:now})){
+    spawnFarmer();
+    const farmSched=schedulerActions.scheduleNextFarmerOrder(S,{nowMs:now,rng:Math.random});
+    if(farmSched.ok&&farmSched.changes)applyActionChanges(farmSched.changes);
+    save();
+  }
 }
 
 // Tabs
@@ -2485,6 +2486,7 @@ window.__KF__={
   economyActions,
   progressionActions,
   worldActions,
+  schedulerActions,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2504,7 +2506,8 @@ import * as actions from "./src/core/actions.mjs";
 import * as economyActions from "./src/core/economy-actions.mjs";
 import * as progressionActions from "./src/core/progression-actions.mjs";
 import * as worldActions from "./src/core/world-actions.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions);
+import * as schedulerActions from "./src/core/scheduler-actions.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions);
 </script>
 </body>
 </html>

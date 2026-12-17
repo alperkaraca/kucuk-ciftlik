@@ -1,6 +1,6 @@
 # 🚜 Küçük Çiftlik
 
-Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`, `src/core/progression-actions.mjs`, `src/core/world-actions.mjs`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
+Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/rules.mjs`, `src/core/actions.mjs`, `src/core/economy-actions.mjs`, `src/core/progression-actions.mjs`, `src/core/world-actions.mjs`, `src/core/scheduler-actions.mjs`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
 
 ## Özellikler
 - **Tarla & Mevsimler:** 4 mevsim döngüsü, toplu ekim/sulama/hasat ve sürükleyerek işlem yapma.
@@ -26,6 +26,7 @@ node --test tests/core-actions.test.mjs
 node --test tests/core-economy-actions.test.mjs
 node --test tests/core-progression-actions.test.mjs
 node --test tests/core-world-actions.test.mjs
+node --test tests/core-scheduler-actions.test.mjs
 node --test tests/regression.test.mjs
 node tests/browser-smoke.mjs
 ```
