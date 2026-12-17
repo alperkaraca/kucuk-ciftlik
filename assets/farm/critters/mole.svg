@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Köstebek">
+  <path d="M10 54 Q32 36 54 54 Q42 60 32 60 Q22 60 10 54 Z" fill="#6b4226" stroke="#3d2312" stroke-width="1.5"/>
+  <path d="M20 48 C20 26 24 18 32 18 C40 18 44 26 44 48 Z" fill="#6e5a4d" stroke="#3d2e26" stroke-width="1.5"/>
+  <ellipse cx="32" cy="38" rx="9" ry="7" fill="#c7a995"/>
+  <ellipse cx="32" cy="35" rx="4" ry="2.8" fill="#e88a96" stroke="#9e4d58" stroke-width="1"/>
+  <circle cx="26" cy="29" r="2" fill="#1e1714"/>
+  <circle cx="38" cy="29" r="2" fill="#1e1714"/>
+  <g stroke="#3d2e26" stroke-width="1.1" stroke-linecap="round">
+    <line x1="23" y1="35" x2="15" y2="33"/><line x1="23" y1="38" x2="15" y2="39"/>
+    <line x1="41" y1="35" x2="49" y2="33"/><line x1="41" y1="38" x2="49" y2="39"/>
+  </g>
+  <ellipse cx="21" cy="46" rx="4.5" ry="3" fill="#d9a59c" stroke="#7d524c" stroke-width="1.1"/>
+  <ellipse cx="43" cy="46" rx="4.5" ry="3" fill="#d9a59c" stroke="#7d524c" stroke-width="1.1"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Patlıcan">
+  <defs>
+    <radialGradient id="eg" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#9b56c4"/>
+      <stop offset="48%" stop-color="#5a2382"/>
+      <stop offset="100%" stop-color="#2c0e45"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="48" cy="82" rx="26" ry="7" fill="#3a2312" opacity=".3"/>
+  <path d="M44 34 C28 24 18 28 16 38 C26 42 36 42 44 38 Z" fill="#539434" stroke="#224f18" stroke-width="1.4"/>
+  <path d="M54 32 C68 22 78 26 80 36 C70 40 60 40 52 36 Z" fill="#45822a" stroke="#224f18" stroke-width="1.4"/>
+  <path d="M36 42 C28 46 24 62 30 72 C35 79 44 78 46 70 C48 61 44 45 36 42 Z" fill="#471a69" stroke="#240b38" stroke-width="1.4"/>
+  <path d="M52 30 C44 34 40 54 44 68 C48 80 62 84 69 75 C75 66 72 52 63 42 C58 37 57 31 52 30 Z" fill="url(#eg)" stroke="#220a36" stroke-width="1.6"/>
+  <path d="M44 35 C47 26 55 24 61 32 L58 41 L52 36 L47 41 Z" fill="#5ca336" stroke="#224f18" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M51 27 C52 20 55 16 60 15" stroke="#3c7322" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M51 48 C49 56 50 66 55 72" stroke="#dcb8f5" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/>
+</svg>

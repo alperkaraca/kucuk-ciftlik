@@ -59,6 +59,10 @@ jobs:
         timeout-minutes: 3
         run: node --test tests/core-save-state.test.mjs
 
+      - name: Visual farm scene, art assets & UX integrity tests
+        timeout-minutes: 3
+        run: node --test tests/ux-farm-scene.test.mjs
+
       - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs

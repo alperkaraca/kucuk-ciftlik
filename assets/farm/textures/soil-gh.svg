@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sgh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5d4230"/>
+      <stop offset="100%" stop-color="#3c2b21"/>
+    </linearGradient>
+    <linearGradient id="glassGlint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d4f7f4" stop-opacity=".22"/>
+      <stop offset="45%" stop-color="#d4f7f4" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#8ce0db" stop-opacity=".14"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#sgh)"/>
+  <rect x="4" y="4" width="112" height="112" rx="10" fill="none" stroke="#85bfa9" stroke-width="2" opacity=".45"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M12 30 Q60 26 108 30" stroke="#2c1d14" stroke-width="4.5" opacity=".62"/>
+    <path d="M12 60 Q60 56 108 60" stroke="#2c1d14" stroke-width="4.5" opacity=".62"/>
+    <path d="M12 90 Q60 86 108 90" stroke="#2c1d14" stroke-width="4.5" opacity=".62"/>
+  </g>
+  <polygon points="0,0 74,0 0,74" fill="url(#glassGlint)"/>
+  <polygon points="120,44 120,120 44,120" fill="url(#glassGlint)"/>
+</svg>

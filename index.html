@@ -12,23 +12,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#cfe8d5;--panel:#f7fbf3;--panel2:#eef6ea;--ink:#23402b;--muted:#516d58;
-  --soil:#8a5a3b;--soil2:#6f452b;--lock:#9db8a3;--accent:#2f8f4e;--accent-ink:#ffffff;
-  --gold:#e0a21a;--danger:#c94a3d;--line:#b5d3bc;--shadow:rgba(20,45,28,.12);
+  --bg:#d7ebd6;--sky-top:#e8f6eb;--sky-bot:#c3e3c8;--panel:#faf6ec;--panel2:#f1ead9;--ink:#263b29;--muted:#586d58;
+  --soil:#8d5c3c;--soil2:#6b4126;--lock:#a7bfa1;--accent:#2f8c4c;--accent-ink:#ffffff;
+  --meadow:#7eb565;--meadow2:#5c9448;--wood:#8a5630;--wood-dark:#5a3419;--gh-glass:#72c7c2;--gh-frame:#3b827d;
+  --gold:#df9e19;--danger:#c94a3d;--line:#cbbd9f;--shadow:rgba(36,28,16,.15);
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
+:root[data-season="spring"]{--bg:#d8edd8;--sky-top:#edf8f1;--sky-bot:#c4e6cf;--meadow:#7cb866;--meadow2:#569347}
+:root[data-season="summer"]{--bg:#e3ebd0;--sky-top:#fff5d6;--sky-bot:#cfe4b8;--meadow:#6fad52;--meadow2:#4d8736}
+:root[data-season="autumn"]{--bg:#eadcc6;--sky-top:#fcead2;--sky-bot:#dfc59f;--meadow:#b5944c;--meadow2:#8a6b31}
+:root[data-season="winter"]{--bg:#d4e4ee;--sky-top:#eef6fb;--sky-bot:#bed4e3;--meadow:#9ab5c2;--meadow2:#7692a1}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    color-scheme:dark;--bg:#16261b;--panel:#1f3326;--panel2:#263d2e;--ink:#e4f2e6;--muted:#a2bda7;
-    --soil:#7a4f33;--soil2:#5e3a24;--lock:#2f4636;--accent:#52b874;--accent-ink:#10281a;
-    --gold:#f0b73a;--danger:#e56b5e;--line:#34503c;--shadow:rgba(0,0,0,.35);
+    color-scheme:dark;--bg:#16241b;--sky-top:#132028;--sky-bot:#1c3024;--panel:#203025;--panel2:#283b2e;--ink:#eae6d8;--muted:#a8b8a6;
+    --soil:#764a2e;--soil2:#54321c;--lock:#2e4234;--accent:#56bd77;--accent-ink:#102418;
+    --meadow:#34593c;--meadow2:#24402a;--wood:#6b4225;--wood-dark:#3e2311;--gh-glass:#4ea39e;--gh-frame:#2a615d;
+    --gold:#f0b73a;--danger:#e56b5e;--line:#3d5241;--shadow:rgba(0,0,0,.42);
   }
+  :root:not([data-theme="light"])[data-season="autumn"]{--bg:#211c16;--sky-top:#261d17;--sky-bot:#33261b;--meadow:#5e4a2b;--meadow2:#42321b}
+  :root:not([data-theme="light"])[data-season="winter"]{--bg:#152029;--sky-top:#131d29;--sky-bot:#1e2f3d;--meadow:#3d5361;--meadow2:#2b3d4a}
 }
 :root[data-theme="dark"]{
-  color-scheme:dark;--bg:#16261b;--panel:#1f3326;--panel2:#263d2e;--ink:#e4f2e6;--muted:#a2bda7;
-  --soil:#7a4f33;--soil2:#5e3a24;--lock:#2f4636;--accent:#52b874;--accent-ink:#10281a;
-  --gold:#f0b73a;--danger:#e56b5e;--line:#34503c;--shadow:rgba(0,0,0,.35);
+  color-scheme:dark;--bg:#16241b;--sky-top:#132028;--sky-bot:#1c3024;--panel:#203025;--panel2:#283b2e;--ink:#eae6d8;--muted:#a8b8a6;
+  --soil:#764a2e;--soil2:#54321c;--lock:#2e4234;--accent:#56bd77;--accent-ink:#102418;
+  --meadow:#34593c;--meadow2:#24402a;--wood:#6b4225;--wood-dark:#3e2311;--gh-glass:#4ea39e;--gh-frame:#2a615d;
+  --gold:#f0b73a;--danger:#e56b5e;--line:#3d5241;--shadow:rgba(0,0,0,.42);
 }
+:root[data-theme="dark"][data-season="autumn"]{--bg:#211c16;--sky-top:#261d17;--sky-bot:#33261b;--meadow:#5e4a2b;--meadow2:#42321b}
+:root[data-theme="dark"][data-season="winter"]{--bg:#152029;--sky-top:#131d29;--sky-bot:#1e2f3d;--meadow:#3d5361;--meadow2:#2b3d4a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
@@ -167,31 +178,78 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
   font-size:.82rem;margin-bottom:8px;
 }
 .hot-bar b{font-weight:600}
+.bg-season-layer{opacity:0;transition:opacity .7s}
+:root[data-season="spring"] .bg-season-layer.spring{opacity:.72}
+:root[data-season="summer"] .bg-season-layer.summer{opacity:.55}
+:root[data-season="autumn"] .bg-season-layer.autumn{opacity:.76}
+:root[data-season="winter"] .bg-season-layer.winter{opacity:.82}
+.bg-barn-win{fill:var(--panel);opacity:.55}
+:root[data-theme="dark"] .bg-barn-win{fill:#ffd575;opacity:.88}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bg-barn-win{fill:#ffd575;opacity:.88}}
 .tool .hot-tag{position:absolute;top:3px;right:4px;font-size:.78rem;line-height:1}
-.tool{position:relative}
+.tool{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tool-art{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;pointer-events:none}
+.tool-sprite{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(24,18,10,.22));pointer-events:none}
+.tool-art.gen .tool-sprite{filter:hue-rotate(calc(var(--gen-hue,0) * 1deg)) drop-shadow(0 2px 2px rgba(24,18,10,.22))}
+.tool-art .gen-crest{position:absolute;font-size:1rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));pointer-events:none}
+.farm-stage{
+  position:relative;border-radius:22px;padding:18px 11px 13px;
+  background:
+    url("./assets/farm/textures/meadow-turf.svg") repeat,
+    linear-gradient(180deg,var(--meadow) 0%,var(--meadow2) 100%);
+  background-size:84px 84px,100% 100%;
+  border:3px solid var(--wood-dark);
+  box-shadow:0 10px 24px var(--shadow),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -4px 10px rgba(20,36,16,.24);
+}
+.fence-rail{
+  position:absolute;left:10px;right:10px;top:-7px;height:22px;pointer-events:none;
+  background:url("./assets/farm/textures/wood-fence.svg") repeat-x center/110px 22px;
+  filter:drop-shadow(0 2px 2px rgba(25,16,8,.35));
+}
 .field{
   display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
-  background:var(--soil2);padding:10px;border-radius:18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--soil2) 88%,#331c0e),var(--soil2));
+  padding:10px;border-radius:16px;
+  border:3px solid var(--wood);
+  box-shadow:inset 0 4px 10px rgba(26,14,6,.48),0 2px 0 rgba(255,255,255,.18);
   user-select:none;touch-action:none;
 }
-.gh-wrap{margin-top:10px}
+.gh-wrap{margin-top:12px}
 .gh-buy{
-  width:100%;background:color-mix(in srgb,#65c6c4 18%,var(--panel));
-  border:2px dashed #4da8a6;border-radius:14px;padding:10px 12px;
+  width:100%;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--gh-glass) 26%,var(--panel)),color-mix(in srgb,var(--panel2) 92%,transparent));
+  border:2px dashed var(--gh-frame);border-radius:16px;padding:11px 13px;
   color:var(--ink);font:inherit;cursor:pointer;display:flex;
   align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  box-shadow:0 4px 12px var(--shadow);
 }
-.gh-buy:hover:not(:disabled){border-style:solid}
+.gh-buy:hover:not(:disabled){border-style:solid;transform:translateY(-1px)}
 .gh-buy:disabled{opacity:.55;cursor:default}
+.gh-conservatory{
+  position:relative;border-radius:18px;padding:24px 10px 10px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--gh-glass) 34%,var(--panel)) 0%,color-mix(in srgb,var(--gh-frame) 36%,var(--soil2)) 100%);
+  border:3px solid var(--gh-frame);
+  box-shadow:0 8px 20px var(--shadow),inset 0 2px 8px rgba(220,252,250,.35);
+}
+.gh-canopy{
+  position:absolute;left:12px;right:12px;top:-14px;height:34px;pointer-events:none;
+  background:url("./assets/farm/textures/gh-canopy.svg") no-repeat center/100% 100%;
+  filter:drop-shadow(0 2px 3px rgba(18,54,52,.28));
+}
 .gh-field{
   display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
-  background:linear-gradient(135deg,color-mix(in srgb,#4da8a6 45%,var(--soil2)),color-mix(in srgb,#7fd6d4 28%,var(--soil2)));
-  padding:9px;border-radius:16px;border:2px solid #5bbab8;
+  background:color-mix(in srgb,var(--gh-frame) 42%,var(--soil2));
+  padding:8px;border-radius:13px;border:2px solid color-mix(in srgb,var(--gh-glass) 75%,#ffffff);
+  box-shadow:inset 0 3px 8px rgba(15,42,40,.42);
   user-select:none;touch-action:none;
 }
-.gh-label{font-size:.78rem;color:var(--muted);margin:0 4px 4px;display:flex;justify-content:space-between}
-.plot.gh{background:color-mix(in srgb,var(--soil) 82%,#3a8f8d)}
-.critter{position:absolute;top:2px;left:4px;font-size:1.55rem;animation:hop .4s ease-in-out infinite alternate;pointer-events:none}
+.gh-label{font-size:.79rem;font-weight:500;color:var(--ink);margin:0 4px 6px;display:flex;justify-content:space-between;align-items:center}
+.critter{
+  position:absolute;top:2px;left:3px;width:44%;height:44%;
+  display:flex;align-items:center;justify-content:center;
+  animation:hop .48s ease-in-out infinite alternate;pointer-events:none;z-index:4;
+}
+.critter-sprite{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
 .guide-bar{
   display:flex;align-items:center;gap:8px;justify-content:space-between;
   background:color-mix(in srgb,var(--accent) 14%,var(--panel));
@@ -205,21 +263,93 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
 .tut-step div>b:first-child{display:block;margin-bottom:2px}
 .qbtn.auto-on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
 .plot{
-  aspect-ratio:1;border:0;border-radius:12px;background:var(--soil);
+  aspect-ratio:1;border:2px solid rgba(48,27,13,.45);border-radius:13px;
+  background-color:var(--soil);
+  background-image:url("./assets/farm/textures/soil-dry.svg");
+  background-size:cover;background-position:center;
   font:inherit;color:#fff;cursor:pointer;position:relative;
   display:flex;align-items:center;justify-content:center;flex-direction:column;
   overflow:hidden;padding:0;
+  box-shadow:inset 0 2px 3px rgba(255,232,196,.22),inset 0 -3px 5px rgba(38,20,9,.45),0 2px 4px rgba(22,13,6,.26);
+  transition:transform .12s,box-shadow .2s,border-color .2s;
 }
-.plot .e{font-size:clamp(1.7rem,8.5vw,2.6rem);line-height:1;pointer-events:none}
-.plot .lock-txt{font-size:.78rem;line-height:1.2;pointer-events:none}
-.plot .bar{position:absolute;left:8%;right:8%;bottom:6px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);pointer-events:none}
-.plot .bar i{display:block;height:100%;border-radius:3px;background:#8be28b;width:0;transition:width .25s linear}
-.plot.ripe{animation:pulse 1s ease-in-out infinite alternate;box-shadow:inset 0 0 0 3px var(--gold)}
-.plot.locked{background:var(--lock);color:var(--ink)}
-.plot.wet::after{content:"💧";position:absolute;top:3px;right:5px;font-size:.88rem;pointer-events:none}
-.crow{position:absolute;top:2px;left:4px;font-size:1.55rem;animation:hop .4s ease-in-out infinite alternate;pointer-events:none}
-@keyframes pulse{to{transform:scale(.95)}}
-@keyframes hop{to{transform:translateY(-6px)}}
+.plot:hover:not(.locked){border-color:color-mix(in srgb,var(--gold) 65%,#ffffff)}
+.plot:active{transform:scale(.96)}
+.plot.empty::before{
+  content:"";position:absolute;inset:12%;border-radius:9px;
+  border:1.5px dashed rgba(255,236,204,.24);pointer-events:none;
+}
+.plot.wet{
+  background-color:color-mix(in srgb,var(--soil) 68%,#2a190d);
+  background-image:url("./assets/farm/textures/soil-wet.svg");
+  border-color:rgba(94,180,224,.58);
+  box-shadow:inset 0 0 10px rgba(96,190,235,.28),inset 0 -3px 6px rgba(20,14,10,.55),0 2px 4px rgba(15,24,32,.28);
+}
+.plot.gh{
+  background-color:color-mix(in srgb,var(--soil) 72%,#2d6e6b);
+  background-image:url("./assets/farm/textures/soil-gh.svg");
+  border-color:rgba(130,224,218,.68);
+  box-shadow:inset 0 2px 8px rgba(186,250,246,.24),inset 0 -3px 6px rgba(16,42,40,.48);
+}
+.plot.locked{
+  background-color:var(--lock);
+  background-image:url("./assets/farm/textures/meadow-turf.svg"),linear-gradient(180deg,color-mix(in srgb,var(--meadow) 65%,var(--lock)),var(--lock));
+  background-size:64px 64px,100% 100%;
+  border-color:rgba(48,74,52,.42);color:var(--ink);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.28),inset 0 -3px 6px rgba(28,46,31,.28);
+}
+.plot-art{
+  position:relative;width:76%;height:76%;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;z-index:2;transform:translateY(-2px);
+}
+.plot.locked .plot-art{width:64%;height:64%;transform:translateY(-6px)}
+.plot-sprite{
+  width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 3px 3px rgba(26,16,8,.38));pointer-events:none;
+}
+.plot-art.gen .plot-sprite{
+  filter:hue-rotate(calc(var(--gen-hue,0) * 1deg)) drop-shadow(0 3px 3px rgba(26,16,8,.38));
+}
+.plot-art .gen-crest{
+  position:absolute;font-size:clamp(1.1rem,4.4vw,1.55rem);line-height:1;
+  transform:translateY(3px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));pointer-events:none;
+}
+.plot.stage-mid .plot-art{animation:gentleSway 3.4s ease-in-out infinite alternate;transform-origin:50% 85%}
+.plot.ripe{
+  animation:ripeGlow 1.15s ease-in-out infinite alternate;
+  border-color:var(--gold);
+  box-shadow:inset 0 0 0 2.5px var(--gold),0 0 12px color-mix(in srgb,var(--gold) 55%,transparent);
+}
+.plot.ripe .plot-art{animation:gentleSway 2.4s ease-in-out infinite alternate;transform-origin:50% 85%}
+.plot .lock-txt{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:3;
+  font-size:.72rem;font-weight:600;line-height:1.1;white-space:nowrap;
+  padding:2px 6px;border-radius:999px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 3px var(--shadow);
+  pointer-events:none;
+}
+.plot .lock-txt:empty{display:none}
+.plot .bar{
+  position:absolute;left:9%;right:9%;bottom:5px;height:6px;border-radius:4px;
+  background:rgba(24,14,8,.56);border:1px solid rgba(255,244,218,.26);
+  overflow:hidden;pointer-events:none;z-index:3;
+}
+.plot .bar i{
+  display:block;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,#7ee372,#f2cf4b);width:0;transition:width .25s linear;
+}
+.plot.wet::after{
+  content:"💧";position:absolute;top:3px;right:4px;z-index:3;font-size:.82rem;line-height:1;
+  background:rgba(28,84,122,.58);border-radius:999px;padding:2px 3px;
+  pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.plot.gh::after{background:rgba(36,120,118,.62)}
+.crow{position:absolute;top:2px;left:4px;font-size:1.55rem;animation:hop .48s ease-in-out infinite alternate;pointer-events:none}
+@keyframes pulse{to{transform:scale(.96)}}
+@keyframes ripeGlow{from{transform:scale(1)}to{transform:scale(.97)}}
+@keyframes gentleSway{from{transform:translateY(-2px) rotate(-2deg)}to{transform:translateY(-3px) rotate(2deg)}}
+@keyframes hop{to{transform:translateY(-5px)}}
 
 #msg{
   min-height:1.5em;margin:10px 2px 10px;padding:7px 12px;
@@ -343,13 +473,17 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 @media (prefers-reduced-motion:reduce){
-  .plot.ripe,.crow,.pop,.bg-sun,.cloud-1,.cloud-2,.cloud-3,.mill-blades,.bg-mote,.rain-drop{animation:none}
-  .xpbar i,.plot .bar i{transition:none}
+  .plot.ripe,.plot.stage-mid .plot-art,.plot.ripe .plot-art,.critter,.crow,.pop,.bg-sun,.cloud-1,.cloud-2,.cloud-3,.mill-blades,.bg-mote,.rain-drop,.icon-btn.gift-ready{animation:none}
+  .xpbar i,.plot .bar i,.plot,.gh-buy{transition:none}
 }
 @media (max-width:420px){
   .status-row{grid-template-columns:1fr}
   .stats-grid{grid-template-columns:repeat(2,1fr)}
   .tools{grid-template-columns:repeat(3,1fr)}
+  .farm-stage{padding:15px 7px 9px}
+  .field,.gh-field{gap:6px;padding:7px}
+  .tool-art{width:30px;height:30px}
+  .tool-sprite{width:28px;height:28px}
 }
 </style>
 </head>
@@ -358,9 +492,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
   <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
     <defs>
       <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="var(--bg)" stop-opacity="0.15"/>
-        <stop offset="65%" stop-color="var(--bg)" stop-opacity="0.05"/>
-        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.16"/>
+        <stop offset="0%" stop-color="var(--sky-top)" stop-opacity="0.92"/>
+        <stop offset="65%" stop-color="var(--sky-bot)" stop-opacity="0.65"/>
+        <stop offset="100%" stop-color="var(--meadow)" stop-opacity="0.28"/>
       </linearGradient>
     </defs>
     <rect class="bg-sky" width="1200" height="800"/>
@@ -402,7 +536,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
       <path class="bg-barn-roof" d="M76,16 Q89,2 102,16 Z"/>
       <rect class="bg-barn" x="12" y="28" width="64" height="44" rx="2"/>
       <polygon class="bg-barn-roof" points="6,30 44,4 82,30"/>
-      <rect x="34" y="46" width="20" height="26" rx="2" fill="var(--panel)" opacity=".45"/>
+      <rect class="bg-barn-win" x="34" y="46" width="20" height="26" rx="2"/>
     </g>
 
     <!-- Peaceful rotating windmill on right hill -->
@@ -434,6 +568,30 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 
     <!-- Near meadow wave -->
     <path class="bg-hill-near" d="M0,705 Q380,660 760,710 T1200,685 L1200,800 L0,800 Z"/>
+
+    <!-- Seasonal natural accents -->
+    <g class="bg-season-layer spring" fill="#f7a8be">
+      <ellipse cx="180" cy="360" rx="5" ry="3" transform="rotate(-24 180 360)"/>
+      <ellipse cx="470" cy="310" rx="4.5" ry="2.6" transform="rotate(18 470 310)"/>
+      <ellipse cx="830" cy="340" rx="5" ry="3" transform="rotate(-15 830 340)"/>
+      <ellipse cx="1050" cy="390" rx="4" ry="2.5" transform="rotate(28 1050 390)"/>
+    </g>
+    <g class="bg-season-layer summer" stroke="#f7cf54" stroke-width="3" stroke-linecap="round" opacity=".5">
+      <line x1="940" y1="180" x2="885" y2="235"/>
+      <line x1="1010" y1="215" x2="1010" y2="275"/>
+      <line x1="1080" y1="185" x2="1135" y2="235"/>
+    </g>
+    <g class="bg-season-layer autumn" fill="#d9722b">
+      <ellipse cx="240" cy="390" rx="6" ry="3.2" transform="rotate(-32 240 390)"/>
+      <ellipse cx="560" cy="340" rx="5.5" ry="3" transform="rotate(24 560 340)" fill="#c94f26"/>
+      <ellipse cx="870" cy="410" rx="6" ry="3.2" transform="rotate(-18 870 410)" fill="#e3a02b"/>
+      <ellipse cx="1080" cy="350" rx="5" ry="2.8" transform="rotate(30 1080 350)"/>
+    </g>
+    <g class="bg-season-layer winter" fill="#ffffff">
+      <circle cx="190" cy="280" r="3.5"/><circle cx="380" cy="220" r="3"/>
+      <circle cx="620" cy="310" r="3.8"/><circle cx="840" cy="240" r="3.2"/>
+      <circle cx="1040" cy="310" r="3.5"/><circle cx="510" cy="430" r="2.8"/>
+    </g>
 
     <!-- Subtle warm floating pollen / firefly motes -->
     <circle class="bg-mote" cx="220" cy="430" r="3.5"/>
@@ -483,7 +641,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
     <button class="qbtn" id="qAuto" style="display:none">🤖 Kâhya: Açık</button>
   </div>
 
-  <div class="field" id="field"></div>
+  <div class="farm-stage" id="farmStage"><div class="fence-rail" aria-hidden="true"></div><div class="field" id="field"></div></div>
   <div class="gh-wrap" id="ghWrap"></div>
 
   <div id="msg" aria-live="polite">Hoş geldin! Buğday ekerek başla.</div>
@@ -642,7 +800,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -652,6 +810,7 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   if(!schedulerActions||typeof schedulerActions.beginAutoFarmCycle!=="function")throw new Error("KF-02C.2: Core scheduler-actions module is required.");
   if(!saveState||typeof saveState.validateAndMigrateSave!=="function")throw new Error("KF-02C.3: Core save-state module is required.");
   if(!storageAdapter||typeof storageAdapter.createStorageAdapter!=="function")throw new Error("KF-02C.3: Storage adapter module is required.");
+  if(!farmArt||typeof farmArt.getPlotVisual!=="function")throw new Error("KF-UX.1: Farm art module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1125,36 +1284,68 @@ function buildTools(){
       toolsEl.appendChild(b);return;
     }
     const isHot=k!=="water"&&S.hot&&S.hot.includes(k);
+    const tv=farmArt.getToolVisual(k,k==="water"?null:CROPS[k]);
+    const artHtml=tv.kind==="generated"
+      ?`<span class="tool-art gen" style="--gen-hue:${tv.accentHue}"><img class="tool-sprite" src="${escHtml(tv.src)}" alt="" aria-hidden="true" draggable="false"><span class="gen-crest" aria-hidden="true">${escHtml(tv.badgeEmoji)}</span></span>`
+      :`<span class="tool-art"><img class="tool-sprite" src="${escHtml(tv.src)}" alt="" aria-hidden="true" draggable="false"></span>`;
     b.innerHTML=k==="water"
-      ?`<span class="e">💧</span>Sula<small>ücretsiz</small>`
-      :`${isHot?`<span class="hot-tag" title="Günün Gözdesi +%50">🔥</span>`:""}<span class="e">${escHtml(CROPS[k].e)}</span>${escHtml(CROPS[k].n)}<small>🪙${fmtNum(CROPS[k].cost)} → ${fmtNum(CROPS[k].sell)}</small>`;
+      ?`${artHtml}Sula<small>ücretsiz</small>`
+      :`${isHot?`<span class="hot-tag" title="Günün Gözdesi +%50">🔥</span>`:""}${artHtml}${escHtml(CROPS[k].n)}<small>🪙${fmtNum(CROPS[k].cost)} → ${fmtNum(CROPS[k].sell)}</small>`;
     b.onclick=()=>{S.tool=k;render();save()};
     toolsEl.appendChild(b);
   });
 }
 
 // Persistent plot cells (no innerHTML thrashing on tick)
-let cells=[],cellSig=[];
+let cells=[],cellParts=[],cellSig=[];
 let dragging=false,dragUsed=new Set();
 
-let ghCells=[],ghSig=[];
+let ghCells=[],ghParts=[],ghSig=[];
+function createPlotParts(isGh){
+  const b=document.createElement("button");
+  b.className=isGh?"plot gh":"plot";
+  const artWrap=document.createElement("span");artWrap.className="plot-art";
+  const img=document.createElement("img");img.className="plot-sprite";img.setAttribute("alt","");img.setAttribute("draggable","false");img.style.display="none";
+  const crest=document.createElement("span");crest.className="gen-crest";crest.style.display="none";
+  artWrap.appendChild(img);artWrap.appendChild(crest);
+  b.appendChild(artWrap);
+
+  let lockEl=null,critterEl=null,critterImg=null;
+  if(!isGh){
+    lockEl=document.createElement("span");lockEl.className="lock-txt";
+    b.appendChild(lockEl);
+  }
+  const barEl=document.createElement("span");barEl.className="bar";barEl.style.display="none";
+  const barFill=document.createElement("i");barEl.appendChild(barFill);
+  b.appendChild(barEl);
+
+  if(!isGh){
+    critterEl=document.createElement("span");critterEl.className="critter";critterEl.style.display="none";
+    critterImg=document.createElement("img");critterImg.className="critter-sprite";critterImg.setAttribute("alt","");critterImg.setAttribute("draggable","false");
+    critterEl.appendChild(critterImg);
+    b.appendChild(critterEl);
+  }
+  return {el:b,artWrap,img,crest,lockEl,barEl,barFill,critterEl,critterImg};
+}
+
 function buildField(){
-  field.innerHTML="";cellSig=[];
+  field.innerHTML="";cellSig=[];cellParts=[];
   cells=S.plots.map((_,i)=>{
-    const b=document.createElement("button");b.className="plot";b.dataset.idx=i;
-    b.innerHTML=`<span class="e"></span><span class="lock-txt"></span><span class="bar" style="display:none"><i></i></span><span class="critter" style="display:none">🐦</span>`;
-    b.addEventListener("pointerdown",e=>{
+    const parts=createPlotParts(false);
+    parts.el.dataset.idx=i;
+    parts.el.addEventListener("pointerdown",e=>{
       dragging=true;dragUsed=new Set(["f"+i]);
       clickPlot(i);
     });
-    field.appendChild(b);
-    return b;
+    field.appendChild(parts.el);
+    cellParts.push(parts);
+    return parts.el;
   });
   buildGreenhouse();
   applyTheme();
 }
 function buildGreenhouse(){
-  const wrap=$("ghWrap");ghCells=[];ghSig=[];
+  const wrap=$("ghWrap");ghCells=[];ghParts=[];ghSig=[];
   if(!S.gh.own){
     wrap.innerHTML=`<button class="gh-buy" id="btnBuyGh"><div><b>🏡 Sera Kur (4 Özel Tarla)</b><br><small>%40 daha hızlı büyüme, otomatik sulama, kuzgun koruması ve +%25 çift hasat</small></div><span class="sell">🪙 1.500</span></button>`;
     $("btnBuyGh").onclick=()=>{
@@ -1169,17 +1360,18 @@ function buildGreenhouse(){
     };
     return;
   }
-  wrap.innerHTML=`<div class="gh-label"><span>🏡 Sera (%40 hızlı · otomatik sulu · kuzgun korumalı)</span></div><div class="gh-field" id="ghField"></div>`;
+  wrap.innerHTML=`<div class="gh-conservatory"><div class="gh-canopy" aria-hidden="true"></div><div class="gh-label"><span>🏡 Sera (%40 hızlı · otomatik sulu · kuzgun korumalı)</span></div><div class="gh-field" id="ghField"></div></div>`;
   const gf=$("ghField");
   ghCells=S.gh.plots.map((_,i)=>{
-    const b=document.createElement("button");b.className="plot gh";b.dataset.gh=i;
-    b.innerHTML=`<span class="e"></span><span class="bar" style="display:none"><i></i></span>`;
-    b.addEventListener("pointerdown",()=>{
+    const parts=createPlotParts(true);
+    parts.el.dataset.gh=i;
+    parts.el.addEventListener("pointerdown",()=>{
       dragging=true;dragUsed=new Set(["g"+i]);
       clickGh(i);
     });
-    gf.appendChild(b);
-    return b;
+    gf.appendChild(parts.el);
+    ghParts.push(parts);
+    return parts.el;
   });
 }
 window.addEventListener("pointermove",e=>{
@@ -1589,6 +1781,8 @@ const plotRefund=()=>progressionActions.landPlotRefund(S);
 function applyTheme(){
   const t=setInfo(S.set);
   field.style.setProperty("--soil",t.s);field.style.setProperty("--soil2",t.s2);
+  const st=$("farmStage");
+  if(st)st.setAttribute("data-set",String(Math.min(S.set,SETS.length-1)));
 }
 function renderLand(){
   const open=S.plots.filter(p=>p.open).length,all=open===S.plots.length;
@@ -1735,10 +1929,14 @@ function render(){
   $("xpi").style.width=Math.min(100,Math.max(0,(S.xp-a)/(b-a)*100))+"%";
   $("xpt").textContent=`${S.xp-a}/${b-a} XP`;
 
-  // Season pill
+  // Season pill & seasonal scene atmosphere
   const cs=curSeason(),sLeft=Math.max(0,Math.ceil((S.seasonUntil-now)/1000));
   $("seaE").textContent=cs.e;$("seaN").textContent=cs.n;
   $("seaT").textContent=`${Math.floor(sLeft/60)}:${String(sLeft%60).padStart(2,"0")}`;
+  const skAttr=farmArt.normalizeSeasonKey(cs.k);
+  if(document.documentElement.getAttribute("data-season")!==skAttr){
+    document.documentElement.setAttribute("data-season",skAttr);
+  }
 
   // Event bar
   let evE="",evT="";
@@ -1759,14 +1957,16 @@ function render(){
 
   toolsEl.querySelectorAll(".tool").forEach(btn=>btn.setAttribute("aria-pressed",btn.dataset.k===S.tool));
 
-  // Quickbar enable states
+  // Quickbar enable states & signature-cached illustrated plot rendering
   let ripeCnt=0,emptyCnt=0,dryCnt=0;
   S.plots.forEach((p,i)=>{
-    const el=cells[i];if(!el)return;
+    const parts=cellParts[i];if(!parts)return;
+    const el=parts.el;
     const hasCrow=!!(S.crow&&S.crow.i===i);
     const cKind=hasCrow?(S.crow.kind||"crow"):"";
+    const uCost=!p.open?unlockCost(i):0;
     let stage="",g=0;
-    if(!p.open){stage="lock:"+unlockCost(i)}
+    if(!p.open){stage="lock:"+uCost}
     else if(p.crop){
       g=pct(p);
       stage=g>=1?"ripe:"+p.crop:(g>.5?"mid:"+p.crop:"seed:"+p.crop);
@@ -1776,45 +1976,80 @@ function render(){
     const key=`${stage}|${p.wet?1:0}|${cKind}`;
     if(cellSig[i]!==key){
       cellSig[i]=key;
-      const eEl=el.children[0],lEl=el.children[1],barEl=el.children[2],crowEl=el.children[3];
-      let cls="plot";
-      if(!p.open){
-        cls+=" locked";eEl.textContent="🔒";lEl.textContent=unlockCost(i)+" 🪙";
-        barEl.style.display="none";el.setAttribute("aria-label","Kilitli tarla");
-      }else if(p.crop){
-        eEl.textContent=g>=1?CROPS[p.crop].e:g>.5?"🌿":"🌱";lEl.textContent="";
-        barEl.style.display="block";
-        if(g>=1)cls+=" ripe";if(p.wet)cls+=" wet";
-        el.setAttribute("aria-label",g>=1?CROPS[p.crop].n+" olgun":CROPS[p.crop].n+" büyüyor");
+      const vis=farmArt.getPlotVisual({
+        open:p.open,cropKey:p.crop,cropDef:p.crop?CROPS[p.crop]:null,
+        progress:g,wet:p.wet,isGreenhouse:false,unlockCostCoins:uCost
+      });
+      el.className=vis.className;
+      el.setAttribute("aria-label",vis.ariaLabel);
+      el.dataset.stage=vis.stage;
+      if(vis.spriteSrc){
+        parts.img.setAttribute("src",vis.spriteSrc);
+        parts.img.style.display="block";
       }else{
-        eEl.textContent="";lEl.textContent="";barEl.style.display="none";
-        el.setAttribute("aria-label","Boş tarla");
+        parts.img.removeAttribute("src");
+        parts.img.style.display="none";
       }
-      crowEl.textContent=cKind==="butterfly"?"🦋":cKind==="mole"?"🦔":"🐦";
-      crowEl.style.display=hasCrow?"block":"none";
-      el.className=cls;
+      parts.artWrap.className=vis.isGenerated?"plot-art gen":"plot-art";
+      if(vis.isGenerated){
+        parts.artWrap.style.setProperty("--gen-hue",String(vis.accentHue));
+        parts.crest.textContent=vis.badgeEmoji;
+        parts.crest.style.display="block";
+      }else{
+        parts.crest.textContent="";
+        parts.crest.style.display="none";
+      }
+      parts.lockEl.textContent=vis.lockText;
+      parts.barEl.style.display=vis.showBar?"block":"none";
+      if(hasCrow){
+        const cv=farmArt.getCritterVisual(cKind);
+        parts.critterImg.setAttribute("src",cv.src);
+        parts.critterEl.style.display="flex";
+      }else{
+        parts.critterEl.style.display="none";
+      }
     }
     if(p.open&&p.crop){
-      el.children[2].firstChild.style.width=(g*100)+"%";
+      parts.barFill.style.width=(g*100)+"%";
     }
   });
 
   // Greenhouse cells render
   if(S.gh.own){
     S.gh.plots.forEach((p,i)=>{
-      const el=ghCells[i];if(!el)return;
+      const parts=ghParts[i];if(!parts)return;
+      const el=parts.el;
       let stage="empty",g=0;
       if(p.crop){g=pct(p);stage=g>=1?"ripe:"+p.crop:(g>.5?"mid:"+p.crop:"seed:"+p.crop);if(g>=1)ripeCnt++}
       else emptyCnt++;
       if(ghSig[i]!==stage){
         ghSig[i]=stage;
-        const eEl=el.children[0],barEl=el.children[1];
-        if(p.crop){
-          eEl.textContent=g>=1?CROPS[p.crop].e:g>.5?"🌿":"🌱";barEl.style.display="block";
-          el.className="plot gh wet"+(g>=1?" ripe":"");
-        }else{eEl.textContent="";barEl.style.display="none";el.className="plot gh"}
+        const vis=farmArt.getPlotVisual({
+          open:true,cropKey:p.crop,cropDef:p.crop?CROPS[p.crop]:null,
+          progress:g,wet:true,isGreenhouse:true
+        });
+        el.className=vis.className;
+        el.setAttribute("aria-label",vis.ariaLabel);
+        el.dataset.stage=vis.stage;
+        if(vis.spriteSrc){
+          parts.img.setAttribute("src",vis.spriteSrc);
+          parts.img.style.display="block";
+        }else{
+          parts.img.removeAttribute("src");
+          parts.img.style.display="none";
+        }
+        parts.artWrap.className=vis.isGenerated?"plot-art gen":"plot-art";
+        if(vis.isGenerated){
+          parts.artWrap.style.setProperty("--gen-hue",String(vis.accentHue));
+          parts.crest.textContent=vis.badgeEmoji;
+          parts.crest.style.display="block";
+        }else{
+          parts.crest.textContent="";
+          parts.crest.style.display="none";
+        }
+        parts.barEl.style.display=vis.showBar?"block":"none";
       }
-      if(p.crop)el.children[1].firstChild.style.width=(g*100)+"%";
+      if(p.crop)parts.barFill.style.width=(g*100)+"%";
     });
   }else if($("btnBuyGh")){
     $("btnBuyGh").disabled=S.coins<1500;
@@ -2112,6 +2347,7 @@ window.__KF__={
   schedulerActions,
   saveState,
   storageAdapter,
+  farmArt,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2134,7 +2370,8 @@ import * as worldActions from "./src/core/world-actions.mjs";
 import * as schedulerActions from "./src/core/scheduler-actions.mjs";
 import * as saveState from "./src/core/save-state.mjs";
 import * as storageAdapter from "./src/adapters/storage-adapter.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter);
+import * as farmArt from "./src/ui/farm-art.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt);
 </script>
 </body>
 </html>

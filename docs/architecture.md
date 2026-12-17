@@ -1,84 +1,80 @@
-# Küçük Çiftlik — Architecture (KF-02C.3 Persistence, Save State, Migration & Catalog Management)
+# Küçük Çiftlik — Architecture (KF-02 Closed → KF-UX.1 Visual Farm Scene & Original Art Identity)
 
-## 1. Current Architecture (KF-02C.2-R1 Closed → KF-02C.3-R1 Candidate)
+## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 8 native ES modules plus `index.html` and `_headers`. No build step, bundler, framework, or npm runtime dependency is required.
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 9 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/farm-art.mjs`), 25 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, paid external service, or runtime npm dependency is required.
 
-### Module Dependency Diagram
+### Layered Dependency Diagram
 
 ```text
-+-------------------------------------------------------------------------------------------+
-|  Browser Runtime / Presentation & Orchestration Shell: index.html                         |
-|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog, world, sched,     |
-|                                             saveState, storageAdapter)                    |
-|    * DOM rendering, Turkish UI/alerts, SFX/BGM, popups, confetti, 300ms game loop         |
-|    * Thin adapter: applyActionChanges(changes), rebuildCatalogs(), reportPersistenceError |
-|    * Single-boot & single-interval guard                                                  |
-|  - Native <script type="module">: imports all 8 production ES modules                     |
-+-------------------------------------------------------------------------------------------+
-         |                                                         |
-         | uses injectable storage adapter                         | delegates pure domain logic
-         v                                                         v
-+-----------------------------------+   +---------------------------------------------------+
-| src/adapters/storage-adapter.mjs  |   | Pure Core Layer: src/core/                        |
-| (KF-02C.3)                        |   | - rules.mjs               (KF-02A, unchanged)     |
-| - createStorageAdapter(provider)  |   | - actions.mjs             (KF-02B.1, unchanged)   |
-| - readRaw / writeRaw / removeRaw  |   | - economy-actions.mjs     (KF-02B.2a, unchanged)  |
-| - writeSave (blocked/force guard) |   | - progression-actions.mjs (KF-02B.2b, unchanged)  |
-| - loadInitialPersistedState       |   | - world-actions.mjs       (KF-02C.1, unchanged)   |
-+-----------------------------------+   | - scheduler-actions.mjs   (KF-02C.2, unchanged)   |
-                                        | - save-state.mjs          (KF-02C.3, new)         |
-                                        +---------------------------------------------------+
++----------------------------------------------------------------------------------------------+
+|  Presentation & Application Shell: index.html                                                |
+|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog, world, sched,        |
+|                                             saveState, storageAdapter, farmArt)              |
+|  - Native <script type="module">: imports all 9 production ES modules                        |
+|  - Pastoral 2D/2.5D farm courtyard (.farm-stage, .fence-rail, .gh-conservatory)              |
+|  - Signature-cached plot DOM updates (zero innerHTML thrashing per tick)                     |
++----------------------------------------------------------------------------------------------+
+       |                                      |                                      |
+       v                                      v                                      v
++---------------------------+  +------------------------------------+  +---------------------------+
+| Presentation Art Layer    |  | Pure Core Layer (KF-02 — Frozen)   |  | Injectable Adapter Layer  |
+| src/ui/farm-art.mjs       |  | src/core/rules.mjs                 |  | src/adapters/             |
+| (KF-UX.1 — Pure, 0 RNG)   |  | src/core/actions.mjs               |  | storage-adapter.mjs       |
+| -> assets/farm/crops/*    |  | src/core/economy-actions.mjs       |  | (KF-02C.3 — Frozen)       |
+| -> assets/farm/stages/*   |  | src/core/progression-actions.mjs   |  +---------------------------+
+| -> assets/farm/textures/* |  | src/core/world-actions.mjs         |
+| -> assets/farm/critters/* |  | src/core/scheduler-actions.mjs     |
++---------------------------+  | src/core/save-state.mjs            |
+                               +------------------------------------+
 ```
 
 ---
 
-## 2. Persistence & Catalog Boundary (`src/core/save-state.mjs` & `src/adapters/storage-adapter.mjs`)
+## 2. KF-UX.1 Visual Farm Scene & Original Art Architecture
 
-### Pure Save-State Module (`src/core/save-state.mjs`)
-- **Zero Side Effects:** No DOM, `window`, `localStorage`, Web Audio, timers, `Date.now()`, or `Math.random()`. All timestamps are injected via `nowMs` or lazy `getNowMs` (preserving exact baseline clock-read timing—zero reads on early validation rejections).
-- **Non-Duplicated Base Catalogs:** `freezeBaseCatalogs({ crops, products, recipes })` freezes `BASE_CROPS`, `BASE_PROD`, and `BASE_RECIPES` directly from the single canonical definitions without duplicating catalog literals.
-- **Exported Functions:**
-  1. `freezeBaseCatalogs(rawCatalogs)` — Produces deeply frozen base crop, product, and recipe snapshots.
-  2. `buildToolList(crops)` — Produces `[...Object.keys(crops), "water"]`.
-  3. `buildGeneratedCatalogEntry(cropDef)` — Purely constructs generated crop, artisan product, and recipe entries without mutating inputs.
-  4. `buildCatalogs(baseCatalogs, genList)` — Reconstructs `{ crops, products, recipes, toolList }` cleanly from frozen base snapshots + `genList`, preserving sparse/non-sequential `gen`/`art` IDs without renumbering and preventing cross-save catalog contamination.
-  5. `createDefaultState(catalogs, params)` — Produces a fresh `schemaVersion: 2` state with exact key ordering and independent object/array instances.
-  6. `validateAndMigrateSave(raw, catalogs, params)` — Validates and migrates legacy unversioned/`schemaVersion: 1` and `schemaVersion: 2` saves on isolated temporary objects without touching live state or catalogs, preserving all baseline error messages and error priority order.
-  7. `serializeSaveState(state)` / `encodeBase64Utf8(str)` / `decodeBase64Utf8(b64)` / `encodeSaveCode(state)` / `decodeSaveCode(rawInput)` / `parseAndValidateSaveCode(rawInput, catalogs, params)` — UTF-8-safe JSON and Base64 round-trip encoding/decoding preserving Turkish characters and Unicode emojis.
-  8. Validation predicates: `isPlainObject`, `hasUnsafeKeys`, `isSafeString`, `isFiniteNonNeg`, `isFiniteInt`.
+### Local Art Assets (`assets/farm/`, 25 Static SVG Files)
+- **11 Base Crop Sprites (`assets/farm/crops/*.svg`):** Original warm-palette 2D/2.5D storybook illustrations for `wheat`, `carrot`, `pumpkin`, `strawberry`, `corn`, `tomato`, `eggplant`, `grape`, `pineapple`, `mango`, and `melon`.
+- **Dynamic Evolved Crop Fallback (`assets/farm/crops/generated-fallback.svg`):** Botanical golden-wreath medallion tinted deterministically via non-RNG DJB2 hashing (`hashStringDeterministic`) and paired with the crop's escaped emoji crest.
+- **4 Growth Stage & Tool Sprites (`assets/farm/stages/*.svg`):** `seed.svg` (tilled mound & sprout), `mid.svg` (leafy growing plant), `locked.svg` (wild meadow tuft, boundary stake & padlock), and `water-can.svg` (watering can tool).
+- **6 Ground & Structure Textures (`assets/farm/textures/*.svg`):** `soil-dry.svg` (plowed furrows), `soil-wet.svg` (darkened moist earth with dew sheen), `soil-gh.svg` (cedar-trimmed conservatory soil with glass glint), `meadow-turf.svg` (grass & wildflowers), `wood-fence.svg` (perimeter timber rail), and `gh-canopy.svg` (pitched conservatory glass roof).
+- **3 Critter Sprites (`assets/farm/critters/*.svg`):** `crow.svg`, `butterfly.svg`, and `mole.svg`.
 
-### Injectable Storage Adapter (`src/adapters/storage-adapter.mjs`)
-- **`createStorageAdapter(storageProvider, key = "ciftlik-v1")`:** Accepts either a storage object or a lazy getter `() => localStorage` so even browser access exceptions (`SecurityError`) are captured safely. Exposes `readRaw`, `writeRaw`, `removeRaw`, and `writeSave`.
-- **`loadInitialPersistedState(adapter, saveStateApi, catalogs, params)`:** Encapsulates the exact boot load sequence: default state creation, raw read, JSON parse, `validateAndMigrateSave`, and corrupt-storage protection (`storageBlocked = true`, preserving raw unreadable data untouched).
-- **Save Semantics Preserved:** `save()` updates `S.schemaVersion = 2` and `S.lastSeen = Date.now()` before delegating to `storage.writeSave()`, matching baseline behavior even on blocked or failing writes, while UI error reporting and 3,000 ms throttling remain in `index.html`.
-
-### Independent R1 Compatibility Review
-- Preserve legacy UTF-8 decoding exactly: a BOM inside Base64-decoded JSON is **not** stripped; raw JSON still uses the original trim behavior. Malformed UTF-8 and Base64 remain rejected. Serialization sets schema v2 without mutating input or changing existing key position.
-- Storage adapter resolves only the requested operation. For saves, provider and method lookup precede serialization; a blocked save touches neither. All failure paths preserve their existing UI/state contracts.
-- Exported validation memberships expose read-only `has()` methods backed by private sets. Freezing a Set alone did not prevent `add/delete/clear`.
-- The differential harness uses browser-compatible Base64 and executes the verified baseline HTML and candidate HTML with byte-identical prior core modules. It records boot operations, exact serialized data, clock reads, RNG draws, operation order and error/UI outcomes in fixed and advancing-clock runs.
-- R1 independent Node verification: 83 unit/regression tests, 118 persistence comparisons (59 scenarios at 0 ms and 5 ms advancement per clock read), and 24 syntax/source-integrity targets passed; prior progression (356), world (63), and scheduler (108 + 164) comparisons also passed. Real macOS Chrome, GitHub Actions and production delivery remain pending.
+### Presentation Purity & Performance Rules
+- `src/ui/farm-art.mjs` is strictly pure: zero `Math.random()`, zero `Date.now()`, zero `localStorage`, zero state mutations, and zero gameplay rule duplication.
+- All 7 modules in `src/core/` and `src/adapters/storage-adapter.mjs` remain byte-identical to KF-02 production commit `0c533aa669581273a2e9d620ba5a1c1b67ef9660`.
+- Plot DOM nodes are allocated once in `buildField()` / `buildGreenhouse()` with direct element references (`cellParts`, `ghParts`) and updated only when the plot signature (`cellSig[i]` / `ghSig[i]`) changes, avoiding DOM thrashing during the 300 ms loop.
+- Four seasons (`data-season="spring|summer|autumn|winter"`), light/dark theme (`data-theme`), touch drag (`touch-action: none`), keyboard focus outlines, Turkish `aria-label` descriptions, and `@media (prefers-reduced-motion: reduce)` are all supported.
 
 ---
 
-## 3. Save Format (`ciftlik-v1`, Schema v2 — Unchanged)
+## 3. Audio-Visual Alignment Plan for KF-UX.2 (Documentation Only — Audio Unchanged in KF-UX.1)
 
-- Storage key remains `ciftlik-v1`; schema version remains `2`.
-- Legacy unversioned v1, explicit v1, and v2 saves remain fully compatible.
-- Boot sequence preserves `loadInitialPersistedState` → `rebuildCatalogs` → UI setup (`persist = false`) → `processOffline()` (unless `storageBlocked`) → `tick()` → `render()` → single `300ms` interval.
+The existing Web Audio API implementation in `index.html` is intentionally untouched in KF-UX.1. The following mapping guides KF-UX.2 acoustic & pastoral audio design so sound matches the new visual identity:
+
+| Visual Element / State (KF-UX.1) | Planned Acoustic & Pastoral Audio Pairing (KF-UX.2) |
+|---|---|
+| **Spring (`data-season="spring"`)** — blossom petals, bright meadow | Warm acoustic guitar / harp arpeggio in major pentatonic + soft morning songbird bed |
+| **Summer (`data-season="summer"`)** — sunbeams, lush golden fields | Gentle marimba / plucked folk melody + faint breeze & cicada ambience |
+| **Autumn (`data-season="autumn"`)** — amber leaves, harvest warmth | Mellow wooden flute / cello drone + crisp leaf rustle texture |
+| **Winter (`data-season="winter"`)** — frost palette, glowing barn window | Celesta / music-box chimes + hearth crackle & soft wind |
+| **Rain Event (`body.rain`)** — slanted rain drops, darkened sky | Soft filtered rain patter + muted BGM low-pass warmth |
+| **Fair Event (`body.fair`)** — golden sunlit fair tint | Lively acoustic folk chord lift + distant market bell |
+| **Soil Dry → Wet (`soil-dry` → `soil-wet`)** — water-can splash & dew | Soft water-pour trickle + ceramic/metal can resonance |
+| **Seed / Harvest (`seed` → `ripe`)** — earthy sprout & golden shimmer | Soft soil pat on plant; crisp leafy rustle + warm wooden chime on ripe harvest |
+| **Greenhouse (`gh-conservatory`)** — glass canopy & cedar beds | Subtle airy glass-bell harmonic overtone on plant/harvest |
+| **Critters (`crow`, `butterfly`, `mole`)** — perched SVG critters | Crow caw + wing flutter; sparkling harp glissando for butterfly; soft dirt burrow thump for mole |
 
 ---
 
-## 4. Security Audit Notes & Remaining Technical Debt
+## 4. Save Format (`ciftlik-v1`, Schema v2 — Unchanged)
 
-### Existing Validation Observations (Preserved Without Silent Policy Changes)
-- `hasUnsafeKeys()` caps recursion at depth 12 (legitimate saves reach depth 4 and unknown fields are discarded during state reconstruction).
-- `raw.plots[i]` does not cross-validate `open: false` against `crop !== null` or enforce a contiguous open-plot prefix on import.
-- `raw.farmers[i]` accepts past `until` timestamps (pruned on the next `tick()`).
-- `raw.gen[i].need` validates against previously defined generated items sequentially (forward references are rejected).
+- Storage key `ciftlik-v1`, `schemaVersion: 2`, legacy v1 migration, corrupt-save protection, offline catch-up limits, and catalog reconstruction remain completely unchanged.
 
-### Scheduled Next Stages
-- **UI & Visual UX Revision:** Separate dedicated stage once simulation-core extraction (KF-02) is independently accepted and closed.
+---
+
+## 5. Remaining Technical Debt & Future Boundaries
+
+- **KF-UX.2 / KF-UX.3 / KF-UX.4:** Pastoral audio overhaul, animal/workshop/NPC visual illustrations, and HUD/panel layout cohesion.
 - **KF-03:** Deterministic world simulation, seeded PRNG, and separation of cosmetic RNG (`confetti()`) from gameplay RNG.
 - **KF-10 / KF-11:** Isolated **SADE Farm Adapter** and **SADE Farm Lab**; SocraTest and SADE Core remain strictly untouched.

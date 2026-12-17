@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Çilek">
+  <defs>
+    <radialGradient id="sg" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ff6b7a"/>
+      <stop offset="55%" stop-color="#df2238"/>
+      <stop offset="100%" stop-color="#8f0d1e"/>
+    </radialGradient>
+    <linearGradient id="sl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7bc94b"/>
+      <stop offset="100%" stop-color="#2c7026"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="82" rx="28" ry="7" fill="#3a2312" opacity=".28"/>
+  <g fill="url(#sl)" stroke="#1e4f1a" stroke-width="1.4">
+    <ellipse cx="28" cy="50" rx="16" ry="12" transform="rotate(-24 28 50)"/>
+    <ellipse cx="68" cy="50" rx="16" ry="12" transform="rotate(24 68 50)"/>
+    <ellipse cx="48" cy="36" rx="18" ry="14"/>
+  </g>
+  <g transform="translate(69,34)">
+    <circle cx="0" cy="-5" r="4" fill="#fffdf6" stroke="#d4c7a7" stroke-width=".9"/>
+    <circle cx="5" cy="0" r="4" fill="#fffdf6" stroke="#d4c7a7" stroke-width=".9"/>
+    <circle cx="0" cy="5" r="4" fill="#fffdf6" stroke="#d4c7a7" stroke-width=".9"/>
+    <circle cx="-5" cy="0" r="4" fill="#fffdf6" stroke="#d4c7a7" stroke-width=".9"/>
+    <circle cx="0" cy="0" r="3" fill="#f5c236"/>
+  </g>
+  <path d="M24 55 C20 55 18 62 21 69 C24 75 30 78 33 74 C36 69 36 60 32 56 Z" fill="#c91c30" stroke="#750a17" stroke-width="1.3"/>
+  <path d="M49 42 C36 42 30 52 35 65 C39 75 45 82 49 82 C53 82 60 75 64 65 C68 52 62 42 49 42 Z" fill="url(#sg)" stroke="#750a17" stroke-width="1.6"/>
+  <path d="M37 44 L44 48 L49 41 L54 48 L61 44 L55 51 L49 47 L43 51 Z" fill="#59a834" stroke="#1f541a" stroke-width="1.2" stroke-linejoin="round"/>
+  <g fill="#ffe48c">
+    <ellipse cx="43" cy="56" rx="1.4" ry="2.2" transform="rotate(-12 43 56)"/>
+    <ellipse cx="50" cy="58" rx="1.4" ry="2.2"/>
+    <ellipse cx="56" cy="55" rx="1.4" ry="2.2" transform="rotate(12 56 55)"/>
+    <ellipse cx="45" cy="66" rx="1.4" ry="2.2" transform="rotate(-8 45 66)"/>
+    <ellipse cx="53" cy="66" rx="1.4" ry="2.2" transform="rotate(8 53 66)"/>
+    <ellipse cx="49" cy="74" rx="1.3" ry="2"/>
+  </g>
+  <path d="M40 52 C38 56 39 62 41 66" stroke="#ffc2cb" stroke-width="2.2" stroke-linecap="round" opacity=".6" fill="none"/>
+</svg>

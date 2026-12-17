@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Balkabağı">
+  <defs>
+    <radialGradient id="pg" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffbe55"/>
+      <stop offset="55%" stop-color="#e8741c"/>
+      <stop offset="100%" stop-color="#9e3d0a"/>
+    </radialGradient>
+    <linearGradient id="pl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#76b843"/>
+      <stop offset="100%" stop-color="#356b22"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="81" rx="31" ry="8" fill="#3a2312" opacity=".3"/>
+  <path d="M26 42 C14 34 10 24 18 20 C26 18 34 26 36 38 Z" fill="url(#pl)" stroke="#234d16" stroke-width="1.4"/>
+  <path d="M56 32 C66 22 76 20 80 28 C82 34 75 38 72 33 C70 30 74 26 77 29" stroke="#45822b" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <path d="M45 36 C44 26 47 18 54 15 C57 14 60 18 57 21 C53 23 51 28 52 36 Z" fill="#6d4b2a" stroke="#422a14" stroke-width="1.5"/>
+  <ellipse cx="30" cy="59" rx="16" ry="21" fill="#c95612" stroke="#7d2f07" stroke-width="1.5"/>
+  <ellipse cx="66" cy="59" rx="16" ry="21" fill="#c95612" stroke="#7d2f07" stroke-width="1.5"/>
+  <ellipse cx="39" cy="59" rx="16" ry="23" fill="url(#pg)" stroke="#7d2f07" stroke-width="1.5"/>
+  <ellipse cx="57" cy="59" rx="16" ry="23" fill="url(#pg)" stroke="#7d2f07" stroke-width="1.5"/>
+  <ellipse cx="48" cy="59" rx="14" ry="24" fill="url(#pg)" stroke="#7d2f07" stroke-width="1.6"/>
+  <path d="M42 43 C38 50 38 64 42 72" stroke="#ffe09e" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none"/>
+</svg>

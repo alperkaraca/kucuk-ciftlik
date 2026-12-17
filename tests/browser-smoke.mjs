@@ -48,6 +48,7 @@ function findBrowserBinary() {
 function startStaticServer() {
   const servedAssets = new Set();
   const srcRoot = path.resolve(ROOT, "src");
+  const assetsRoot = path.resolve(ROOT, "assets");
   const indexFile = path.resolve(ROOT, "index.html");
 
   return new Promise((resolve, reject) => {
@@ -60,13 +61,20 @@ function startStaticServer() {
       const isAllowedSrcModule =
         filePath.startsWith(srcRoot + path.sep) &&
         (filePath.endsWith(".mjs") || filePath.endsWith(".js"));
+      const isAllowedSvgAsset =
+        filePath.startsWith(assetsRoot + path.sep) &&
+        filePath.endsWith(".svg");
 
-      if ((!isIndex && !isAllowedSrcModule) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      if ((!isIndex && !isAllowedSrcModule && !isAllowedSvgAsset) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
         res.writeHead(404);
         res.end("Not Found");
         return;
       }
-      const mime = isIndex ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8";
+      const mime = isIndex
+        ? "text/html; charset=utf-8"
+        : isAllowedSvgAsset
+          ? "image/svg+xml; charset=utf-8"
+          : "text/javascript; charset=utf-8";
       servedAssets.add(urlPath === "/" ? "/index.html" : urlPath);
       res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store" });
       fs.createReadStream(filePath).pipe(res);
@@ -389,7 +397,8 @@ async function main() {
       "/src/core/world-actions.mjs",
       "/src/core/scheduler-actions.mjs",
       "/src/core/save-state.mjs",
-      "/src/adapters/storage-adapter.mjs"
+      "/src/adapters/storage-adapter.mjs",
+      "/src/ui/farm-art.mjs"
     ]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
@@ -411,7 +420,11 @@ async function main() {
         hasWorldFn: typeof window.__KF__.worldActions?.advanceSeasonIfDue === 'function',
         hasSchedulerFn: typeof window.__KF__.schedulerActions?.beginAutoFarmCycle === 'function',
         hasSaveStateFn: typeof window.__KF__.saveState?.validateAndMigrateSave === 'function',
-        hasStorageAdapterFn: typeof window.__KF__.storageAdapter?.createStorageAdapter === 'function'
+        hasStorageAdapterFn: typeof window.__KF__.storageAdapter?.createStorageAdapter === 'function',
+        hasFarmArtFn: typeof window.__KF__.farmArt?.getPlotVisual === 'function',
+        seasonAttr: document.documentElement.getAttribute('data-season'),
+        toolSpritesLoaded: [...document.querySelectorAll('#tools .tool-sprite')].every(img => img.complete && img.naturalWidth > 0),
+        desktopOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
       };
     })()`);
     if (
@@ -427,7 +440,11 @@ async function main() {
       !initCheck.hasWorldFn ||
       !initCheck.hasSchedulerFn ||
       !initCheck.hasSaveStateFn ||
-      !initCheck.hasStorageAdapterFn
+      !initCheck.hasStorageAdapterFn ||
+      !initCheck.hasFarmArtFn ||
+      !initCheck.seasonAttr ||
+      !initCheck.toolSpritesLoaded ||
+      initCheck.desktopOverflow
     ) {
       throw new Error(`Unexpected init/module state: ${JSON.stringify(initCheck)}`);
     }
@@ -506,6 +523,27 @@ async function main() {
     })()`);
     if (saveCheck.exportedLen < 20 || !/Geçersiz/i.test(saveCheck.invalidMsg) || !/başarıyla/i.test(saveCheck.validMsg) || !saveCheck.bomRejected || !saveCheck.bomPreserved || !saveCheck.resetConfirmation || saveCheck.coinsAfterReset !== 20) {
       throw new Error(`Save/reset smoke assertion failed: ${JSON.stringify(saveCheck)}`);
+    }
+
+    // 4. Verify local SVG assets served over HTTP & mobile viewport layout (390x844) without overflow
+    if (![...servedAssets].some(a => a.startsWith("/assets/farm/"))) {
+      throw new Error(`Expected local /assets/farm/*.svg assets to be served over HTTP; served: ${[...servedAssets].join(", ")}`);
+    }
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true
+    });
+    const mobileCheck = await cdp.evalExpr(`(() => ({
+      innerWidth: window.innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      plotCount: document.querySelectorAll('#field .plot').length,
+      stageRect: document.getElementById('farmStage')?.getBoundingClientRect()?.width || 0
+    }))()`);
+    await cdp.send("Emulation.clearDeviceMetricsOverride");
+    if (mobileCheck.scrollWidth > mobileCheck.innerWidth + 1 || mobileCheck.plotCount !== 16 || mobileCheck.stageRect <= 0) {
+      throw new Error(`Mobile layout smoke check failed: ${JSON.stringify(mobileCheck)}`);
     }
 
     if (cdp.exceptions.length > 0) {

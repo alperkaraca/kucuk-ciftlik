@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Ananas">
+  <defs>
+    <radialGradient id="ag" cx="38%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#ffe175"/>
+      <stop offset="55%" stop-color="#e59a1c"/>
+      <stop offset="100%" stop-color="#9e5a09"/>
+    </radialGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6ac458"/>
+      <stop offset="100%" stop-color="#226e37"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="83" rx="24" ry="7" fill="#3a2312" opacity=".3"/>
+  <g fill="url(#ac)" stroke="#174a25" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M48 40 L41 10 L51 29 Z"/>
+    <path d="M48 40 L55 10 L45 29 Z"/>
+    <path d="M45 41 L26 17 L46 33 Z"/>
+    <path d="M51 41 L70 17 L50 33 Z"/>
+    <path d="M42 43 L22 29 L43 38 Z"/>
+    <path d="M54 43 L74 29 L53 38 Z"/>
+  </g>
+  <ellipse cx="48" cy="60" rx="21" ry="23" fill="url(#ag)" stroke="#874c08" stroke-width="1.6"/>
+  <g stroke="#99580b" stroke-width="1.4" opacity=".7" fill="none">
+    <path d="M32 48 L58 78"/>
+    <path d="M39 40 L66 70"/>
+    <path d="M29 59 L47 81"/>
+    <path d="M64 48 L38 78"/>
+    <path d="M57 40 L30 70"/>
+    <path d="M67 59 L49 81"/>
+  </g>
+  <path d="M37 49 C34 56 34 66 38 72" stroke="#fff2b8" stroke-width="2.6" stroke-linecap="round" opacity=".55" fill="none"/>
+</svg>

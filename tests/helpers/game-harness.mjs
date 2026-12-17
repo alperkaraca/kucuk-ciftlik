@@ -9,6 +9,7 @@ import * as coreWorldActions from "../../src/core/world-actions.mjs";
 import * as coreSchedulerActions from "../../src/core/scheduler-actions.mjs";
 import * as coreSaveState from "../../src/core/save-state.mjs";
 import * as coreStorageAdapter from "../../src/adapters/storage-adapter.mjs";
+import * as uiFarmArt from "../../src/ui/farm-art.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -244,7 +245,7 @@ class FakeDocument {
       "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "closeGuide",
       "tfAll", "tfTop", "tfHot", "tools",
       "quickbar", "qHarvest", "qPlant", "qWater", "qAuto",
-      "field", "ghWrap", "msg",
+      "farmStage", "field", "ghWrap", "msg",
       "bdgMarket", "bdgWork", "bdgQuests", "bdgShop",
       "sell1", "sellAll", "inv", "farmers",
       "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
@@ -407,7 +408,7 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt);
 
   return {
     window: windowObj,
