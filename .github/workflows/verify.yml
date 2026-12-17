@@ -67,6 +67,10 @@ jobs:
         timeout-minutes: 3
         run: node --test tests/ux-farm-audio.test.mjs
 
+      - name: Animals, workshop, NPC art & visual feedback tests
+        timeout-minutes: 3
+        run: node --test tests/ux-farm-world-art.test.mjs
+
       - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs

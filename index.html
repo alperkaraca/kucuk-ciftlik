@@ -393,20 +393,68 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 }
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
 
-.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
 .mk{
   background:var(--panel);color:var(--ink);border:2px solid var(--line);
-  border-radius:12px;padding:6px 4px;font:inherit;font-size:1.02rem;
-  cursor:pointer;line-height:1.2;text-align:center;
+  border-radius:13px;padding:6px 5px;font:inherit;font-size:.94rem;
+  cursor:pointer;line-height:1.18;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .12s,border-color .15s;
 }
-.mk:hover:not(:disabled){border-color:var(--accent)}
+.mk:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.mk:active:not(:disabled){transform:scale(.97)}
+.mk .mk-row{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.mk{min-width:0}
+.mk .mk-name{font-size:.73rem;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .mk small{display:block;font-size:.7rem;color:var(--muted)}
 .mk:disabled,.sell:disabled{opacity:.45;cursor:default}
+
+.item-art{position:relative;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;pointer-events:none}
+.item-art.lg{width:46px;height:46px}
+.item-art.sm{width:28px;height:28px}
+.item-sprite{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(28,18,8,.22));pointer-events:none}
+.item-art.gen .item-sprite{filter:hue-rotate(calc(var(--art-hue,0) * 1deg)) drop-shadow(0 2px 2px rgba(28,18,8,.22))}
+.item-art .gen-crest{position:absolute;font-size:1rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.32));pointer-events:none}
+.item-art.sm .gen-crest{font-size:.78rem}
+
+.ing-list{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.ing-chip{
+  display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--line);font-size:.74rem;color:var(--ink);
+}
+.ing-chip .ing-art{position:relative;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center}
+.ing-chip .ing-sprite{width:16px;height:16px;object-fit:contain;display:block}
+.ing-chip .ing-art.gen .ing-sprite{filter:hue-rotate(calc(var(--art-hue,0) * 1deg))}
+.ing-chip .ing-art .gen-crest{position:absolute;font-size:.6rem;line-height:1}
+
+.habitat-art{
+  position:relative;width:62px;height:54px;border-radius:12px;overflow:hidden;flex-shrink:0;
+  box-shadow:0 2px 6px var(--shadow);pointer-events:none;
+}
+.habitat-sprite{width:100%;height:100%;object-fit:cover;display:block}
+.animal-btn.habitat-locked .habitat-sprite{filter:saturate(.45) opacity(.82)}
+.animal-btn.habitat-ready{border-color:color-mix(in srgb,var(--accent) 68%,var(--line))}
+.animal-btn.habitat-full{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 28%,transparent)}
+.animal-btn .sell-row{display:inline-flex;align-items:center;gap:4px;justify-content:center}
+.animal-btn .mini-prod{width:18px;height:18px;object-fit:contain;vertical-align:middle}
+
+.npc-art{
+  position:relative;width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;
+  box-shadow:0 2px 6px var(--shadow);pointer-events:none;
+}
+.npc-sprite{width:100%;height:100%;object-fit:cover;display:block}
+.npc-art.fallback .npc-sprite{filter:hue-rotate(calc(var(--art-hue,0) * 1deg))}
+.req-item{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
+.req-art{position:relative;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.req-sprite{width:18px;height:18px;object-fit:contain;display:block}
+.req-art.gen .req-sprite{filter:hue-rotate(calc(var(--art-hue,0) * 1deg))}
+.req-art .gen-crest{position:absolute;font-size:.62rem;line-height:1}
 
 .stack{display:grid;gap:8px}
 .card{
   display:flex;align-items:center;gap:11px;background:var(--panel);
   border:2px solid var(--line);border-radius:14px;padding:9px 11px;
+  transition:transform .14s,border-color .18s;
 }
 .card.bulk{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
 .card.done{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
@@ -445,6 +493,31 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 }
 @keyframes rise{to{transform:translateY(-56px);opacity:0}}
 
+.fx-hit-plant{animation:fxBounce .34s ease-out}
+.fx-hit-water{animation:fxRipple .40s ease-out}
+.fx-hit-harvest{animation:fxLift .40s ease-out}
+.fx-hit-collect{animation:fxLift .40s ease-out}
+.fx-hit-craft{animation:fxCraft .46s ease-out}
+.fx-hit-reward{animation:fxReward .50s ease-out}
+.fx-hit-unlock{animation:fxReward .46s ease-out}
+.fx-burst{
+  position:fixed;z-index:78;pointer-events:none;width:44px;height:44px;border-radius:50%;
+  margin:-22px 0 0 -22px;border:3px solid var(--accent);opacity:0;
+  will-change:transform,opacity;animation:fxRing .42s ease-out forwards;
+}
+.fx-burst.fx-plant{border-color:#72bf49}
+.fx-burst.fx-water{border-color:#5eb8eb}
+.fx-burst.fx-harvest{border-color:#f0b73a}
+.fx-burst.fx-collect{border-color:#68b863}
+.fx-burst.fx-craft{border-color:#e38c3b}
+.fx-burst.fx-reward,.fx-burst.fx-unlock{border-color:#f2be2e;border-width:3.5px}
+@keyframes fxBounce{0%{transform:scale(1)}40%{transform:scale(.94) translateY(2px)}100%{transform:scale(1)}}
+@keyframes fxRipple{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes fxLift{0%{transform:scale(1)}40%{transform:translateY(-3px) scale(1.03)}100%{transform:scale(1)}}
+@keyframes fxCraft{0%{transform:scale(1)}35%{transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes fxReward{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes fxRing{0%{transform:scale(.45);opacity:.85}100%{transform:scale(1.55);opacity:0}}
+
 .modal-bg{
   position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;
   display:none;align-items:center;justify-content:center;padding:16px;
@@ -476,8 +549,8 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 @media (prefers-reduced-motion:reduce){
-  .plot.ripe,.plot.stage-mid .plot-art,.plot.ripe .plot-art,.critter,.crow,.pop,.bg-sun,.cloud-1,.cloud-2,.cloud-3,.mill-blades,.bg-mote,.rain-drop,.icon-btn.gift-ready{animation:none}
-  .xpbar i,.plot .bar i,.plot,.gh-buy{transition:none}
+  .plot.ripe,.plot.stage-mid .plot-art,.plot.ripe .plot-art,.critter,.crow,.pop,.bg-sun,.cloud-1,.cloud-2,.cloud-3,.mill-blades,.bg-mote,.rain-drop,.icon-btn.gift-ready,.fx-hit-plant,.fx-hit-water,.fx-hit-harvest,.fx-hit-collect,.fx-hit-craft,.fx-hit-reward,.fx-hit-unlock,.fx-burst{animation:none}
+  .xpbar i,.plot .bar i,.plot,.gh-buy,.mk,.card{transition:none}
 }
 @media (max-width:420px){
   .status-row{grid-template-columns:1fr}
@@ -487,6 +560,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
   .field,.gh-field{gap:6px;padding:7px}
   .tool-art{width:30px;height:30px}
   .tool-sprite{width:28px;height:28px}
+  .habitat-art{width:52px;height:46px}
+  .npc-art{width:44px;height:44px}
+  .inv{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 }
 </style>
 </head>
@@ -816,7 +892,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -829,6 +905,7 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   if(!farmArt||typeof farmArt.getPlotVisual!=="function")throw new Error("KF-UX.1: Farm art module is required.");
   if(!farmAudio||typeof farmAudio.createAudioController!=="function")throw new Error("KF-UX.2: Farm audio module is required.");
   if(!farmMusic||typeof farmMusic.getSeasonArrangement!=="function")throw new Error("KF-UX.2: Farm music module is required.");
+  if(!farmWorldArt||typeof farmWorldArt.getAnimalHabitatVisual!=="function")throw new Error("KF-UX.3: Farm world art module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1035,6 +1112,23 @@ window.addEventListener("pointerdown",unlockAudio,{passive:true});
 window.addEventListener("keydown",unlockAudio,{passive:true});
 window.addEventListener("click",unlockAudio,{passive:true});
 document.addEventListener("visibilitychange",()=>audio.syncState(!document.hidden));
+const fx=farmWorldArt.createFeedbackController({document,setTimeoutFn:(fn,ms)=>setTimeout(fn,ms),clearTimeoutFn:id=>clearTimeout(id)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)fx.clear()});
+function renderItemArtHtml(vis,sizeCls=""){
+  const cls=`item-art${sizeCls?" "+sizeCls:""}${vis.kind==="generated"?" gen":""}`;
+  const style=vis.kind==="generated"&&vis.accentHue!==null?` style="--art-hue:${vis.accentHue}"`:"";
+  const crest=vis.kind==="generated"&&vis.badgeEmoji?`<span class="gen-crest" aria-hidden="true">${escHtml(vis.badgeEmoji)}</span>`:"";
+  return `<span class="${cls}"${style}><img class="item-sprite" src="${escHtml(vis.src)}" alt="" aria-hidden="true" draggable="false">${crest}</span>`;
+}
+function renderMiniItemHtml(itemKey,wrapCls,imgCls){
+  const isProd=Boolean(PROD[itemKey]);
+  const def=isProd?PROD[itemKey]:CROPS[itemKey];
+  const vis=farmWorldArt.getInventoryItemVisual(itemKey,isProd,def,farmArt.getCropVisual);
+  const cls=`${wrapCls}${vis.kind==="generated"?" gen":""}`;
+  const style=vis.kind==="generated"&&vis.accentHue!==null?` style="--art-hue:${vis.accentHue}"`:"";
+  const crest=vis.kind==="generated"&&vis.badgeEmoji?`<span class="gen-crest" aria-hidden="true">${escHtml(vis.badgeEmoji)}</span>`:"";
+  return `<span class="${cls}"${style}><img class="${imgCls}" src="${escHtml(vis.src)}" alt="${wrapCls==="ing-art"?escHtml(vis.alt):""}"${wrapCls==="ing-art"?"":` aria-hidden="true"`} draggable="false">${crest}</span>`;
+}
 
 const field=$("field"),toolsEl=$("tools"),msgEl=$("msg"),invEl=$("inv"),farmEl=$("farmers");
 
@@ -1357,7 +1451,7 @@ function clickGh(i,fromDrag=false){
     if(res.ok){
       applyActionChanges(res.changes);
       const c=CROPS[res.data.cropKey];
-      sfx.plant();if(!fromDrag)say(`🏡 Seraya ${c.n} ekildi.`);
+      sfx.plant();fx.trigger("plant",ghCells[i]);if(!fromDrag)say(`🏡 Seraya ${c.n} ekildi.`);
     }else if(res.code==="INSUFFICIENT_COINS"&&!fromDrag){
       const c=CROPS[res.data.cropKey];
       sfx.err();say(`${c.n} tohumu ${fmtNum(c.cost)} 🪙.`);
@@ -1382,7 +1476,7 @@ function harvestGh(i,announce=true){
     applyActionChanges(s2.changes);
     if(s2.data.luckTriggered)pop(ghCells[i],"🍀 +"+fmtNum(s2.data.luckBonus)+" 🪙");
   }
-  if(announce){sfx.harvest();say(`🏡 Seradan ${c.e} ${c.n} toplandı.`)}
+  if(announce){sfx.harvest();fx.trigger("harvest",ghCells[i]);say(`🏡 Seradan ${c.e} ${c.n} toplandı.`)}
   return true;
 }
 window.addEventListener("pointerup",()=>{dragging=false;dragUsed.clear()});
@@ -1415,7 +1509,7 @@ function clickPlot(i,fromDrag=false){
     const res=actions.unlockFieldPlot(S,{plotIndex:i});
     if(res.ok){
       applyActionChanges(res.changes);
-      sfx.unlock();say("Yeni tarla açıldı! 🎉");
+      sfx.unlock();fx.trigger("unlock",cells[i]);say("Yeni tarla açıldı! 🎉");
     }else if(res.code==="OUT_OF_ORDER_UNLOCK"){
       sfx.err();say("Tarlaları sırayla açman gerekiyor.");return;
     }else if(res.code==="INSUFFICIENT_COINS"){
@@ -1427,7 +1521,7 @@ function clickPlot(i,fromDrag=false){
     if(res.ok){
       applyActionChanges(res.changes);
       const c=CROPS[res.data.cropKey];
-      sfx.plant();if(!fromDrag)say(`${c.n} ekildi.`);
+      sfx.plant();fx.trigger("plant",cells[i]);if(!fromDrag)say(`${c.n} ekildi.`);
     }else if(res.code==="INSUFFICIENT_COINS"&&!fromDrag){
       const c=CROPS[res.data.cropKey];
       if(S.coins<5&&!S.plots.some(x=>x.crop)){S.coins+=10;say("Paran bitti! Küçük bir bahşiş: +10 🪙")}
@@ -1439,7 +1533,7 @@ function clickPlot(i,fromDrag=false){
     const res=actions.waterFieldPlot(S,{plotIndex:i,nowMs:Date.now()});
     if(res.ok){
       applyActionChanges(res.changes);
-      sfx.water();if(!fromDrag)say("Sulandı, daha hızlı büyüyecek.");
+      sfx.water();fx.trigger("water",cells[i]);if(!fromDrag)say("Sulandı, daha hızlı büyüyecek.");
     }
   }else if(!fromDrag){
     say("Henüz olgunlaşmadı.");
@@ -1460,7 +1554,7 @@ function harvestOne(i,announce=true){
     applyActionChanges(s2.changes);
     if(s2.data.luckTriggered)pop(cells[i],"🍀 +"+s2.data.luckBonus+" 🪙");
   }
-  if(announce){sfx.harvest();say(`${c.e} ${c.n} toplandı. Çiftçilere ya da pazara sat.`)}
+  if(announce){sfx.harvest();fx.trigger("harvest",cells[i]);say(`${c.e} ${c.n} toplandı. Çiftçilere ya da pazara sat.`)}
   return true;
 }
 
@@ -1469,7 +1563,7 @@ $("qHarvest").onclick=()=>{
   let cnt=0;
   for(let i=0;i<S.plots.length;i++){if(harvestOne(i,false))cnt++}
   if(S.gh.own)for(let i=0;i<S.gh.plots.length;i++){if(harvestGh(i,false))cnt++}
-  if(cnt){sfx.harvest();say(`🌾 ${cnt} tarladan ürün toplandı!`);checkAchs();render();save()}
+  if(cnt){sfx.harvest();fx.trigger("harvest",field);say(`🌾 ${cnt} tarladan ürün toplandı!`);checkAchs();render();save()}
   else say("Henüz olgunlaşmış ürün yok.");
 };
 $("qPlant").onclick=()=>{
@@ -1485,7 +1579,7 @@ $("qPlant").onclick=()=>{
     const res=actions.plantGreenhousePlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:Date.now()});
     if(res.ok){applyActionChanges(res.changes);cnt++}
   }
-  if(cnt){sfx.plant();say(`${c.e} ${cnt} boş tarlaya ${c.n} ekildi.`);render();save()}
+  if(cnt){sfx.plant();fx.trigger("plant",field);say(`${c.e} ${cnt} boş tarlaya ${c.n} ekildi.`);render();save()}
   else say(S.coins<c.cost?`${c.n} için yeterli altın yok.`:"Boş açık tarla kalmadı.");
 };
 $("qAuto").onclick=()=>{S.autoOn=!S.autoOn;render();save()};
@@ -1495,7 +1589,7 @@ $("qWater").onclick=()=>{
     const res=actions.waterFieldPlot(S,{plotIndex:i,nowMs:now});
     if(res.ok){applyActionChanges(res.changes);cnt++}
   }
-  if(cnt){sfx.water();say(`💧 ${cnt} tarla sulandı!`);render();save()}
+  if(cnt){sfx.water();fx.trigger("water",field);say(`💧 ${cnt} tarla sulandı!`);render();save()}
   else say("Sulanacak büyüyen ekin yok.");
 };
 
@@ -1592,29 +1686,32 @@ function tickEvents(now){
 
 // Animals
 let henSig="",cowSig="",beeSig="";
+function renderAnimalCard(elId,animalKey,owned,count,cap,meta){
+  const vis=farmWorldArt.getAnimalHabitatVisual(animalKey,{owned,readyCount:count,capacity:cap});
+  const el=$(elId);
+  fx.renderClassName(el,`card animal-btn ${vis.stateClass}`);
+  const art=`<span class="habitat-art"><img class="habitat-sprite" src="${escHtml(vis.src)}" alt="${escHtml(vis.alt)}" draggable="false"></span>`;
+  const prodBadge=`<img class="mini-prod" src="${escHtml(vis.productSrc)}" alt="" aria-hidden="true" draggable="false">`;
+  el.innerHTML=owned
+    ?`${art}<div class="info"><b>${meta.ownedTitle}</b><br><small>${count?(count<=5?meta.icon.repeat(count):`${meta.icon} ×${count}`)+` (${count}/${cap} hazır)`:`${meta.idle} · kapasite ${cap}`}</small></div><span class="sell"><span class="sell-row">${prodBadge}${count}/${cap}</span><small>${meta.action}</small></span>`
+    :`${art}<div class="info"><b>${meta.buyTitle}</b><br><small>${meta.buyDesc}</small></div><span class="sell">🪙 ${meta.cost}</span>`;
+}
 function renderAnimals(){
   const cap=animalCap();
-  const fmt=(e,n,idle)=>n?(n<=5?e.repeat(n):`${e} ×${n}`)+` (${n}/${cap} hazır)`:`${idle} · kapasite ${cap}`;
   const h=S.hen,hk=h.own+"|"+h.eggs+"|"+cap;
   if(hk!==henSig){
     henSig=hk;
-    $("hen").innerHTML=h.own
-      ?`<span class="av">🐔</span><div class="info"><b>Tavuğum</b><br><small>${fmt("🥚",h.eggs,"Yumurtluyor… (20 sn’de bir)")}</small></div><span class="sell">🥚 ${h.eggs}/${cap}<small>Topla</small></span>`
-      :`<span class="av">🐔</span><div class="info"><b>Tavuk satın al</b><br><small>Kendiliğinden yumurtlar</small></div><span class="sell">🪙 150</span>`;
+    renderAnimalCard("hen","hen",h.own,h.eggs,cap,{ownedTitle:"Tavuğum",idle:"Yumurtluyor… (20 sn’de bir)",action:"Topla",buyTitle:"Tavuk satın al",buyDesc:"Kendiliğinden yumurtlar",cost:150,icon:"🥚"});
   }
   const c=S.cow,ck=c.own+"|"+c.milk+"|"+cap;
   if(ck!==cowSig){
     cowSig=ck;
-    $("cow").innerHTML=c.own
-      ?`<span class="av">🐄</span><div class="info"><b>İneğim</b><br><small>${fmt("🥛",c.milk,"Süt üretiyor… (30 sn’de bir)")}</small></div><span class="sell">🥛 ${c.milk}/${cap}<small>Sağ</small></span>`
-      :`<span class="av">🐄</span><div class="info"><b>İnek satın al</b><br><small>Süt verir, atölyede kullan</small></div><span class="sell">🪙 400</span>`;
+    renderAnimalCard("cow","cow",c.own,c.milk,cap,{ownedTitle:"İneğim",idle:"Süt üretiyor… (30 sn’de bir)",action:"Sağ",buyTitle:"İnek satın al",buyDesc:"Süt verir, atölyede kullan",cost:400,icon:"🥛"});
   }
   const b=S.bee,bk=b.own+"|"+b.honey+"|"+cap;
   if(bk!==beeSig){
     beeSig=bk;
-    $("bee").innerHTML=b.own
-      ?`<span class="av">🐝</span><div class="info"><b>Arı Kovanı</b><br><small>${fmt("🍯",b.honey,"Bal üretiyor… (35 sn’de bir)")}</small></div><span class="sell">🍯 ${b.honey}/${cap}<small>Topla</small></span>`
-      :`<span class="av">🐝</span><div class="info"><b>Arı Kovanı satın al</b><br><small>Bal üretir, özel tatlı tarifleri açar</small></div><span class="sell">🪙 650</span>`;
+    renderAnimalCard("bee","bee",b.own,b.honey,cap,{ownedTitle:"Arı Kovanı",idle:"Bal üretiyor… (35 sn’de bir)",action:"Topla",buyTitle:"Arı Kovanı satın al",buyDesc:"Bal üretir, özel tatlı tarifleri açar",cost:650,icon:"🍯"});
   }
 }
 
@@ -1628,7 +1725,7 @@ function handleAnimalClick(animalKey,meta){
     const res=actions.collectAnimal(S,{animalKey,nowMs:now});
     if(res.ok){
       applyActionChanges(res.changes);
-      sfx.harvest();pop($(animalKey),`+${res.data.quantity} ${meta.icon}`);
+      sfx.harvest();fx.trigger("collect",$(animalKey));pop($(animalKey),`+${res.data.quantity} ${meta.icon}`);
       say(`${meta.icon} ${res.data.quantity} ${meta.collectNoun} toplandı.`);
     }
   }
@@ -1647,7 +1744,9 @@ function renderRecipes(){
   const rows=RECIPES.map((r,i)=>({r,i,mx:maxCraftable(r)})).filter(x=>S.recFilter!=="can"||x.mx>0);
   $("recipes").innerHTML=rows.length?rows.map(({r,i,mx})=>{
     const p=PROD[r.k],val=rules.productMarketUnitPrice(r.k,S,CROPS,PROD,SEASONS);
-    return `<div class="card"><span class="av">${escHtml(p.e)}</span><div class="info"><b>${escHtml(p.n)}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small>${Object.keys(r.need).map(x=>r.need[x]+"× "+escHtml(ico(x))).join(" + ")} → 🪙 ${fmtNum(val)}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
+    const pVis=farmWorldArt.getProductVisual(r.k,p);
+    const ings=Object.keys(r.need).map(x=>`<span class="ing-chip">${r.need[x]}× ${renderMiniItemHtml(x,"ing-art","ing-sprite")}</span>`).join("");
+    return `<div class="card recipe-card">${renderItemArtHtml(pVis,"lg")}<div class="info"><b>${escHtml(p.n)}</b> <small>(Stok: ${S.prod[r.k]||0})</small><br><small><span class="ing-list">${ings}</span> → 🪙 ${fmtNum(val)}</small></div><div class="act-group">${mx>=2?`<button class="sell sec" data-all="${i}">×${mx}</button>`:""}<button class="sell" data-i="${i}" ${mx?"":"disabled"}>Üret</button></div></div>`;
   }).join(""):`<p class="hint">Şu an üretilebilecek tarif yok; önce malzeme topla.</p>`;
   $("recipes").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>craft(+b.dataset.i,1));
   $("recipes").querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>craft(+b.dataset.all,maxCraftable(RECIPES[+b.dataset.all])));
@@ -1657,7 +1756,7 @@ function craft(i,count=1){
   if(!res.ok)return;
   applyActionChanges(res.changes);
   const p=PROD[res.data.productKey],mx=res.data.craftedQuantity,up=addXp(res.data.xp);
-  sfx.craft();pop($("recipes"),`+${mx} ${p.e}`);
+  sfx.craft();fx.trigger("craft",$("recipes"));pop($("recipes"),`+${mx} ${p.e}`);
   say(`${p.e} ${mx}× ${p.n} üretildi. ${up}`);
   checkAchs();render();save();
 }
@@ -1814,7 +1913,7 @@ function sellTo(i){
   const pay=res.data.payment;
   questProg("deal",null,1);questProg("earn",null,pay);
   const xp=xpFor(res.data.itemKey,res.data.quantity,res.data.xpFactor),up=addXp(xp);
-  sfx.coin();say(`${res.data.farmerName} ile anlaştın: +${pay} 🪙, +${xp} XP. ${up}`);
+  sfx.coin();fx.trigger("reward",$("coins"));say(`${res.data.farmerName} ile anlaştın: +${pay} 🪙, +${xp} XP. ${up}`);
   checkAchs();render();save();
 }
 function sellMarket(k){
@@ -1824,7 +1923,7 @@ function sellMarket(k){
   const n=res.data.quantity,g=res.data.revenue;
   questProg("earn",null,g);
   const xp=xpFor(k,n,res.data.xpFactor),up=addXp(xp);
-  sfx.coin();say(`Pazarda ${n} ${CROPS[k].n} satıldı: +${g} 🪙, +${xp} XP. ${up}`);
+  sfx.coin();fx.trigger("reward",$("coins"));say(`Pazarda ${n} ${CROPS[k].n} satıldı: +${g} 🪙, +${xp} XP. ${up}`);
   checkAchs();render();save();
 }
 function sellProd(k){
@@ -1834,7 +1933,7 @@ function sellProd(k){
   const n=res.data.quantity,g=res.data.revenue;
   questProg("earn",null,g);
   const up=addXp(res.data.xp);
-  sfx.coin();say(`${PROD[k].e} ${n} ${PROD[k].n} satıldı: +${g} 🪙. ${up}`);
+  sfx.coin();fx.trigger("reward",$("coins"));say(`${PROD[k].e} ${n} ${PROD[k].n} satıldı: +${g} 🪙. ${up}`);
   checkAchs();render();save();
 }
 
@@ -1847,18 +1946,23 @@ function renderMarket(){
     invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
       const cnt=S.inv[k]||0,unitP=rules.cropMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
       const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-      return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"}>${escHtml(CROPS[k].e)} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+      const cVis=farmArt.getCropVisual(k,CROPS[k]);
+      return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"} aria-label="${escHtml(CROPS[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(cVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(CROPS[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join("");
     invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
       const cnt=S.prod[k],unitP=rules.productMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
       const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-      return `<button class="mk" data-p="${escHtml(k)}">${escHtml(PROD[k].e)} ${cnt}<small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+      const pVis=farmWorldArt.getProductVisual(k,PROD[k]);
+      return `<button class="mk" data-p="${escHtml(k)}" aria-label="${escHtml(PROD[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(pVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(PROD[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
     }).join(""));
     invEl.querySelectorAll(".mk").forEach(b=>b.onclick=()=>b.dataset.p?sellProd(b.dataset.p):sellMarket(b.dataset.k));
 
     farmEl.innerHTML=S.farmers.length?S.farmers.map((f,i)=>{
       const pay=farmerPay(f);
-      return `<div class="card${f.bulk?" bulk":""}"><span class="av">${escHtml(f.e)}</span><div class="info"><b>${escHtml(f.n)}</b><br><small>${f.q}× ${escHtml(ico(f.crop))} ${escHtml(nm(f.crop))} istiyor (Stok: ${have(f.crop)||0})</small><span class="left"><i></i></span></div><button class="sell" data-i="${i}" ${have(f.crop)>=f.q?"":"disabled"}>🪙 ${fmtNum(pay)}<small>Sat</small></button></div>`;
+      const nVis=farmWorldArt.getNpcPortraitVisual(f.n,f.bulk,f.e);
+      const nCls=`npc-art${nVis.kind==="fallback"?" fallback":""}`;
+      const nStyle=nVis.kind==="fallback"&&nVis.accentHue!==null?` style="--art-hue:${nVis.accentHue}"`:"";
+      return `<div class="card npc-card${f.bulk?" bulk":""}"><span class="${nCls}"${nStyle}><img class="npc-sprite" src="${escHtml(nVis.src)}" alt="${escHtml(nVis.alt)}" draggable="false"></span><div class="info"><b>${escHtml(f.n)}</b><br><small><span class="req-item">${f.q}× ${renderMiniItemHtml(f.crop,"req-art","req-sprite")} ${escHtml(nm(f.crop))}</span> istiyor (Stok: ${have(f.crop)||0})</small><span class="left"><i></i></span></div><button class="sell" data-i="${i}" ${have(f.crop)>=f.q?"":"disabled"}>🪙 ${fmtNum(pay)}<small>Sat</small></button></div>`;
     }).join(""):`<p class="hint">Çiftçiler yolda, birazdan gelecekler…</p>`;
     farmEl.querySelectorAll(".sell").forEach(b=>b.onclick=()=>sellTo(+b.dataset.i));
   }
@@ -1941,7 +2045,7 @@ function render(){
         open:p.open,cropKey:p.crop,cropDef:p.crop?CROPS[p.crop]:null,
         progress:g,wet:p.wet,isGreenhouse:false,unlockCostCoins:uCost
       });
-      el.className=vis.className;
+      fx.renderClassName(el,vis.className);
       el.setAttribute("aria-label",vis.ariaLabel);
       el.dataset.stage=vis.stage;
       if(vis.spriteSrc){
@@ -1989,7 +2093,7 @@ function render(){
           open:true,cropKey:p.crop,cropDef:p.crop?CROPS[p.crop]:null,
           progress:g,wet:true,isGreenhouse:true
         });
-        el.className=vis.className;
+        fx.renderClassName(el,vis.className);
         el.setAttribute("aria-label",vis.ariaLabel);
         el.dataset.stage=vis.stage;
         if(vis.spriteSrc){
@@ -2282,7 +2386,7 @@ $("btnClaimDaily").onclick=()=>{
   if(!res.ok)return;
   applyActionChanges(res.changes);
   const up=addXp(res.data.xp);
-  sfx.reward();confetti();
+  sfx.reward();fx.trigger("reward",$("btnGift"));confetti();
   pop($("btnGift"),`+${res.data.coins} 🪙`);
   say(`🎁 ${res.data.nextDay}. gün bonusu alındı: +${res.data.coins.toLocaleString("tr-TR")} 🪙, +${res.data.xp} XP! ${up}`);
   $("dailyModal").classList.remove("on");
@@ -2329,7 +2433,9 @@ window.__KF__={
   farmArt,
   farmAudio,
   farmMusic,
+  farmWorldArt,
   audio,
+  fx,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2337,7 +2443,7 @@ window.__KF__={
     clickPlot,clickGh,harvestOne,harvestGh,buyUp,craft,sellTo,sellMarket,sellProd,
     landClick,evolve,dailyStatus,tick,render,lvl,T,pct,rollHot,spawnFarmer,spawnBulk,
     checkAchs,addXp,switchTab,setSellMode,setToolFilter,setRecFilter,
-    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}audio.destroy()}
+    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}audio.destroy();fx.destroy()}
   }
 };
 return window.__KF__;
@@ -2355,7 +2461,8 @@ import * as storageAdapter from "./src/adapters/storage-adapter.mjs";
 import * as farmArt from "./src/ui/farm-art.mjs";
 import * as farmAudio from "./src/ui/farm-audio.mjs";
 import * as farmMusic from "./src/ui/farm-music.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic);
+import * as farmWorldArt from "./src/ui/farm-world-art.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt);
 </script>
 </body>
 </html>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 96" role="img" aria-label="Kümes ve Tavuk">
+  <defs>
+    <linearGradient id="hcSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7ebd2"/>
+      <stop offset="100%" stop-color="#dce8c7"/>
+    </linearGradient>
+    <linearGradient id="hcWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c98c53"/>
+      <stop offset="100%" stop-color="#8b552a"/>
+    </linearGradient>
+    <linearGradient id="hcRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c4593b"/>
+      <stop offset="100%" stop-color="#87331e"/>
+    </linearGradient>
+    <radialGradient id="hcHen" cx="38%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#f5c084"/>
+      <stop offset="55%" stop-color="#d47d3b"/>
+      <stop offset="100%" stop-color="#96491b"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="3" width="106" height="90" rx="16" fill="url(#hcSky)" stroke="#9a7b56" stroke-width="2"/>
+  <path d="M4 68 Q56 58 108 68 L108 80 Q108 92 96 92 L16 92 Q4 92 4 80 Z" fill="#7cb35b"/>
+  <!-- Timber coop house -->
+  <rect x="14" y="34" width="52" height="40" rx="3" fill="url(#hcWood)" stroke="#593317" stroke-width="1.6"/>
+  <path d="M9 36 L40 12 L71 36 Z" fill="url(#hcRoof)" stroke="#5c2112" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Coop doorway -->
+  <path d="M27 74 V53 C27 45 45 45 45 53 V74 Z" fill="#422411" stroke="#593317" stroke-width="1.3"/>
+  <!-- Straw nest & fresh eggs -->
+  <path d="M18 76 Q36 69 54 76 Q46 82 36 82 Q26 82 18 76 Z" fill="#e8be5a" stroke="#9e741c" stroke-width="1.2"/>
+  <ellipse cx="32" cy="74" rx="5.5" ry="7" fill="#fff8eb" stroke="#bfa782" stroke-width="1.2"/>
+  <ellipse cx="42" cy="75" rx="5.2" ry="6.5" fill="#f7ebd2" stroke="#bfa782" stroke-width="1.2"/>
+  <!-- Plump farm hen -->
+  <ellipse cx="75" cy="80" rx="20" ry="5" fill="#3a4f28" opacity=".28"/>
+  <path d="M84 55 C94 49 99 56 95 65 C91 69 86 67 84 62 Z" fill="#8f4318" stroke="#59260c" stroke-width="1.3"/>
+  <ellipse cx="72" cy="64" rx="17" ry="13.5" fill="url(#hcHen)" stroke="#662e0f" stroke-width="1.5"/>
+  <path d="M64 62 C70 57 79 58 83 66 C76 70 67 69 64 62 Z" fill="#e89a56" opacity=".82"/>
+  <!-- Head, comb & beak -->
+  <circle cx="58" cy="51" r="9.5" fill="url(#hcHen)" stroke="#662e0f" stroke-width="1.5"/>
+  <path d="M53 43 C52 38 56 37 58 41 C60 36 64 38 63 43 Z" fill="#d93829" stroke="#851c12" stroke-width="1.1"/>
+  <path d="M49 51 L43 54 L50 56 Z" fill="#f2b82e" stroke="#91630b" stroke-width="1.1" stroke-linejoin="round"/>
+  <circle cx="55" cy="49.5" r="1.8" fill="#1e140c"/>
+  <circle cx="54.4" cy="49" r=".6" fill="#fff"/>
+  <path d="M68 77 L66 83 M76 77 L78 83" stroke="#d99422" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

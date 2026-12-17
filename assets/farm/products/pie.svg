@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Balkabaklı Turta">
+  <defs>
+    <radialGradient id="pieFill" cx="42%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#f79b36"/>
+      <stop offset="70%" stop-color="#d46217"/>
+      <stop offset="100%" stop-color="#963d0b"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="48" cy="80" rx="34" ry="9" fill="#3a2312" opacity=".28"/>
+  <!-- Terracotta baking dish -->
+  <path d="M14 54 H82 L75 74 C72 79 62 82 48 82 C34 82 24 79 21 74 Z" fill="#bf6343" stroke="#75341e" stroke-width="1.7"/>
+  <!-- Fluted golden pastry crust -->
+  <ellipse cx="48" cy="52" rx="35" ry="17" fill="#e8b45a" stroke="#99671c" stroke-width="1.8"/>
+  <!-- Spiced pumpkin filling -->
+  <ellipse cx="48" cy="51" rx="28" ry="12.5" fill="url(#pieFill)" stroke="#8c4410" stroke-width="1.3"/>
+  <!-- Cream rosette center -->
+  <circle cx="48" cy="50" r="7.5" fill="#fffcf5" stroke="#d9c6a3" stroke-width="1.3"/>
+  <circle cx="48" cy="48.5" r="4" fill="#fff4db"/>
+  <!-- Cinnamon & leaf accent -->
+  <path d="M55 47 C61 42 66 44 65 49 C61 50 57 49 55 47 Z" fill="#599e36" stroke="#245216" stroke-width="1"/>
+</svg>

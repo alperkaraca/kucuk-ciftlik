@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Yumurta">
+  <defs>
+    <radialGradient id="eggG" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f5e6cc"/>
+      <stop offset="100%" stop-color="#d4b487"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="48" cy="80" rx="30" ry="8" fill="#3a2312" opacity=".25"/>
+  <path d="M16 68 Q48 54 80 68 Q72 82 48 83 Q24 82 16 68 Z" fill="#d9aa4e" stroke="#8a6016" stroke-width="1.6"/>
+  <path d="M22 72 Q48 64 74 72" stroke="#f2cf7c" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="36" cy="55" rx="14" ry="18" transform="rotate(-14 36 55)" fill="#ebd5b3" stroke="#99774d" stroke-width="1.5"/>
+  <ellipse cx="60" cy="56" rx="14" ry="18" transform="rotate(14 60 56)" fill="url(#eggG)" stroke="#99774d" stroke-width="1.5"/>
+  <ellipse cx="47" cy="48" rx="15" ry="20" fill="url(#eggG)" stroke="#99774d" stroke-width="1.6"/>
+  <ellipse cx="42" cy="41" rx="4" ry="7" transform="rotate(-14 42 41)" fill="#ffffff" opacity=".75"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Meyveli Parfe">
+  <ellipse cx="48" cy="85" rx="20" ry="5.5" fill="#3a2312" opacity=".24"/>
+  <!-- Stemmed dessert glass -->
+  <ellipse cx="48" cy="83" rx="16" ry="4" fill="#d8edf2" stroke="#6f97a3" stroke-width="1.4"/>
+  <rect x="45" y="68" width="6" height="14" fill="#e6f5f8" stroke="#6f97a3" stroke-width="1.3"/>
+  <path d="M26 28 H70 L62 66 C60 70 55 72 48 72 C41 72 36 70 34 66 Z" fill="#f2fafc" stroke="#6f97a3" stroke-width="1.7" stroke-linejoin="round"/>
+  <!-- Yogurt, berry & honey layers -->
+  <path d="M29 36 H67 L64 46 H32 Z" fill="#fffaf0"/>
+  <path d="M32 46 H64 L62 56 H34 Z" fill="#e8586e"/>
+  <path d="M34 56 H62 L60 65 C58 68 54 70 48 70 C42 70 38 68 36 65 Z" fill="#f5b832"/>
+  <!-- Whipped cream & berry top -->
+  <path d="M30 29 C32 19 64 19 66 29 Z" fill="#fffdf8" stroke="#d4c4a8" stroke-width="1.4"/>
+  <circle cx="48" cy="19" r="7" fill="#df2b3e" stroke="#821420" stroke-width="1.3"/>
+  <path d="M44 13 L48 16 L52 13" stroke="#4f9930" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M32 34 L38 63" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+</svg>

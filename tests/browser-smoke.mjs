@@ -400,7 +400,8 @@ async function main() {
       "/src/adapters/storage-adapter.mjs",
       "/src/ui/farm-art.mjs",
       "/src/ui/farm-audio.mjs",
-      "/src/ui/farm-music.mjs"
+      "/src/ui/farm-music.mjs",
+      "/src/ui/farm-world-art.mjs"
     ]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
@@ -426,6 +427,7 @@ async function main() {
         hasFarmArtFn: typeof window.__KF__.farmArt?.getPlotVisual === 'function',
         hasFarmAudioFn: typeof window.__KF__.farmAudio?.createAudioController === 'function',
         hasFarmMusicFn: typeof window.__KF__.farmMusic?.getSeasonArrangement === 'function',
+        hasFarmWorldArtFn: typeof window.__KF__.farmWorldArt?.getAnimalHabitatVisual === 'function',
         seasonAttr: document.documentElement.getAttribute('data-season'),
         toolSpritesLoaded: [...document.querySelectorAll('#tools .tool-sprite')].every(img => img.complete && img.naturalWidth > 0),
         desktopOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
@@ -448,6 +450,7 @@ async function main() {
       !initCheck.hasFarmArtFn ||
       !initCheck.hasFarmAudioFn ||
       !initCheck.hasFarmMusicFn ||
+      !initCheck.hasFarmWorldArtFn ||
       !initCheck.seasonAttr ||
       !initCheck.toolSpritesLoaded ||
       initCheck.desktopOverflow
@@ -588,6 +591,59 @@ async function main() {
       throw new Error(`Audio smoke check failed: ${JSON.stringify(audioCheck)}`);
     }
 
+    // 3c. Verify KF-UX.3 animals, workshop, market & NPC SVG assets render cleanly
+    const worldArtCheck = await cdp.evalExpr(`(async () => {
+      window.__KF__.api.switchTab('workshop');
+      const habitatImgs = [...document.querySelectorAll('#tab-workshop .habitat-sprite')];
+      const recipeImgs = [...document.querySelectorAll('#recipes .item-sprite')];
+      await Promise.all([...habitatImgs, ...recipeImgs].map(img => img.decode()));
+      window.__KF__.api.switchTab('market');
+      window.__KF__.api.spawnFarmer();
+      window.__KF__.api.render();
+      const npcImgs = [...document.querySelectorAll('#farmers .npc-sprite')];
+      const invImgs = [...document.querySelectorAll('#inv .item-sprite')];
+      await Promise.all([...npcImgs, ...invImgs].map(img => img.decode()));
+      return {
+        habitatCount: habitatImgs.length,
+        habitatsLoaded: habitatImgs.every(i => i.complete && i.naturalWidth > 0),
+        recipeCount: recipeImgs.length,
+        recipesLoaded: recipeImgs.every(i => i.complete && i.naturalWidth > 0),
+        npcCount: npcImgs.length,
+        npcsLoaded: npcImgs.every(i => i.complete && i.naturalWidth > 0),
+        invCount: invImgs.length,
+        invLoaded: invImgs.every(i => i.complete && i.naturalWidth > 0)
+      };
+    })()`);
+    if (
+      worldArtCheck.habitatCount !== 3 || !worldArtCheck.habitatsLoaded ||
+      worldArtCheck.recipeCount < 9 || !worldArtCheck.recipesLoaded ||
+      worldArtCheck.npcCount < 1 || !worldArtCheck.npcsLoaded ||
+      worldArtCheck.invCount < 1 || !worldArtCheck.invLoaded
+    ) {
+      throw new Error(`KF-UX.3 world art smoke check failed: ${JSON.stringify(worldArtCheck)}`);
+    }
+
+    // Exercise the real render path: className updates must not erase live feedback.
+    await cdp.send("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+    const fxCheck = await cdp.evalExpr(`(() => {
+      const k=window.__KF__, s=k.getState(), a=k.api;
+      s.crow=null; s.coins=Math.max(s.coins,100); s.tool="wheat";
+      Object.assign(s.plots[0],{open:true,crop:null,wet:false,at:0,dur:0});
+      a.render(); k.fx.clear(); a.clickPlot(0);
+      const el=document.querySelector("#field .plot");
+      const pulse=el.classList.contains("fx-hit-plant");
+      const animation=getComputedStyle(el).animationName;
+      k.fx.clear();
+      return {pulse,animation,cleaned:!el.classList.contains("fx-hit-plant")&&k.fx.getStats().activeTimers===0};
+    })()`);
+    if(!fxCheck.pulse||fxCheck.animation!=="fxBounce"||!fxCheck.cleaned) {
+      throw new Error(`Visual feedback smoke check failed: ${JSON.stringify(fxCheck)}`);
+    }
+    await cdp.send("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+    const reduced=await cdp.evalExpr(`window.__KF__.fx.trigger("plant",document.querySelector("#field .plot"))`);
+    if(reduced.ok||reduced.reason!=="REDUCED_MOTION") throw new Error("Reduced-motion feedback was not suppressed");
+    await cdp.send("Emulation.setEmulatedMedia", {features:[]});
+
     // 4. Verify local SVG assets served over HTTP & mobile viewport layout (390x844) without overflow
     if (![...servedAssets].some(a => a.startsWith("/assets/farm/"))) {
       throw new Error(`Expected local /assets/farm/*.svg assets to be served over HTTP; served: ${[...servedAssets].join(", ")}`);
@@ -598,12 +654,19 @@ async function main() {
       deviceScaleFactor: 2,
       mobile: true
     });
-    const mobileCheck = await cdp.evalExpr(`(() => ({
-      innerWidth: window.innerWidth,
-      scrollWidth: document.documentElement.scrollWidth,
-      plotCount: document.querySelectorAll('#field .plot').length,
-      stageRect: document.getElementById('farmStage')?.getBoundingClientRect()?.width || 0
-    }))()`);
+    const mobileCheck = await cdp.evalExpr(`(() => {
+      window.__KF__.api.switchTab('market');
+      const marketScroll = document.documentElement.scrollWidth;
+      window.__KF__.api.switchTab('workshop');
+      const workshopScroll = document.documentElement.scrollWidth;
+      window.__KF__.api.switchTab('market');
+      return {
+        innerWidth: window.innerWidth,
+        scrollWidth: Math.max(marketScroll, workshopScroll),
+        plotCount: document.querySelectorAll('#field .plot').length,
+        stageRect: document.getElementById('farmStage')?.getBoundingClientRect()?.width || 0
+      };
+    })()`);
     await cdp.send("Emulation.clearDeviceMetricsOverride");
     if (mobileCheck.scrollWidth > mobileCheck.innerWidth + 1 || mobileCheck.plotCount !== 16 || mobileCheck.stageRect <= 0) {
       throw new Error(`Mobile layout smoke check failed: ${JSON.stringify(mobileCheck)}`);

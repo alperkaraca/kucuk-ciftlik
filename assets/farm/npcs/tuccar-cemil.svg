@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tüccar Cemil">
+  <defs>
+    <clipPath id="cpCemil"><circle cx="48" cy="48" r="44"/></clipPath>
+    <linearGradient id="bgCemil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff2c7"/><stop offset="100%" stop-color="#e3be6b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="url(#bgCemil)" stroke="#b8841c" stroke-width="2.8"/>
+  <g clip-path="url(#cpCemil)">
+    <!-- Merchant coat & gold clasp -->
+    <path d="M12 96 C16 73 28 67 48 67 C68 67 80 73 84 96 Z" fill="#3a4c6b" stroke="#1f2c42" stroke-width="1.6"/>
+    <path d="M36 68 L48 84 L60 68 Z" fill="#f5e6c8"/>
+    <circle cx="48" cy="76" r="4" fill="#f0bc38" stroke="#8a5f0c" stroke-width="1.2"/>
+    <!-- Face & neat beard -->
+    <ellipse cx="48" cy="46" rx="18" ry="19" fill="#ebb88f" stroke="#996741" stroke-width="1.5"/>
+    <path d="M31 49 C32 63 40 67 48 67 C56 67 64 63 65 49 C60 56 54 58 48 58 C42 58 36 56 31 49 Z" fill="#473326"/>
+    <!-- Merchant beret/fez-inspired traveler cap -->
+    <path d="M27 33 C29 18 67 18 69 33 Z" fill="#8c3228" stroke="#4f1913" stroke-width="1.6"/>
+    <rect x="25" y="30" width="46" height="5" rx="2.5" fill="#e6b032" stroke="#875c0c" stroke-width="1.2"/>
+    <circle cx="41.5" cy="44" r="2.1" fill="#21160f"/><circle cx="54.5" cy="44" r="2.1" fill="#21160f"/>
+    <path d="M43 54 Q48 57 53 54" stroke="#f5d7bf" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

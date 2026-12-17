@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tereyağı">
+  <defs>
+    <linearGradient id="btTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8b8"/>
+      <stop offset="100%" stop-color="#f2d152"/>
+    </linearGradient>
+    <linearGradient id="btSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebd059"/>
+      <stop offset="100%" stop-color="#c99e24"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="79" rx="34" ry="9" fill="#3a2312" opacity=".25"/>
+  <!-- Wooden butter board -->
+  <ellipse cx="48" cy="66" rx="36" ry="15" fill="#c78c52" stroke="#6e441e" stroke-width="1.8"/>
+  <ellipse cx="48" cy="64" rx="30" ry="11" fill="#dba267" opacity=".7"/>
+  <!-- 2.5D butter block -->
+  <polygon points="24,44 58,34 74,44 40,54" fill="url(#btTop)" stroke="#a88016" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="24,44 40,54 40,68 24,58" fill="url(#btSide)" stroke="#a88016" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="40,54 74,44 74,58 40,68" fill="#dfb73a" stroke="#a88016" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Freshly sliced pat -->
+  <polygon points="58,56 76,50 82,55 64,61" fill="#fff7b0" stroke="#a88016" stroke-width="1.3" stroke-linejoin="round"/>
+  <polygon points="64,61 82,55 82,62 64,68" fill="#e6be3c" stroke="#a88016" stroke-width="1.3" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Ayşe Teyze">
+  <defs>
+    <clipPath id="cpAyse"><circle cx="48" cy="48" r="44"/></clipPath>
+    <linearGradient id="bgAyse" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e7f5df"/><stop offset="100%" stop-color="#c3deb5"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="url(#bgAyse)" stroke="#7c9c6b" stroke-width="2.5"/>
+  <g clip-path="url(#cpAyse)">
+    <!-- Shoulders & sage apron -->
+    <path d="M14 96 C18 74 30 68 48 68 C66 68 78 74 82 96 Z" fill="#5e9665" stroke="#355e3a" stroke-width="1.6"/>
+    <path d="M35 70 H61 L64 96 H32 Z" fill="#faf2e1" stroke="#c7b597" stroke-width="1.3"/>
+    <!-- Traditional floral headscarf (yazma) -->
+    <path d="M22 44 C22 20 74 20 74 44 C76 60 66 72 48 72 C30 72 20 60 22 44 Z" fill="#d96b59" stroke="#853326" stroke-width="1.6"/>
+    <!-- Face -->
+    <ellipse cx="48" cy="46" rx="18" ry="20" fill="#f5cca8" stroke="#a67451" stroke-width="1.5"/>
+    <!-- Silver hair peek -->
+    <path d="M31 39 Q48 29 65 39 Q56 35 48 35 Q40 35 31 39 Z" fill="#d9d5cc"/>
+    <!-- Kind eyes & warm smile -->
+    <circle cx="41" cy="45" r="2.2" fill="#2e2018"/><circle cx="55" cy="45" r="2.2" fill="#2e2018"/>
+    <ellipse cx="36" cy="51" rx="4" ry="2.2" fill="#e88d7d" opacity=".55"/>
+    <ellipse cx="60" cy="51" rx="4" ry="2.2" fill="#e88d7d" opacity=".55"/>
+    <path d="M42 54 Q48 60 54 54" stroke="#8c4532" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <!-- Floral scarf accents -->
+    <circle cx="32" cy="28" r="2.4" fill="#ffe68c"/><circle cx="64" cy="29" r="2.4" fill="#ffe68c"/>
+  </g>
+</svg>

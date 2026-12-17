@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Zeynep">
+  <defs>
+    <clipPath id="cpZeynep"><circle cx="48" cy="48" r="44"/></clipPath>
+    <linearGradient id="bgZeynep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f3f7"/><stop offset="100%" stop-color="#c2e0c8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="url(#bgZeynep)" stroke="#689982" stroke-width="2.5"/>
+  <g clip-path="url(#cpZeynep)">
+    <!-- Braids behind shoulders -->
+    <ellipse cx="30" cy="64" rx="5.5" ry="12" fill="#3b261b"/>
+    <ellipse cx="66" cy="64" rx="5.5" ry="12" fill="#3b261b"/>
+    <!-- Terracotta farm overalls -->
+    <path d="M16 96 C20 75 31 69 48 69 C65 69 76 75 80 96 Z" fill="#faf4e6" stroke="#bfa988" stroke-width="1.4"/>
+    <path d="M32 71 H64 L68 96 H28 Z" fill="#cc6b47" stroke="#7d3b22" stroke-width="1.5"/>
+    <!-- Face -->
+    <ellipse cx="48" cy="48" rx="17" ry="18.5" fill="#f7cfa8" stroke="#a67550" stroke-width="1.5"/>
+    <path d="M31 44 C31 32 65 32 65 44 C59 38 37 38 31 44 Z" fill="#3b261b"/>
+    <!-- Woven straw sunhat with daisy -->
+    <ellipse cx="48" cy="31" rx="30" ry="7.5" fill="#ebd078" stroke="#997724" stroke-width="1.5"/>
+    <path d="M31 31 C33 17 63 17 65 31 Z" fill="#f2d985" stroke="#997724" stroke-width="1.5"/>
+    <path d="M31 29 Q48 33 65 29" stroke="#d95943" stroke-width="3" fill="none"/>
+    <circle cx="62" cy="27" r="3.2" fill="#fffdf5"/><circle cx="62" cy="27" r="1.4" fill="#f2b824"/>
+    <!-- Bright eyes & smile -->
+    <circle cx="41.5" cy="47" r="2.1" fill="#261810"/><circle cx="54.5" cy="47" r="2.1" fill="#261810"/>
+    <ellipse cx="36" cy="52" rx="3.6" ry="2" fill="#f09284" opacity=".55"/>
+    <ellipse cx="60" cy="52" rx="3.6" ry="2" fill="#f09284" opacity=".55"/>
+    <path d="M43 55 Q48 60 53 55" stroke="#8c4430" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

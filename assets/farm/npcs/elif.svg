@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Elif">
+  <defs>
+    <clipPath id="cpElif"><circle cx="48" cy="48" r="44"/></clipPath>
+    <linearGradient id="bgElif" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fce9df"/><stop offset="100%" stop-color="#ebd0be"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="url(#bgElif)" stroke="#b37c66" stroke-width="2.5"/>
+  <g clip-path="url(#cpElif)">
+    <!-- Cream baker jacket & burgundy neckerchief -->
+    <path d="M14 96 C18 74 30 68 48 68 C66 68 78 74 82 96 Z" fill="#fffaf0" stroke="#c4b299" stroke-width="1.6"/>
+    <path d="M36 68 L48 79 L60 68 Z" fill="#b8434a" stroke="#732126" stroke-width="1.3"/>
+    <!-- Baker's puffed chef toque -->
+    <path d="M27 32 C22 18 36 12 42 18 C46 10 58 12 58 19 C67 15 74 24 68 33 Z" fill="#ffffff" stroke="#c7b8a3" stroke-width="1.5"/>
+    <rect x="29" y="29" width="38" height="8" rx="3" fill="#f7efe1" stroke="#c7b8a3" stroke-width="1.4"/>
+    <!-- Hair & smiling face -->
+    <path d="M28 45 C28 32 68 32 68 45 C68 58 64 64 58 64 H38 C32 64 28 58 28 45 Z" fill="#6b3e26"/>
+    <ellipse cx="48" cy="48" rx="17" ry="18" fill="#f7d1ad" stroke="#a67550" stroke-width="1.5"/>
+    <circle cx="41.5" cy="47" r="2.1" fill="#291a11"/><circle cx="54.5" cy="47" r="2.1" fill="#291a11"/>
+    <ellipse cx="36" cy="52" rx="3.5" ry="2" fill="#ed8c82" opacity=".55"/>
+    <ellipse cx="60" cy="52" rx="3.5" ry="2" fill="#ed8c82" opacity=".55"/>
+    <path d="M43 55 Q48 60 53 55" stroke="#8f4331" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

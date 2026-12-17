@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Ballı Gözleme">
+  <defs>
+    <linearGradient id="gzG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7da92"/>
+      <stop offset="55%" stop-color="#dfa64b"/>
+      <stop offset="100%" stop-color="#b07021"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="80" rx="34" ry="8.5" fill="#3a2312" opacity=".26"/>
+  <!-- Wooden serving board -->
+  <rect x="12" y="28" width="72" height="48" rx="12" fill="#a86d3b" stroke="#5e3819" stroke-width="1.7"/>
+  <!-- Griddled flatbread rectangles -->
+  <rect x="18" y="34" width="60" height="36" rx="7" fill="url(#gzG)" stroke="#824f14" stroke-width="1.6"/>
+  <!-- Authentic sac/griddle toasted spots -->
+  <g fill="#7d4714" opacity=".48">
+    <ellipse cx="30" cy="44" rx="5.5" ry="3"/>
+    <ellipse cx="52" cy="42" rx="6" ry="3.2"/>
+    <ellipse cx="66" cy="54" rx="5" ry="3"/>
+    <ellipse cx="38" cy="60" rx="6.5" ry="3.2"/>
+  </g>
+  <!-- Fold cut line -->
+  <line x1="48" y1="34" x2="48" y2="70" stroke="#7d4714" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <!-- Golden honey drizzle -->
+  <path d="M24 48 Q34 40 42 52 T60 48 T72 56" stroke="#ffbe26" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+  <path d="M24 48 Q34 40 42 52 T60 48 T72 56" stroke="#fff0a6" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+</svg>

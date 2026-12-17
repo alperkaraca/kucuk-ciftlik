@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Veli Amca">
+  <defs>
+    <clipPath id="cpVeli"><circle cx="48" cy="48" r="44"/></clipPath>
+    <linearGradient id="bgVeli" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#d4ccb8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="url(#bgVeli)" stroke="#8c806a" stroke-width="2.5"/>
+  <g clip-path="url(#cpVeli)">
+    <!-- Knit cardigan & collared shirt -->
+    <path d="M13 96 C17 73 29 67 48 67 C67 67 79 73 83 96 Z" fill="#5e7085" stroke="#364352" stroke-width="1.6"/>
+    <path d="M39 67 L48 80 L57 67 Z" fill="#fbf6eb"/>
+    <!-- Silver hair sides -->
+    <circle cx="30" cy="42" r="7" fill="#e6e4de" stroke="#a6a39b" stroke-width="1.2"/>
+    <circle cx="66" cy="42" r="7" fill="#e6e4de" stroke="#a6a39b" stroke-width="1.2"/>
+    <!-- Warm elder face -->
+    <ellipse cx="48" cy="46" rx="18" ry="20" fill="#f2c49b" stroke="#9e6d48" stroke-width="1.5"/>
+    <!-- Round spectacles -->
+    <g fill="none" stroke="#6b5236" stroke-width="1.7">
+      <circle cx="40.5" cy="45" r="5.5"/><circle cx="55.5" cy="45" r="5.5"/>
+      <line x1="46" y1="45" x2="50" y2="45"/>
+    </g>
+    <circle cx="40.5" cy="45" r="1.8" fill="#261911"/><circle cx="55.5" cy="45" r="1.8" fill="#261911"/>
+    <!-- White mustache & friendly grin -->
+    <path d="M37 54 Q43 51 48 54 Q53 51 59 54 Q54 59 48 57 Q42 59 37 54 Z" fill="#f0eee9" stroke="#b5b2aa" stroke-width="1.1"/>
+  </g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 96" role="img" aria-label="Arı Kovanı ve Arılar">
+  <defs>
+    <linearGradient id="bhSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4d4"/>
+      <stop offset="100%" stop-color="#dceac2"/>
+    </linearGradient>
+    <linearGradient id="bhSkep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe07d"/>
+      <stop offset="55%" stop-color="#e3a42b"/>
+      <stop offset="100%" stop-color="#a86a12"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="106" height="90" rx="16" fill="url(#bhSky)" stroke="#9e824c" stroke-width="2"/>
+  <path d="M4 70 Q56 60 108 70 L108 80 Q108 92 96 92 L16 92 Q4 92 4 80 Z" fill="#7ab356"/>
+  <!-- Wooden apiary stand -->
+  <rect x="26" y="70" width="56" height="6" rx="2.5" fill="#9c6537" stroke="#593518" stroke-width="1.4"/>
+  <rect x="34" y="76" width="6" height="12" rx="1.5" fill="#7d4d26" stroke="#4f2d14" stroke-width="1.2"/>
+  <rect x="68" y="76" width="6" height="12" rx="1.5" fill="#7d4d26" stroke="#4f2d14" stroke-width="1.2"/>
+  <!-- Woven straw skep beehive -->
+  <ellipse cx="54" cy="63" rx="24" ry="8" fill="url(#bhSkep)" stroke="#824d0b" stroke-width="1.5"/>
+  <ellipse cx="54" cy="52" rx="22" ry="8" fill="url(#bhSkep)" stroke="#824d0b" stroke-width="1.5"/>
+  <ellipse cx="54" cy="41" rx="19" ry="7.5" fill="url(#bhSkep)" stroke="#824d0b" stroke-width="1.5"/>
+  <ellipse cx="54" cy="31" rx="14" ry="6.5" fill="url(#bhSkep)" stroke="#824d0b" stroke-width="1.5"/>
+  <ellipse cx="54" cy="23" rx="8.5" ry="4.5" fill="#f5c84c" stroke="#824d0b" stroke-width="1.4"/>
+  <!-- Hive entrance & honey drip -->
+  <path d="M47 68 V58 C47 52 61 52 61 58 V68 Z" fill="#42260d" stroke="#75450b" stroke-width="1.3"/>
+  <path d="M68 50 C71 54 71 61 68 63 C65 61 65 54 68 50 Z" fill="#f7b924" stroke="#9e640b" stroke-width="1"/>
+  <!-- Wildflowers -->
+  <g transform="translate(18,74)">
+    <line x1="0" y1="0" x2="0" y2="12" stroke="#3c7324" stroke-width="2"/>
+    <circle cx="-3.5" cy="-1" r="3" fill="#fffdf5"/><circle cx="3.5" cy="-1" r="3" fill="#fffdf5"/>
+    <circle cx="0" cy="-4.5" r="3" fill="#fffdf5"/><circle cx="0" cy="2.5" r="3" fill="#fffdf5"/>
+    <circle cx="0" cy="-1" r="2.2" fill="#f2b824"/>
+  </g>
+  <g transform="translate(94,72)">
+    <line x1="0" y1="0" x2="0" y2="14" stroke="#3c7324" stroke-width="2"/>
+    <circle cx="-3.5" cy="-1" r="3" fill="#ff9eb0"/><circle cx="3.5" cy="-1" r="3" fill="#ff9eb0"/>
+    <circle cx="0" cy="-4.5" r="3" fill="#ff9eb0"/><circle cx="0" cy="2.5" r="3" fill="#ff9eb0"/>
+    <circle cx="0" cy="-1" r="2.2" fill="#ffe169"/>
+  </g>
+  <!-- Two cheerful honeybees -->
+  <g transform="translate(24,30) rotate(-14)">
+    <ellipse cx="-2" cy="-5" rx="5.5" ry="3" fill="#eef9ff" stroke="#8ab7cc" stroke-width="1" opacity=".88"/>
+    <ellipse cx="4" cy="-5" rx="5" ry="2.8" fill="#eef9ff" stroke="#8ab7cc" stroke-width="1" opacity=".88"/>
+    <ellipse cx="0" cy="0" rx="8.5" ry="5.5" fill="#f7c42a" stroke="#472d0b" stroke-width="1.3"/>
+    <line x1="-2" y1="-5" x2="-2" y2="5" stroke="#382208" stroke-width="2.2"/>
+    <line x1="3" y1="-4.8" x2="3" y2="4.8" stroke="#382208" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(88,36) rotate(12)">
+    <ellipse cx="-2" cy="-5" rx="5" ry="2.8" fill="#eef9ff" stroke="#8ab7cc" stroke-width="1" opacity=".88"/>
+    <ellipse cx="4" cy="-5" rx="4.6" ry="2.6" fill="#eef9ff" stroke="#8ab7cc" stroke-width="1" opacity=".88"/>
+    <ellipse cx="0" cy="0" rx="8" ry="5.2" fill="#f7c42a" stroke="#472d0b" stroke-width="1.3"/>
+    <line x1="-2" y1="-4.8" x2="-2" y2="4.8" stroke="#382208" stroke-width="2.2"/>
+    <line x1="3" y1="-4.5" x2="3" y2="4.5" stroke="#382208" stroke-width="2.2"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Süt">
+  <defs>
+    <linearGradient id="mlkG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#eef5f7"/>
+      <stop offset="100%" stop-color="#c9dde3"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="84" rx="22" ry="6" fill="#233740" opacity=".25"/>
+  <!-- Glass bottle silhouette -->
+  <path d="M39 18 H57 V29 L67 44 V76 C67 81 63 83 58 83 H38 C33 83 29 81 29 76 V44 L39 29 Z" fill="url(#mlkG)" stroke="#5c7d8a" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Cream fill -->
+  <path d="M31 46 H65 V75 C65 79 62 81 58 81 H38 C34 81 31 79 31 75 Z" fill="#fffdf7"/>
+  <ellipse cx="48" cy="46" rx="17" ry="4" fill="#eef6f8"/>
+  <!-- Rustic gingham cloth lid & twine -->
+  <path d="M36 16 Q48 11 60 16 L62 24 Q48 21 34 24 Z" fill="#d95843" stroke="#852b1c" stroke-width="1.4"/>
+  <line x1="36" y1="24" x2="60" y2="24" stroke="#d9a54c" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Bottle label -->
+  <rect x="35" y="54" width="26" height="16" rx="4" fill="#e6f2ea" stroke="#7da88d" stroke-width="1.2"/>
+  <circle cx="48" cy="62" r="4.5" fill="#4f9e66" opacity=".6"/>
+  <path d="M35 45 V74" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg>

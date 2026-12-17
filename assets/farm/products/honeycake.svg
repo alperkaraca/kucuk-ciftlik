@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Ballı Kek">
+  <defs>
+    <radialGradient id="hcTop" cx="38%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#ffe787"/>
+      <stop offset="55%" stop-color="#e89f22"/>
+      <stop offset="100%" stop-color="#a8620b"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="48" cy="83" rx="25" ry="6.5" fill="#3a2312" opacity=".26"/>
+  <!-- Pleated baking cup -->
+  <path d="M25 50 H71 L64 79 C63 81 60 82 57 82 H39 C36 82 33 81 32 79 Z" fill="#d97254" stroke="#85351e" stroke-width="1.7" stroke-linejoin="round"/>
+  <g stroke="#9e4328" stroke-width="1.4" opacity=".6">
+    <line x1="35" y1="51" x2="38" y2="81"/><line x1="48" y1="51" x2="48" y2="81"/><line x1="61" y1="51" x2="58" y2="81"/>
+  </g>
+  <!-- Golden honey dome -->
+  <path d="M22 50 C22 28 74 28 74 50 C74 56 22 56 22 50 Z" fill="url(#hcTop)" stroke="#8a4f08" stroke-width="1.7"/>
+  <!-- Glaze drip -->
+  <path d="M28 45 Q38 56 46 47 T66 47" stroke="#ffd859" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- Honeycomb hexagon garnish -->
+  <polygon points="56,22 65,27 65,36 56,41 47,36 47,27" fill="#f7c83b" stroke="#8f580a" stroke-width="1.4"/>
+  <circle cx="56" cy="31.5" r="3" fill="#c97e10" opacity=".6"/>
+</svg>

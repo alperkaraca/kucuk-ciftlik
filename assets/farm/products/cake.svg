@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Pasta">
+  <defs>
+    <linearGradient id="ckSp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5c982"/>
+      <stop offset="100%" stop-color="#cc8d43"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="83" rx="31" ry="7.5" fill="#3a2312" opacity=".26"/>
+  <ellipse cx="48" cy="77" rx="34" ry="9" fill="#faf5eb" stroke="#bfa988" stroke-width="1.6"/>
+  <!-- Sponge layers -->
+  <rect x="22" y="42" width="52" height="34" rx="8" fill="url(#ckSp)" stroke="#8c571d" stroke-width="1.6"/>
+  <rect x="23" y="57" width="50" height="5" fill="#fffaf0"/>
+  <rect x="23" y="61" width="50" height="3" fill="#e04658" opacity=".85"/>
+  <!-- Dripping vanilla cream frosting -->
+  <path d="M21 46 C21 36 75 36 75 46 C75 52 70 54 67 49 C64 56 58 56 55 49 C51 57 44 57 41 49 C37 55 31 55 28 49 C24 53 21 51 21 46 Z" fill="#fffdf7" stroke="#cfbda2" stroke-width="1.5"/>
+  <!-- Strawberry topper -->
+  <path d="M48 21 C41 21 38 27 41 34 C43 39 46 41 48 41 C50 41 53 39 55 34 C58 27 55 21 48 21 Z" fill="#e02b3d" stroke="#85111e" stroke-width="1.4"/>
+  <path d="M42 23 L48 26 L54 23 L50 28 L46 28 Z" fill="#529e32"/>
+  <circle cx="34" cy="37" r="4.5" fill="#fff7e6" stroke="#d4c0a1" stroke-width="1"/>
+  <circle cx="62" cy="37" r="4.5" fill="#fff7e6" stroke="#d4c0a1" stroke-width="1"/>
+</svg>

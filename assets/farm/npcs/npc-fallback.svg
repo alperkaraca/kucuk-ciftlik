@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Köy Ziyaretçisi">
+  <defs>
+    <clipPath id="cpNpcFb"><circle cx="48" cy="48" r="44"/></clipPath>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="#e8eedf" stroke="#7d9474" stroke-width="2.5"/>
+  <g clip-path="url(#cpNpcFb)">
+    <path d="M16 96 C20 74 31 68 48 68 C65 68 76 74 80 96 Z" fill="#6d8f68" stroke="#3e593a" stroke-width="1.6"/>
+    <ellipse cx="48" cy="46" rx="17" ry="18" fill="#f2c8a2" stroke="#9e704c" stroke-width="1.5"/>
+    <path d="M31 38 C32 22 64 22 65 38 Z" fill="#8f653f" stroke="#54381f" stroke-width="1.5"/>
+    <circle cx="41.5" cy="45" r="2.1" fill="#291c12"/><circle cx="54.5" cy="45" r="2.1" fill="#291c12"/>
+    <path d="M43 53 Q48 57 53 53" stroke="#8c4c36" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

@@ -12,6 +12,7 @@ import * as coreStorageAdapter from "../../src/adapters/storage-adapter.mjs";
 import * as uiFarmArt from "../../src/ui/farm-art.mjs";
 import * as uiFarmAudio from "../../src/ui/farm-audio.mjs";
 import * as uiFarmMusic from "../../src/ui/farm-music.mjs";
+import * as uiFarmWorldArt from "../../src/ui/farm-world-art.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -410,7 +411,7 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt);
 
   return {
     window: windowObj,

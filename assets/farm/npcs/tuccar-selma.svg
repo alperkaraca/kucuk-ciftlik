@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tüccar Selma">
+  <defs>
+    <clipPath id="cpSelma"><circle cx="48" cy="48" r="44"/></clipPath>
+    <linearGradient id="bgSelma" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff0cc"/><stop offset="100%" stop-color="#d9be7a"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="45" fill="url(#bgSelma)" stroke="#b8841c" stroke-width="2.8"/>
+  <g clip-path="url(#cpSelma)">
+    <!-- Emerald shawl & gold brooch -->
+    <path d="M13 96 C17 73 29 67 48 67 C67 67 79 73 83 96 Z" fill="#2d7a64" stroke="#18473a" stroke-width="1.6"/>
+    <path d="M28 70 Q48 82 68 70" stroke="#e6b338" stroke-width="2.4" fill="none"/>
+    <circle cx="48" cy="77" r="4.2" fill="#f5c642" stroke="#8c600b" stroke-width="1.2"/>
+    <!-- Styled hair & merchant hat -->
+    <path d="M25 46 C24 22 72 22 71 46 C71 60 66 67 58 67 H38 C30 67 25 60 25 46 Z" fill="#42291c"/>
+    <ellipse cx="48" cy="47" rx="17" ry="18.5" fill="#f5cca6" stroke="#9e6d48" stroke-width="1.5"/>
+    <path d="M27 31 Q48 16 69 31 Q48 35 27 31 Z" fill="#2d7a64" stroke="#18473a" stroke-width="1.5"/>
+    <circle cx="62" cy="28" r="3" fill="#f5c642"/>
+    <!-- Expressive eyes & confident smile -->
+    <circle cx="41.5" cy="46" r="2.1" fill="#24170f"/><circle cx="54.5" cy="46" r="2.1" fill="#24170f"/>
+    <path d="M42 54 Q48 59 54 54" stroke="#943e33" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
