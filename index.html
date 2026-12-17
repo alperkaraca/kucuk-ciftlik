@@ -642,10 +642,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
+  if(!economyActions||typeof economyActions.beginFieldHarvest!=="function")throw new Error("KF-02B.2a: Core economy-actions module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1344,7 +1345,7 @@ const have=x=>PROD[x]?S.prod[x]:S.inv[x];
 const ico=x=>PROD[x]?PROD[x].e:CROPS[x].e;
 const pm=()=>rules.productCraftMultiplier(S);
 const animalCap=()=>rules.animalCapacity(S);
-const getActionCatalogs=()=>({crops:CROPS,products:PROD,seasons:SEASONS,upgrades:UP});
+const getActionCatalogs=()=>({crops:CROPS,products:PROD,recipes:RECIPES,seasons:SEASONS,upgrades:UP});
 function applyActionChanges(ch){
   if(!ch)return;
   if(ch.coins!==undefined)S.coins=ch.coins;
@@ -1354,6 +1355,22 @@ function applyActionChanges(ch){
   if(ch.animal)Object.assign(S[ch.animal.key],ch.animal.patch);
   if(ch.prod)S.prod[ch.prod.key]=ch.prod.value;
   if(ch.upgrade)S.up[ch.upgrade.key]=ch.upgrade.level;
+  if(ch.invUpdates){
+    Object.keys(ch.invUpdates).forEach(k=>{if(Object.prototype.hasOwnProperty.call(CROPS,k))S.inv[k]=ch.invUpdates[k]});
+  }
+  if(ch.prodUpdates){
+    Object.keys(ch.prodUpdates).forEach(k=>{if(Object.prototype.hasOwnProperty.call(PROD,k))S.prod[k]=ch.prodUpdates[k]});
+  }
+  if(ch.stats){
+    if(ch.stats.harvested!==undefined)S.stats.harvested=ch.stats.harvested;
+    if(ch.stats.earned!==undefined)S.stats.earned=ch.stats.earned;
+    if(ch.stats.deals!==undefined)S.stats.deals=ch.stats.deals;
+    if(ch.stats.crafted!==undefined)S.stats.crafted=ch.stats.crafted;
+    if(ch.stats.maxSale!==undefined)S.stats.maxSale=ch.stats.maxSale;
+  }
+  if(Number.isInteger(ch.removeFarmerIndex)&&ch.removeFarmerIndex>=0&&ch.removeFarmerIndex<S.farmers.length){
+    S.farmers.splice(ch.removeFarmerIndex,1);
+  }
 }
 
 function fmtNum(n){
@@ -1543,15 +1560,20 @@ function clickGh(i,fromDrag=false){
   checkAchs();render();save();
 }
 function harvestGh(i,announce=true){
-  const p=S.gh.plots[i],c=CROPS[p.crop];
-  const dbl=Math.random()<Math.min(.95,dblChance()+.25),qty=dbl?2:1;
-  S.inv[p.crop]=(S.inv[p.crop]||0)+qty;
-  S.stats.harvested+=qty;
-  pop(ghCells[i],dbl?`+2 ${c.e}✨`:`+1 ${c.e}`);
-  questProg("harvest",p.crop,1);
-  if(Math.random()<.05*S.up.luck){S.coins+=c.sell;S.stats.earned+=c.sell;pop(ghCells[i],"🍀 +"+fmtNum(c.sell)+" 🪙")}
-  Object.assign(p,{crop:null,wet:true});
+  const catalogs=getActionCatalogs();
+  const s1=economyActions.beginGreenhouseHarvest(S,catalogs,{plotIndex:i,nowMs:Date.now(),doubleRoll:Math.random});
+  if(!s1.ok)return false;
+  applyActionChanges(s1.changes);
+  const cropKey=s1.data.cropKey,c=CROPS[cropKey];
+  pop(ghCells[i],s1.data.doubled?`+2 ${c.e}✨`:`+1 ${c.e}`);
+  questProg("harvest",cropKey,1);
+  const s2=economyActions.finishGreenhouseHarvest(S,getActionCatalogs(),{plotIndex:i,cropKey,harvestedCropSell:s1.data.harvestedCropSell,luckRoll:Math.random});
+  if(s2.ok){
+    applyActionChanges(s2.changes);
+    if(s2.data.luckTriggered)pop(ghCells[i],"🍀 +"+fmtNum(s2.data.luckBonus)+" 🪙");
+  }
   if(announce){sfx.harvest();say(`🏡 Seradan ${c.e} ${c.n} toplandı.`)}
+  return true;
 }
 window.addEventListener("pointerup",()=>{dragging=false;dragUsed.clear()});
 window.addEventListener("pointercancel",()=>{dragging=false;dragUsed.clear()});
@@ -1616,25 +1638,27 @@ function clickPlot(i,fromDrag=false){
 }
 
 function harvestOne(i,announce=true){
-  const p=S.plots[i],c=CROPS[p.crop];
-  const dbl=Math.random()<dblChance(),qty=dbl?2:1;
-  S.inv[p.crop]=(S.inv[p.crop]||0)+qty;
-  S.stats.harvested+=qty;
-  pop(cells[i],dbl?`+2 ${c.e}✨`:`+1 ${c.e}`);
-  questProg("harvest",p.crop,1);
-  if(Math.random()<.05*S.up.luck){
-    S.coins+=c.sell;S.stats.earned+=c.sell;
-    pop(cells[i],"🍀 +"+c.sell+" 🪙");
+  const catalogs=getActionCatalogs();
+  const s1=economyActions.beginFieldHarvest(S,catalogs,{plotIndex:i,nowMs:Date.now(),doubleRoll:Math.random});
+  if(!s1.ok)return false;
+  applyActionChanges(s1.changes);
+  const cropKey=s1.data.cropKey,c=CROPS[cropKey];
+  pop(cells[i],s1.data.doubled?`+2 ${c.e}✨`:`+1 ${c.e}`);
+  questProg("harvest",cropKey,1);
+  const s2=economyActions.finishFieldHarvest(S,getActionCatalogs(),{plotIndex:i,cropKey,harvestedCropSell:s1.data.harvestedCropSell,luckRoll:Math.random});
+  if(s2.ok){
+    applyActionChanges(s2.changes);
+    if(s2.data.luckTriggered)pop(cells[i],"🍀 +"+s2.data.luckBonus+" 🪙");
   }
-  Object.assign(p,{crop:null,wet:false});
   if(announce){sfx.harvest();say(`${c.e} ${c.n} toplandı. Çiftçilere ya da pazara sat.`)}
+  return true;
 }
 
 // Bulk field actions
 $("qHarvest").onclick=()=>{
   let cnt=0;
-  S.plots.forEach((p,i)=>{if(p.open&&p.crop&&pct(p)>=1){harvestOne(i,false);cnt++}});
-  if(S.gh.own)S.gh.plots.forEach((p,i)=>{if(p.crop&&pct(p)>=1){harvestGh(i,false);cnt++}});
+  for(let i=0;i<S.plots.length;i++){if(harvestOne(i,false))cnt++}
+  if(S.gh.own)for(let i=0;i<S.gh.plots.length;i++){if(harvestGh(i,false))cnt++}
   if(cnt){sfx.harvest();say(`🌾 ${cnt} tarladan ürün toplandı!`);checkAchs();render();save()}
   else say("Henüz olgunlaşmış ürün yok.");
 };
@@ -1857,12 +1881,10 @@ function renderRecipes(){
   $("recipes").querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>craft(+b.dataset.all,maxCraftable(RECIPES[+b.dataset.all])));
 }
 function craft(i,count=1){
-  const r=RECIPES[i],mx=Math.min(count,maxCraftable(r));
-  if(mx<=0)return;
-  Object.keys(r.need).forEach(x=>{(PROD[x]?S.prod:S.inv)[x]-=r.need[x]*mx});
-  S.prod[r.k]=(S.prod[r.k]||0)+mx;
-  S.stats.crafted+=mx;
-  const p=PROD[r.k],up=addXp(Math.round(p.v*.15*mx));
+  const res=economyActions.craftRecipe(S,getActionCatalogs(),{recipeIndex:i,requestedCount:count});
+  if(!res.ok)return;
+  applyActionChanges(res.changes);
+  const p=PROD[res.data.productKey],mx=res.data.craftedQuantity,up=addXp(res.data.xp);
   sfx.craft();pop($("recipes"),`+${mx} ${p.e}`);
   say(`${p.e} ${mx}× ${p.n} üretildi. ${up}`);
   checkAchs();render();save();
@@ -2038,36 +2060,37 @@ function spawnFarmer(){
   S.farmers.push({n:f.n,e:f.e,crop:k,q,pay:Math.round(unit(k)*q*f.m),dur:D,until:Date.now()+D});
 }
 function sellTo(i){
-  const f=S.farmers[i];if(!f)return;
-  if(have(f.crop)<f.q){sfx.err();say(`${f.n} ${f.q}× ${nm(f.crop)} istiyor, stokta ${have(f.crop)} var.`);return}
-  (PROD[f.crop]?S.prod:S.inv)[f.crop]-=f.q;
-  const pay=farmerPay(f);
-  S.coins+=pay;S.stats.earned+=pay;S.stats.deals++;
-  if(pay>S.stats.maxSale)S.stats.maxSale=pay;
-  S.farmers.splice(i,1);questProg("deal",null,1);questProg("earn",null,pay);
-  const xp=xpFor(f.crop,f.q,f.bulk?2:1),up=addXp(xp);
-  sfx.coin();say(`${f.n} ile anlaştın: +${pay} 🪙, +${xp} XP. ${up}`);
+  const res=economyActions.fulfillFarmerOrder(S,getActionCatalogs(),{orderIndex:i});
+  if(!res.ok){
+    if(res.code==="INSUFFICIENT_STOCK"){
+      sfx.err();say(`${res.data.farmerName} ${res.data.required}× ${nm(res.data.itemKey)} istiyor, stokta ${res.data.available} var.`);
+    }
+    return;
+  }
+  applyActionChanges(res.changes);
+  const pay=res.data.payment;
+  questProg("deal",null,1);questProg("earn",null,pay);
+  const xp=xpFor(res.data.itemKey,res.data.quantity,res.data.xpFactor),up=addXp(xp);
+  sfx.coin();say(`${res.data.farmerName} ile anlaştın: +${pay} 🪙, +${xp} XP. ${up}`);
   checkAchs();render();save();
 }
 function sellMarket(k){
-  const total=S.inv[k];if(!total)return;
-  const n=S.sellMode==="one"?1:total;
-  const g=rules.cropMarketSaleTotal(k,n,S,CROPS,PROD,SEASONS);
-  S.inv[k]-=n;S.coins+=g;S.stats.earned+=g;
-  if(g>S.stats.maxSale)S.stats.maxSale=g;
+  const res=economyActions.sellCropAtMarket(S,getActionCatalogs(),{cropKey:k,sellMode:S.sellMode});
+  if(!res.ok)return;
+  applyActionChanges(res.changes);
+  const n=res.data.quantity,g=res.data.revenue;
   questProg("earn",null,g);
-  const xp=xpFor(k,n,0.5),up=addXp(xp);
+  const xp=xpFor(k,n,res.data.xpFactor),up=addXp(xp);
   sfx.coin();say(`Pazarda ${n} ${CROPS[k].n} satıldı: +${g} 🪙, +${xp} XP. ${up}`);
   checkAchs();render();save();
 }
 function sellProd(k){
-  const total=S.prod[k];if(!total)return;
-  const n=S.sellMode==="one"?1:total;
-  const g=rules.productMarketSaleTotal(k,n,S,CROPS,PROD,SEASONS);
-  S.prod[k]-=n;S.coins+=g;S.stats.earned+=g;
-  if(g>S.stats.maxSale)S.stats.maxSale=g;
+  const res=economyActions.sellProductAtMarket(S,getActionCatalogs(),{productKey:k,sellMode:S.sellMode});
+  if(!res.ok)return;
+  applyActionChanges(res.changes);
+  const n=res.data.quantity,g=res.data.revenue;
   questProg("earn",null,g);
-  const up=addXp(Math.round(g*.2));
+  const up=addXp(res.data.xp);
   sfx.coin();say(`${PROD[k].e} ${n} ${PROD[k].n} satıldı: +${g} 🪙. ${up}`);
   checkAchs();render();save();
 }
@@ -2256,12 +2279,10 @@ function tick(){
       S.lastAuto=now;
       let cap=S.up.auto===1?1:S.up.auto===2?2:4,did=false;
       for(let i=0;i<S.plots.length&&cap>0;i++){
-        const p=S.plots[i];
-        if(p.open&&p.crop&&pct(p)>=1){harvestOne(i,false);cap--;did=true}
+        if(harvestOne(i,false)){cap--;did=true}
       }
       if(S.gh.own)for(let i=0;i<S.gh.plots.length&&cap>0;i++){
-        const p=S.gh.plots[i];
-        if(p.crop&&pct(p)>=1){harvestGh(i,false);cap--;did=true}
+        if(harvestGh(i,false)){cap--;did=true}
       }
       if(S.up.auto>=2&&S.tool!=="water"&&CROPS[S.tool]){
         const catalogs=getActionCatalogs();let pCap=S.up.auto===2?2:4;
@@ -2520,6 +2541,7 @@ window.__KF__={
   getBootInfo:()=>({booted:!!window.__KF_BOOTED__,bootCount:window.__KF_BOOT_COUNT__||0,activeLoop:loopId!==null}),
   rules,
   actions,
+  economyActions,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2536,7 +2558,8 @@ return window.__KF__;
 <script type="module">
 import * as rules from "./src/core/rules.mjs";
 import * as actions from "./src/core/actions.mjs";
-window.__KF_INIT_APP__(rules, actions);
+import * as economyActions from "./src/core/economy-actions.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions);
 </script>
 </body>
 </html>
