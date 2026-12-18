@@ -1,10 +1,10 @@
 # 🚜 Küçük Çiftlik
 
-Harici bağımlılığı olmayan, yerel ES modülleri (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`) ve 51 özgün yerel vektör sanat varlığı (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
+Harici bağımlılığı olmayan, 13 yerel ES modülü (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`) ve 51 özgün yerel vektör sanat varlığı (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
 
 ## Özellikler
-- **Görsel Çiftlik Sahnesi & Mevsimler:** Özgün 2D/2.5D illüstrasyonlu 11 temel mahsul, dinamik evrim mahsulleri için deterministik görsel yedekleme, çitli çayır avlusu, cam çatılı sera, 4 mevsim atmosferi ve açık/koyu tema desteği.
-- **Hayvanlar, Atölye & Köy NPC Portreleri:** Kümes, ahır ve arı kovanı yaşam alanları; 12 temel atölye ürünü ve dinamik zanaat ürünleri için özgün görseller; 5 çiftçi ve 3 toptan tüccar için ayırt edilebilir portreler; ses efektleriyle uyumlu, azaltılmış hareket tercihine saygılı görsel geri bildirimler.
+- **Görsel Çiftlik Sahnesi & Responsive Arayüz:** Geniş masaüstünde çiftlik sahnesini odağa alan çift kolonlu yerleşim (`>= 1024px`), mobilde doğal tek kolonlu akış (`320–1440px`), WAI-ARIA sekme/klavye gezintisi, `Escape` ve odak yönetimli erişilebilir modallar, 4 mevsim atmosferi ve açık/koyu tema desteği.
+- **Özgün Sanat & Canlı Köy:** 11 temel mahsul + deterministik evrim yedeği, kümes/ahır/arı kovanı yaşam alanları, 12 temel atölye ürünü + dinamik zanaat görselleri, 5 çiftçi + 3 toptan tüccar portresi ve azaltılmış hareket tercihine saygılı görsel geri bildirimler.
 - **Özgün Pastoral Müzik & Doğal Ambiyans:** 4 mevsime özel 56–77 saniyelik özgün ana tema düzenlemeleri, mevsimsel doğa ortam sesleri, doğal akustik etkileşim efektleri ve bağımsız müzik/efekt/ortam ses kontrolleri.
 - **Sürekli Yenilenen İçerik:** Seviye 10'dan 1000+ seviyeye kadar her seviyede 1–3 yeni rastgele meyve/sebze, yeni atölye tarifi ve sonsuz kademeli başarımlar.
 - **Kayıt Sistemi:** Tarayıcıda otomatik kayıt (`localStorage`, `ciftlik-v1`, şema v2), çevrimdışı üretim hesaplama, doğrulanmış kayıt dışa/içe aktarma ve ayrı yerel ses tercihleri (`ciftlik-audio-v1`).
@@ -31,14 +31,10 @@ node --test tests/core-save-state.test.mjs
 node --test tests/ux-farm-scene.test.mjs
 node --test tests/ux-farm-audio.test.mjs
 node --test tests/ux-farm-world-art.test.mjs
+node --test tests/ux-hud-layout.test.mjs
 node --test tests/regression.test.mjs
 node tests/browser-smoke.mjs
 ```
-
-KF-UX.3-R1: Eski progression/scheduler karşılaştırmaları ham SVG/emoji HTML farkı yerine doğrulanan görsel uyarlama ile çalıştırılabilir:
-`node scripts/compare-ux3-baseline.mjs progression <6c0b303-baseline-dir>` ve
-`node scripts/compare-ux3-baseline.mjs scheduler <9f050fae-baseline-dir>`.
-Diğer iki tarihsel karşılaştırma betiği değişmeden çalışır.
 
 ## Yayınlama (GitHub + Cloudflare Workers / Pages)
 1. Bu depodaki dosyaları (`index.html`, `src/`, `assets/`, `_headers`) GitHub deponuzun ana dizinine (`main`) yükleyin.

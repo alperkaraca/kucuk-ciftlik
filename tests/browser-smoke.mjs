@@ -401,7 +401,8 @@ async function main() {
       "/src/ui/farm-art.mjs",
       "/src/ui/farm-audio.mjs",
       "/src/ui/farm-music.mjs",
-      "/src/ui/farm-world-art.mjs"
+      "/src/ui/farm-world-art.mjs",
+      "/src/ui/farm-hud.mjs"
     ]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);
@@ -428,6 +429,7 @@ async function main() {
         hasFarmAudioFn: typeof window.__KF__.farmAudio?.createAudioController === 'function',
         hasFarmMusicFn: typeof window.__KF__.farmMusic?.getSeasonArrangement === 'function',
         hasFarmWorldArtFn: typeof window.__KF__.farmWorldArt?.getAnimalHabitatVisual === 'function',
+        hasFarmHudFn: typeof window.__KF__.farmHud?.createModalA11yController === 'function',
         seasonAttr: document.documentElement.getAttribute('data-season'),
         toolSpritesLoaded: [...document.querySelectorAll('#tools .tool-sprite')].every(img => img.complete && img.naturalWidth > 0),
         desktopOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
@@ -451,6 +453,7 @@ async function main() {
       !initCheck.hasFarmAudioFn ||
       !initCheck.hasFarmMusicFn ||
       !initCheck.hasFarmWorldArtFn ||
+      !initCheck.hasFarmHudFn ||
       !initCheck.seasonAttr ||
       !initCheck.toolSpritesLoaded ||
       initCheck.desktopOverflow
@@ -648,28 +651,101 @@ async function main() {
     if (![...servedAssets].some(a => a.startsWith("/assets/farm/"))) {
       throw new Error(`Expected local /assets/farm/*.svg assets to be served over HTTP; served: ${[...servedAssets].join(", ")}`);
     }
-    await cdp.send("Emulation.setDeviceMetricsOverride", {
-      width: 390,
-      height: 844,
-      deviceScaleFactor: 2,
-      mobile: true
-    });
-    const mobileCheck = await cdp.evalExpr(`(() => {
-      window.__KF__.api.switchTab('market');
-      const marketScroll = document.documentElement.scrollWidth;
-      window.__KF__.api.switchTab('workshop');
-      const workshopScroll = document.documentElement.scrollWidth;
-      window.__KF__.api.switchTab('market');
+    // 4a. Multi-viewport responsive check across all 7 required widths (320..1440px) without overflow-x:hidden masking
+    const viewports = [
+      { width: 320, height: 680, mobile: true, expectTwoCol: false },
+      { width: 390, height: 844, mobile: true, expectTwoCol: false },
+      { width: 430, height: 932, mobile: true, expectTwoCol: false },
+      { width: 768, height: 1024, mobile: false, expectTwoCol: false },
+      { width: 1024, height: 900, mobile: false, expectTwoCol: true },
+      { width: 1280, height: 900, mobile: false, expectTwoCol: true },
+      { width: 1440, height: 900, mobile: false, expectTwoCol: true }
+    ];
+    for (const vp of viewports) {
+      await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width: vp.width,
+        height: vp.height,
+        deviceScaleFactor: vp.mobile ? 2 : 1,
+        mobile: vp.mobile
+      });
+      const vpCheck = await cdp.evalExpr(`(() => {
+        const tabs = ['market', 'workshop', 'quests', 'shop'];
+        let maxScroll = 0;
+        for (const t of tabs) {
+          window.__KF__.api.switchTab(t, false);
+          maxScroll = Math.max(maxScroll, document.documentElement.scrollWidth, document.body.scrollWidth);
+        }
+        window.__KF__.api.switchTab('market', false);
+        const farmRect = document.getElementById('farmColumn').getBoundingClientRect();
+        const panelRect = document.getElementById('panelColumn').getBoundingClientRect();
+        const toolsEl = document.getElementById('tools');
+        return {
+          innerWidth: window.innerWidth,
+          maxScroll,
+          bodyOverflowX: getComputedStyle(document.body).overflowX,
+          isTwoCol: panelRect.left >= farmRect.right - 2 && Math.abs(panelRect.top - farmRect.top) < 80,
+          plotCount: document.querySelectorAll('#field .plot').length,
+          stageWidth: document.getElementById('farmStage')?.getBoundingClientRect()?.width || 0,
+          toolsHasInnerScroll: toolsEl.scrollHeight > toolsEl.clientHeight + 2
+        };
+      })()`);
+      if (
+        vpCheck.maxScroll > vpCheck.innerWidth + 1 ||
+        vpCheck.bodyOverflowX === "hidden" ||
+        vpCheck.isTwoCol !== vp.expectTwoCol ||
+        vpCheck.plotCount !== 16 ||
+        vpCheck.stageWidth <= 0 ||
+        (vp.width >= 768 && vpCheck.toolsHasInnerScroll)
+      ) {
+        throw new Error(`Viewport ${vp.width}px layout check failed: ${JSON.stringify(vpCheck)}`);
+      }
+    }
+    await cdp.send("Emulation.clearDeviceMetricsOverride");
+
+    // 4b. Verify theme switching (light/dark/auto), keyboard tab navigation & Escape modal dismissal
+    const uxCheck = await cdp.evalExpr(`(() => {
+      document.querySelector('[data-th="dark"]').click();
+      const darkAttr = document.documentElement.getAttribute('data-theme');
+      document.querySelector('[data-th="light"]').click();
+      const lightAttr = document.documentElement.getAttribute('data-theme');
+      document.querySelector('[data-th="auto"]').click();
+      const autoRemoved = !document.documentElement.hasAttribute('data-theme');
+
+      window.__KF__.api.switchTab('market', false);
+      const marketTab = document.getElementById('tabbtn-market');
+      marketTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      const afterRight = window.__KF__.getState().tab;
+      const wsSelected = document.getElementById('tabbtn-workshop').getAttribute('aria-selected') === 'true';
+      const marketHidden = document.getElementById('tab-market').hasAttribute('hidden');
+      document.getElementById('tabbtn-workshop').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      const afterEnd = window.__KF__.getState().tab;
+      window.__KF__.api.switchTab('market', false);
+
+      document.getElementById('btnSettings').click();
+      const settingsOpenAria = document.getElementById('settingsModal').getAttribute('aria-hidden');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      const settingsClosed = !document.getElementById('settingsModal').classList.contains('on');
+      const settingsClosedAria = document.getElementById('settingsModal').getAttribute('aria-hidden');
+
       return {
-        innerWidth: window.innerWidth,
-        scrollWidth: Math.max(marketScroll, workshopScroll),
-        plotCount: document.querySelectorAll('#field .plot').length,
-        stageRect: document.getElementById('farmStage')?.getBoundingClientRect()?.width || 0
+        darkAttr, lightAttr, autoRemoved,
+        afterRight, wsSelected, marketHidden, afterEnd,
+        settingsOpenAria, settingsClosed, settingsClosedAria
       };
     })()`);
-    await cdp.send("Emulation.clearDeviceMetricsOverride");
-    if (mobileCheck.scrollWidth > mobileCheck.innerWidth + 1 || mobileCheck.plotCount !== 16 || mobileCheck.stageRect <= 0) {
-      throw new Error(`Mobile layout smoke check failed: ${JSON.stringify(mobileCheck)}`);
+    if (
+      uxCheck.darkAttr !== "dark" ||
+      uxCheck.lightAttr !== "light" ||
+      !uxCheck.autoRemoved ||
+      uxCheck.afterRight !== "workshop" ||
+      !uxCheck.wsSelected ||
+      !uxCheck.marketHidden ||
+      uxCheck.afterEnd !== "shop" ||
+      uxCheck.settingsOpenAria !== "false" ||
+      !uxCheck.settingsClosed ||
+      uxCheck.settingsClosedAria !== "true"
+    ) {
+      throw new Error(`KF-UX.4 theme/keyboard/modal smoke check failed: ${JSON.stringify(uxCheck)}`);
     }
 
     if (cdp.exceptions.length > 0) {

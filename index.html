@@ -45,12 +45,14 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:"Fredoka",ui-rounded,system-ui,sans-serif;
-  min-height:100vh;display:flex;justify-content:center;padding:14px 12px 28px;
-  transition:background .8s;position:relative;overflow-x:hidden;
+  min-height:100vh;display:flex;justify-content:center;padding:14px 12px 32px;
+  transition:background .8s;position:relative;
 }
 body.rain{background:color-mix(in srgb,var(--bg) 62%,#4f86c6)}
 body.fair{background:color-mix(in srgb,var(--bg) 68%,#f0b73a)}
-main{width:100%;max-width:600px;position:relative;z-index:1}
+main{width:100%;max-width:620px;position:relative;z-index:1;min-width:0}
+.workspace-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.farm-column,.panel-column{min-width:0}
 
 /* Soft animated translucent farm backdrop */
 .farm-bg{
@@ -96,86 +98,120 @@ body.rain .bg-rain-layer{opacity:.38}
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
 }
 
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px}
-h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
-.hdr-right{display:flex;align-items:center;gap:6px}
+header.hud-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:18px;border:2px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 4px 14px var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
 .coins{
-  background:var(--panel);border-radius:999px;padding:6px 14px;
-  font-weight:600;font-size:1.1rem;border:2px solid var(--gold);white-space:nowrap;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 14%,var(--panel)),var(--panel));
+  border-radius:999px;padding:6px 14px;
+  font-weight:600;font-size:1.08rem;border:2px solid var(--gold);white-space:nowrap;
+  box-shadow:0 2px 6px color-mix(in srgb,var(--gold) 22%,transparent);
 }
 .icon-btn{
   background:var(--panel);color:var(--ink);border:2px solid var(--line);
-  border-radius:12px;width:38px;height:38px;display:inline-flex;align-items:center;
-  justify-content:center;font-size:1.15rem;cursor:pointer;font-family:inherit;
+  border-radius:12px;width:40px;height:40px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:1.12rem;cursor:pointer;font-family:inherit;flex-shrink:0;
+  transition:border-color .15s,transform .1s,background .15s,opacity .15s;
 }
-.icon-btn:hover{border-color:var(--accent)}
-.icon-btn.off{opacity:.48}
-.icon-btn.gift-ready{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent);animation:pulse 1.1s ease-in-out infinite alternate}
+.icon-btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn.off{opacity:.52;background:var(--panel2);border-style:dashed}
+.icon-btn.gift-ready{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 38%,transparent);animation:pulse 1.1s ease-in-out infinite alternate}
 .streak-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 14px}
 .streak-day{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.2}
 .streak-day.past{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 .streak-day.now{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--panel));font-weight:600}
 
-.status-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px;align-items:stretch}
+.hud-status{display:grid;gap:8px;margin-bottom:12px}
+.status-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
 .lvl{
   display:flex;align-items:center;gap:10px;background:var(--panel);
   border-radius:14px;padding:8px 12px;border:2px solid var(--line);min-width:0;
+  box-shadow:0 2px 8px var(--shadow);
 }
-.lvl b{font-weight:600;white-space:nowrap}
-.xpbar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;min-width:48px}
-.xpbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
-.lvl small{color:var(--muted);white-space:nowrap;font-size:.75rem}
+.lvl b{
+  font-weight:600;white-space:nowrap;padding:2px 8px;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 16%,var(--panel2));
+  color:var(--ink);font-size:.88rem;
+}
+.xpbar{flex:1;height:11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;min-width:44px}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--gold) 65%,var(--accent)));transition:width .35s}
+.lvl small{color:var(--muted);white-space:nowrap;font-size:.76rem;font-variant-numeric:tabular-nums}
 
 .season-pill{
-  display:flex;align-items:center;gap:6px;background:var(--panel);
-  border:2px solid var(--line);border-radius:14px;padding:6px 10px;
-  font-size:.85rem;cursor:pointer;color:var(--ink);font-family:inherit;white-space:nowrap;
+  display:flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--meadow) 18%,var(--panel)),var(--panel));
+  border:2px solid var(--line);border-radius:14px;padding:7px 12px;
+  font-size:.86rem;font-weight:500;cursor:pointer;color:var(--ink);font-family:inherit;white-space:nowrap;
+  box-shadow:0 2px 8px var(--shadow);transition:border-color .15s,transform .1s;
 }
-.season-pill:hover{border-color:var(--accent)}
-.season-pill small{color:var(--muted);font-size:.72rem}
+.season-pill:hover{border-color:var(--accent);transform:translateY(-1px)}
+.season-pill small{color:var(--muted);font-size:.74rem;font-variant-numeric:tabular-nums}
 
 .event{
-  display:none;align-items:center;gap:10px;border-radius:14px;padding:8px 12px;
-  margin-bottom:10px;background:color-mix(in srgb,var(--gold) 22%,var(--panel));
-  border:2px solid var(--gold);font-size:.92rem;
+  display:none;align-items:center;gap:10px;border-radius:14px;padding:9px 13px;
+  background:color-mix(in srgb,var(--gold) 22%,var(--panel));
+  border:2px solid var(--gold);font-size:.9rem;font-weight:500;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--gold) 24%,transparent);
 }
 .event.on{display:flex}
-.event .e{font-size:1.5rem}
+.event .e{font-size:1.45rem;flex-shrink:0}
 
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;max-height:242px;overflow-y:auto;padding-right:2px}
+.seed-dock{
+  background:color-mix(in srgb,var(--panel) 78%,transparent);
+  border:2px solid var(--line);border-radius:18px;padding:10px 10px 8px;
+  margin-bottom:10px;box-shadow:0 4px 14px var(--shadow);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.tools{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
+  max-height:310px;overflow-y:auto;padding:4px;margin:-4px;
+}
 .tool{
   background:var(--panel);color:var(--ink);border:2px solid var(--line);
   border-radius:13px;padding:7px 4px;font:inherit;cursor:pointer;line-height:1.15;
-  font-size:.86rem;transition:transform .1s,border-color .15s;
+  font-size:.84rem;min-width:0;min-height:76px;
+  transition:transform .12s,border-color .15s,box-shadow .15s,background .15s;
 }
+.tool:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 65%,var(--line));transform:translateY(-1px)}
 .tool:active:not(:disabled){transform:scale(.97)}
 .tool .e{font-size:1.45rem;display:block;margin-bottom:1px}
-.tool small{color:var(--muted);font-size:.7rem;display:block}
+.tool small{color:var(--muted);font-size:.69rem;display:block;max-width:100%;overflow-wrap:anywhere}
 .tool[aria-pressed="true"]{
   border-color:var(--accent);
   background:color-mix(in srgb,var(--accent) 18%,var(--panel));
-  box-shadow:0 2px 6px var(--shadow);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 26%,transparent),0 3px 8px var(--shadow);
+  font-weight:600;
 }
-.tool:disabled{opacity:.5;cursor:default}
+.tool:disabled{opacity:.52;cursor:not-allowed;border-style:dashed;background:var(--panel2);filter:saturate(.6)}
 
-.quickbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.quickbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.quickbar.has-auto{grid-template-columns:repeat(2,minmax(0,1fr))}
 .qbtn{
   background:var(--panel);color:var(--ink);border:2px solid var(--line);
-  border-radius:12px;padding:7px 8px;font:inherit;font-size:.84rem;font-weight:500;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
-  transition:border-color .15s,transform .1s;
+  border-radius:13px;padding:9px 8px;min-height:42px;font:inherit;font-size:.84rem;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;
+  box-shadow:0 2px 6px var(--shadow);
+  transition:border-color .15s,transform .1s,background .15s,opacity .15s;
 }
-.qbtn:hover:not(:disabled){border-color:var(--accent)}
+.qbtn:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));transform:translateY(-1px)}
 .qbtn:active:not(:disabled){transform:scale(.97)}
-.qbtn:disabled{opacity:.45;cursor:default}
+.qbtn:disabled{opacity:.44;cursor:not-allowed;box-shadow:none}
 
-.tool-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.tool-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tool-head .hint{font-weight:600;color:var(--ink);font-size:.85rem}
 .hot-bar{
   display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  background:color-mix(in srgb,var(--gold) 16%,var(--panel));
-  border:2px solid var(--gold);border-radius:12px;padding:5px 10px;
-  font-size:.82rem;margin-bottom:8px;
+  background:color-mix(in srgb,var(--gold) 14%,var(--panel));
+  border:2px solid color-mix(in srgb,var(--gold) 78%,var(--line));border-radius:13px;padding:7px 12px;
+  font-size:.83rem;
 }
 .hot-bar b{font-weight:600}
 .bg-season-layer{opacity:0;transition:opacity .7s}
@@ -253,8 +289,8 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
 .guide-bar{
   display:flex;align-items:center;gap:8px;justify-content:space-between;
   background:color-mix(in srgb,var(--accent) 14%,var(--panel));
-  border:2px solid var(--accent);border-radius:12px;padding:7px 10px;
-  margin-bottom:8px;font-size:.82rem;
+  border:2px solid var(--accent);border-radius:13px;padding:8px 12px;
+  font-size:.83rem;
 }
 .guide-bar button{background:transparent;border:0;color:var(--ink);cursor:pointer;font-size:1rem;padding:2px 6px}
 .tut-steps{display:grid;gap:8px;margin:10px 0 14px}
@@ -357,22 +393,35 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
   font-size:.88rem;color:var(--ink);
 }
 
+.panel-column{
+  display:flex;flex-direction:column;gap:10px;
+}
+.panel-surface{
+  background:color-mix(in srgb,var(--panel) 78%,transparent);
+  border:2px solid var(--line);border-radius:20px;padding:12px;
+  box-shadow:0 6px 20px var(--shadow);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
 .tabs{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
-  margin-bottom:12px;position:sticky;top:6px;z-index:20;
-  background:color-mix(in srgb,var(--bg) 76%,transparent);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  border-radius:15px;padding:4px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  position:sticky;top:6px;z-index:20;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:2px solid var(--line);border-radius:16px;padding:5px;
+  box-shadow:0 4px 14px var(--shadow);
 }
 .tab{
-  position:relative;background:var(--panel);color:var(--ink);
-  border:2px solid var(--line);border-radius:13px;padding:8px 4px;
-  font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;
+  position:relative;background:var(--panel2);color:var(--ink);
+  border:2px solid transparent;border-radius:12px;padding:8px 4px;min-height:54px;min-width:0;
+  font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1;
+  transition:border-color .15s,background .15s,transform .1s,color .15s;
 }
-.tab .te{font-size:1.2rem}
+.tab:hover:not([aria-selected="true"]){border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--panel)}
+.tab .te{font-size:1.18rem;line-height:1}
 .tab[aria-selected="true"]{
   border-color:var(--accent);background:var(--accent);color:var(--accent-ink);
+  box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 32%,transparent);
 }
 .badge{
   position:absolute;top:-5px;right:-4px;min-width:19px;height:19px;
@@ -381,17 +430,21 @@ h1{font-size:1.45rem;margin:0;font-weight:600;line-height:1.1}
   box-shadow:0 1px 4px var(--shadow);
 }
 .badge.on{display:inline-flex}
-.panel-tab{display:none}
+.panel-tab{display:none;min-width:0}
 .panel-tab.on{display:block}
+.panel-tab[hidden]{display:none}
 
 .sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px 8px;flex-wrap:wrap}
-h2{font-size:1.05rem;margin:0;font-weight:600}
-.seg{display:inline-flex;background:var(--panel);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.panel-tab > .sec-head:first-child{margin-top:2px}
+h2{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:-.01em}
+.seg{display:inline-flex;background:var(--panel);border:2px solid var(--line);border-radius:11px;overflow:hidden;max-width:100%}
 .seg button{
-  background:transparent;color:var(--ink);border:0;padding:4px 10px;
-  font:inherit;font-size:.78rem;cursor:pointer;font-weight:500;
+  background:transparent;color:var(--ink);border:0;padding:5px 10px;min-height:32px;
+  font:inherit;font-size:.78rem;cursor:pointer;font-weight:500;white-space:nowrap;
+  transition:background .15s,color .15s;
 }
-.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg button:hover:not(.on){background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
 
 .inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
 .mk{
@@ -546,16 +599,42 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 #recipes{max-height:420px;overflow-y:auto;padding-right:2px}
 #achs{max-height:380px;overflow-y:auto;padding-right:2px}
 
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
+.modal-row{flex-wrap:wrap}
 
 @media (prefers-reduced-motion:reduce){
   .plot.ripe,.plot.stage-mid .plot-art,.plot.ripe .plot-art,.critter,.crow,.pop,.bg-sun,.cloud-1,.cloud-2,.cloud-3,.mill-blades,.bg-mote,.rain-drop,.icon-btn.gift-ready,.fx-hit-plant,.fx-hit-water,.fx-hit-harvest,.fx-hit-collect,.fx-hit-craft,.fx-hit-reward,.fx-hit-unlock,.fx-burst{animation:none}
-  .xpbar i,.plot .bar i,.plot,.gh-buy,.mk,.card{transition:none}
+  .xpbar i,.plot .bar i,.plot,.gh-buy,.mk,.card,.tool,.qbtn,.tab,.icon-btn,.season-pill{transition:none}
+}
+@media (min-width:768px){
+  body{padding:18px 20px 36px}
+  main{max-width:700px}
+  .tools{grid-template-columns:repeat(6,minmax(0,1fr));max-height:360px}
+  .quickbar.has-auto{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  body{padding:20px 24px 40px}
+  main{max-width:1120px}
+  .workspace-grid{grid-template-columns:minmax(0,1.15fr) minmax(350px,0.85fr);gap:18px}
+  .tabs{top:10px}
+  #recipes{max-height:520px}
+  #achs{max-height:460px}
+}
+@media (min-width:1280px){
+  main{max-width:1240px}
+  .workspace-grid{grid-template-columns:minmax(0,1.22fr) minmax(390px,0.88fr);gap:22px}
+}
+@media (min-width:1440px){
+  main{max-width:1320px}
+}
+@media (max-width:480px){
+  .status-row{grid-template-columns:1fr}
+  .season-pill{justify-content:space-between}
 }
 @media (max-width:420px){
-  .status-row{grid-template-columns:1fr}
-  .stats-grid{grid-template-columns:repeat(2,1fr)}
-  .tools{grid-template-columns:repeat(3,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .farm-stage{padding:15px 7px 9px}
   .field,.gh-field{gap:6px;padding:7px}
   .tool-art{width:30px;height:30px}
@@ -563,6 +642,25 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
   .habitat-art{width:52px;height:46px}
   .npc-art{width:44px;height:44px}
   .inv{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .panel-surface{padding:10px}
+}
+@media (max-width:360px){
+  body{padding:10px 8px 24px}
+  header.hud-bar{padding:7px 9px;gap:6px}
+  h1{font-size:1.18rem}
+  .coins{padding:5px 10px;font-size:.96rem}
+  .icon-btn{width:36px;height:36px;font-size:1rem}
+  .tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .tool{min-height:68px;font-size:.78rem;padding:5px 3px}
+  .qbtn{font-size:.76rem;padding:7px 4px;gap:3px}
+  .seg button{padding:4px 7px;font-size:.73rem}
+  .tab{font-size:.74rem;padding:6px 2px;min-height:48px}
+  .card{gap:8px;padding:8px}
+  .sell{padding:7px 8px;font-size:.8rem}
+  .vol-slider{width:72px}
+  .streak-grid{gap:3px}
+  .farm-stage{padding:14px 6px 8px}
+  .field,.gh-field{gap:5px;padding:6px}
 }
 </style>
 </head>
@@ -679,118 +777,130 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
   </svg>
 </div>
 <main>
-  <header>
+  <header class="hud-bar">
     <div class="brand">
       <h1>🚜 Küçük Çiftlik</h1>
     </div>
     <div class="hdr-right">
       <div class="coins" aria-live="polite">🪙 <span id="coins">0</span></div>
       <button class="icon-btn" id="btnGift" aria-label="Günlük bonus" title="Günlük Bonus">🎁</button>
-      <button class="icon-btn" id="btnMusic" aria-label="Arka plan müziğini aç veya kapat" title="Müzik">🎵</button>
-      <button class="icon-btn" id="btnMute" aria-label="Ses efektlerini aç veya kapat" title="Ses Efektleri">🔊</button>
+      <button class="icon-btn" id="btnMusic" aria-label="Arka plan müziğini aç veya kapat" aria-pressed="true" title="Müzik">🎵</button>
+      <button class="icon-btn" id="btnMute" aria-label="Ses efektlerini aç veya kapat" aria-pressed="false" title="Ses Efektleri">🔊</button>
       <button class="icon-btn" id="btnSettings" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
     </div>
   </header>
 
-  <div class="status-row">
-    <div class="lvl"><b id="lv">Sv 1</b><span class="xpbar"><i id="xpi"></i></span><small id="xpt"></small></div>
-    <button class="season-pill" id="seasonPill" title="Mevsim bilgisi">
-      <span id="seaE">🌸</span><span id="seaN">İlkbahar</span><small id="seaT"></small>
-    </button>
-  </div>
-
-  <div class="event" id="event" aria-live="polite"><span class="e" id="evE"></span><span id="evT"></span></div>
-  <div class="hot-bar" id="hotBar"></div>
-  <div class="guide-bar" id="guideBar" style="display:none"><span id="guideTxt"></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
-
-  <div class="tool-head">
-    <small class="hint" style="margin:0">Tohumlar & Sulama</small>
-    <div class="seg" role="group" aria-label="Tohum filtresi">
-      <button id="tfAll" class="on">Tümü</button>
-      <button id="tfTop">Son Açılanlar</button>
-      <button id="tfHot">🔥 Gözdeler</button>
+  <div class="hud-status">
+    <div class="status-row">
+      <div class="lvl"><b id="lv">Sv 1</b><span class="xpbar" aria-hidden="true"><i id="xpi"></i></span><small id="xpt"></small></div>
+      <button class="season-pill" id="seasonPill" title="Mevsim bilgisi">
+        <span id="seaE">🌸</span><span id="seaN">İlkbahar</span><small id="seaT"></small>
+      </button>
     </div>
-  </div>
-  <div class="tools" id="tools"></div>
 
-  <div class="quickbar" id="quickbar">
-    <button class="qbtn" id="qHarvest">🌾 Tümünü Topla</button>
-    <button class="qbtn" id="qPlant">🌱 Boşlara Ek</button>
-    <button class="qbtn" id="qWater">💧 Hepsini Sula</button>
-    <button class="qbtn" id="qAuto" style="display:none">🤖 Kâhya: Açık</button>
+    <div class="event" id="event" aria-live="polite"><span class="e" id="evE"></span><span id="evT"></span></div>
+    <div class="hot-bar" id="hotBar"></div>
+    <div class="guide-bar" id="guideBar" style="display:none"><span id="guideTxt"></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
   </div>
 
-  <div class="farm-stage" id="farmStage"><div class="fence-rail" aria-hidden="true"></div><div class="field" id="field"></div></div>
-  <div class="gh-wrap" id="ghWrap"></div>
+  <div class="workspace-grid" id="workspaceGrid">
+    <div class="farm-column" id="farmColumn">
+      <section class="seed-dock" aria-label="Tohumlar ve Sulama">
+        <div class="tool-head">
+          <small class="hint" style="margin:0">Tohumlar &amp; Sulama</small>
+          <div class="seg" role="group" aria-label="Tohum filtresi">
+            <button id="tfAll" class="on" aria-pressed="true">Tümü</button>
+            <button id="tfTop" aria-pressed="false">Son Açılanlar</button>
+            <button id="tfHot" aria-pressed="false">🔥 Gözdeler</button>
+          </div>
+        </div>
+        <div class="tools" id="tools"></div>
+      </section>
 
-  <div id="msg" aria-live="polite">Hoş geldin! Buğday ekerek başla.</div>
-
-  <nav class="tabs" role="tablist" aria-label="Bölümler">
-    <button class="tab" role="tab" data-tab="market" aria-selected="true">
-      <span class="te">🧺</span>Pazar<span class="badge" id="bdgMarket"></span>
-    </button>
-    <button class="tab" role="tab" data-tab="workshop" aria-selected="false">
-      <span class="te">🏭</span>Atölye<span class="badge" id="bdgWork"></span>
-    </button>
-    <button class="tab" role="tab" data-tab="quests" aria-selected="false">
-      <span class="te">📜</span>Görevler<span class="badge" id="bdgQuests"></span>
-    </button>
-    <button class="tab" role="tab" data-tab="shop" aria-selected="false">
-      <span class="te">🛒</span>Dükkân<span class="badge" id="bdgShop"></span>
-    </button>
-  </nav>
-
-  <section class="panel-tab on" id="tab-market">
-    <div class="sec-head">
-      <h2>Stok & Pazar</h2>
-      <div class="seg" role="group" aria-label="Satış adedi">
-        <button id="sell1">1 Sat</button>
-        <button id="sellAll" class="on">Hepsini Sat</button>
+      <div class="quickbar" id="quickbar">
+        <button class="qbtn" id="qHarvest">🌾 Tümünü Topla</button>
+        <button class="qbtn" id="qPlant">🌱 Boşlara Ek</button>
+        <button class="qbtn" id="qWater">💧 Hepsini Sula</button>
+        <button class="qbtn" id="qAuto" aria-pressed="true" style="display:none">🤖 Kâhya: Açık</button>
       </div>
-    </div>
-    <p class="hint">Tarla ürünleri pazarda %70 fiyatla (Pazar Tezgâhı ile artar), işlenmiş ürünler tam fiyatla satılır. Çiftçiler pazardan daha iyi öder.</p>
-    <div class="inv" id="inv"></div>
-    <div class="sec-head"><h2>Çiftçiler & Toptancılar</h2></div>
-    <div class="stack" id="farmers"></div>
-  </section>
 
-  <section class="panel-tab" id="tab-workshop">
-    <div class="sec-head"><h2>Hayvanlar</h2></div>
-    <div class="stack">
-      <button class="card animal-btn" id="hen"></button>
-      <button class="card animal-btn" id="cow"></button>
-      <button class="card animal-btn" id="bee"></button>
+      <div class="farm-stage" id="farmStage"><div class="fence-rail" aria-hidden="true"></div><div class="field" id="field"></div></div>
+      <div class="gh-wrap" id="ghWrap"></div>
+
+      <div id="msg" aria-live="polite">Hoş geldin! Buğday ekerek başla.</div>
     </div>
-    <div class="sec-head">
-      <h2>Atölye Tarifleri</h2>
-      <div class="seg" role="group" aria-label="Tarif filtresi">
-        <button id="rfAll" class="on">Tümü</button>
-        <button id="rfCan">Üretilebilenler</button>
+
+    <aside class="panel-column" id="panelColumn" aria-label="Çiftlik Yönetimi">
+      <nav class="tabs" role="tablist" aria-label="Bölümler">
+        <button class="tab" id="tabbtn-market" role="tab" data-tab="market" aria-controls="tab-market" aria-selected="true" tabindex="0">
+          <span class="te">🧺</span>Pazar<span class="badge" id="bdgMarket"></span>
+        </button>
+        <button class="tab" id="tabbtn-workshop" role="tab" data-tab="workshop" aria-controls="tab-workshop" aria-selected="false" tabindex="-1">
+          <span class="te">🏭</span>Atölye<span class="badge" id="bdgWork"></span>
+        </button>
+        <button class="tab" id="tabbtn-quests" role="tab" data-tab="quests" aria-controls="tab-quests" aria-selected="false" tabindex="-1">
+          <span class="te">📜</span>Görevler<span class="badge" id="bdgQuests"></span>
+        </button>
+        <button class="tab" id="tabbtn-shop" role="tab" data-tab="shop" aria-controls="tab-shop" aria-selected="false" tabindex="-1">
+          <span class="te">🛒</span>Dükkân<span class="badge" id="bdgShop"></span>
+        </button>
+      </nav>
+
+      <div class="panel-surface">
+        <section class="panel-tab on" id="tab-market" role="tabpanel" aria-labelledby="tabbtn-market">
+          <div class="sec-head">
+            <h2>Stok &amp; Pazar</h2>
+            <div class="seg" role="group" aria-label="Satış adedi">
+              <button id="sell1" aria-pressed="false">1 Sat</button>
+              <button id="sellAll" class="on" aria-pressed="true">Hepsini Sat</button>
+            </div>
+          </div>
+          <p class="hint">Tarla ürünleri pazarda %70 fiyatla (Pazar Tezgâhı ile artar), işlenmiş ürünler tam fiyatla satılır. Çiftçiler pazardan daha iyi öder.</p>
+          <div class="inv" id="inv"></div>
+          <div class="sec-head"><h2>Çiftçiler &amp; Toptancılar</h2></div>
+          <div class="stack" id="farmers"></div>
+        </section>
+
+        <section class="panel-tab" id="tab-workshop" role="tabpanel" aria-labelledby="tabbtn-workshop" hidden>
+          <div class="sec-head"><h2>Hayvanlar</h2></div>
+          <div class="stack">
+            <button class="card animal-btn" id="hen"></button>
+            <button class="card animal-btn" id="cow"></button>
+            <button class="card animal-btn" id="bee"></button>
+          </div>
+          <div class="sec-head">
+            <h2>Atölye Tarifleri</h2>
+            <div class="seg" role="group" aria-label="Tarif filtresi">
+              <button id="rfAll" class="on" aria-pressed="true">Tümü</button>
+              <button id="rfCan" aria-pressed="false">Üretilebilenler</button>
+            </div>
+          </div>
+          <div class="stack" id="recipes"></div>
+        </section>
+
+        <section class="panel-tab" id="tab-quests" role="tabpanel" aria-labelledby="tabbtn-quests" hidden>
+          <div class="sec-head"><h2>Aktif Görevler</h2></div>
+          <div class="stack" id="quests"></div>
+          <div class="sec-head"><h2>Evrim</h2></div>
+          <div id="evo"></div>
+          <div class="sec-head"><h2>İstatistikler &amp; Başarımlar</h2></div>
+          <div class="stats-grid" id="stats"></div>
+          <div class="stack" id="achs"></div>
+        </section>
+
+        <section class="panel-tab" id="tab-shop" role="tabpanel" aria-labelledby="tabbtn-shop" hidden>
+          <div class="sec-head"><h2>Arazi Seti (Prestij)</h2></div>
+          <div id="land"></div>
+          <div class="sec-head"><h2>Dükkân Yükseltmeleri</h2></div>
+          <div class="stack" id="shop"></div>
+        </section>
       </div>
-    </div>
-    <div class="stack" id="recipes"></div>
-  </section>
-
-  <section class="panel-tab" id="tab-quests">
-    <div class="sec-head"><h2>Aktif Görevler</h2></div>
-    <div class="stack" id="quests"></div>
-    <div class="sec-head"><h2>Evrim</h2></div>
-    <div id="evo"></div>
-    <div class="sec-head"><h2>İstatistikler & Başarımlar</h2></div>
-    <div class="stats-grid" id="stats"></div>
-    <div class="stack" id="achs"></div>
-  </section>
-
-  <section class="panel-tab" id="tab-shop">
-    <div class="sec-head"><h2>Arazi Seti (Prestij)</h2></div>
-    <div id="land"></div>
-    <div class="sec-head"><h2>Dükkân Yükseltmeleri</h2></div>
-    <div class="stack" id="shop"></div>
-  </section>
+    </aside>
+  </div>
 </main>
 
 <!-- Settings Modal -->
-<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle" aria-hidden="true">
   <div class="modal">
     <div class="modal-head">
       <h3 id="setTitle">⚙️ Ayarlar & Kayıt</h3>
@@ -850,7 +960,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <!-- First-Time Welcome Tutorial Modal -->
-<div class="modal-bg" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+<div class="modal-bg" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welTitle" aria-hidden="true">
   <div class="modal">
     <div class="modal-head">
       <h3 id="welTitle">🚜 Küçük Çiftlik’e Hoş Geldin!</h3>
@@ -867,7 +977,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <!-- Daily Bonus Modal -->
-<div class="modal-bg" id="dailyModal" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+<div class="modal-bg" id="dailyModal" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" aria-hidden="true">
   <div class="modal">
     <div class="modal-head">
       <h3 id="dailyTitle">🎁 Günlük Çiftçi Bonusu</h3>
@@ -880,7 +990,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <!-- Offline Summary Modal -->
-<div class="modal-bg" id="offlineModal" role="dialog" aria-modal="true" aria-labelledby="offTitle">
+<div class="modal-bg" id="offlineModal" role="dialog" aria-modal="true" aria-labelledby="offTitle" aria-hidden="true">
   <div class="modal">
     <div class="modal-head">
       <h3 id="offTitle">🌅 Tekrar Hoş Geldin!</h3>
@@ -892,7 +1002,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -906,6 +1016,7 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   if(!farmAudio||typeof farmAudio.createAudioController!=="function")throw new Error("KF-UX.2: Farm audio module is required.");
   if(!farmMusic||typeof farmMusic.getSeasonArrangement!=="function")throw new Error("KF-UX.2: Farm music module is required.");
   if(!farmWorldArt||typeof farmWorldArt.getAnimalHabitatVisual!=="function")throw new Error("KF-UX.3: Farm world art module is required.");
+  if(!farmHud||typeof farmHud.createModalA11yController!=="function")throw new Error("KF-UX.4: Farm HUD module is required.");
   window.__KF_BOOTED__=true;
   window.__KF_BOOT_COUNT__=(window.__KF_BOOT_COUNT__||0)+1;
 const CROPS={
@@ -1114,6 +1225,12 @@ window.addEventListener("click",unlockAudio,{passive:true});
 document.addEventListener("visibilitychange",()=>audio.syncState(!document.hidden));
 const fx=farmWorldArt.createFeedbackController({document,setTimeoutFn:(fn,ms)=>setTimeout(fn,ms),clearTimeoutFn:id=>clearTimeout(id)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)fx.clear()});
+const modalCtrl=farmHud.createModalA11yController({
+  document,
+  onDismissMap:{welcomeModal:()=>closeWelcomeModal()}
+});
+const onModalKeydown=e=>{modalCtrl.handleKeydown(e)};
+document.addEventListener("keydown",onModalKeydown);
 function renderItemArtHtml(vis,sizeCls=""){
   const cls=`item-art${sizeCls?" "+sizeCls:""}${vis.kind==="generated"?" gen":""}`;
   const style=vis.kind==="generated"&&vis.accentHue!==null?` style="--art-hue:${vis.accentHue}"`:"";
@@ -1273,7 +1390,11 @@ const farmerPay=f=>rules.farmerOrderPayment(f,S,CROPS,PROD,SEASONS);
 function applyThemeMode(){
   if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme",S.theme);
-  document.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===S.theme));
+  document.querySelectorAll("[data-th]").forEach(b=>{
+    const on=b.dataset.th===S.theme;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
 }
 function updateAudioPrefsUI(loadIfNeeded=false){
   const p=audio.getPrefs(loadIfNeeded);
@@ -1292,8 +1413,10 @@ function updateAudioPrefsUI(loadIfNeeded=false){
 function updateMuteUI(){
   $("btnMute").textContent=S.muted?"🔇":"🔊";
   $("btnMute").classList.toggle("off",!!S.muted);
+  $("btnMute").setAttribute("aria-pressed",S.muted?"true":"false");
   $("modalMute").textContent=S.muted?"Kapalı":"Açık";
   $("btnMusic").classList.toggle("off",!S.musicOn);
+  $("btnMusic").setAttribute("aria-pressed",S.musicOn?"true":"false");
   $("modalMusic").textContent=S.musicOn?"Açık":"Kapalı";
   updateAudioPrefsUI(false);
 }
@@ -1315,7 +1438,7 @@ function processOffline(){
   if(lines.length){
     const tStr=mins>=60?`${Math.floor(mins/60)} sa ${mins%60} dk`:`${Math.max(1,mins)} dk`;
     $("offBody").innerHTML=`<b>${escHtml(tStr)}</b> boyunca yoktun, çiftlikte işler durmadı:<br><br>`+lines.map(escHtml).join("<br>");
-    $("offlineModal").classList.add("on");
+    modalCtrl.openModal("offlineModal",{initialFocusId:"okOffline"});
   }
   return {applied:true,away,lines};
 }
@@ -2133,12 +2256,11 @@ function render(){
   // Auto-harvester button
   const hasAuto=S.up.auto>0;
   $("qAuto").style.display=hasAuto?"flex":"none";
+  $("quickbar").classList.toggle("has-auto",hasAuto);
   if(hasAuto){
     $("qAuto").textContent=S.autoOn?"🤖 Kâhya: Açık":"🤖 Kâhya: Kapalı";
     $("qAuto").classList.toggle("auto-on",S.autoOn);
-    $("quickbar").style.gridTemplateColumns="repeat(2,1fr)";
-  }else{
-    $("quickbar").style.gridTemplateColumns="repeat(3,1fr)";
+    $("qAuto").setAttribute("aria-pressed",S.autoOn?"true":"false");
   }
 
   $("qHarvest").disabled=ripeCnt===0;
@@ -2185,20 +2307,44 @@ function tick(){
   }
 }
 
-// Tabs
+// Tabs (WAI-ARIA tablist + keyboard navigation)
 function switchTab(t,persist=true){
   S.tab=VALID_TABS.has(t)?t:"market";
-  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
-  document.querySelectorAll(".panel-tab").forEach(p=>p.classList.toggle("on",p.id==="tab-"+S.tab));
+  const states=farmHud.getTabA11yStates(S.tab);
+  const byTab=Object.fromEntries(states.map(st=>[st.tab,st]));
+  document.querySelectorAll(".tab").forEach(b=>{
+    const st=byTab[b.dataset.tab];
+    const sel=Boolean(st&&st.selected);
+    b.setAttribute("aria-selected",sel?"true":"false");
+    b.setAttribute("tabindex",sel?"0":"-1");
+  });
+  document.querySelectorAll(".panel-tab").forEach(p=>{
+    const on=p.id==="tab-"+S.tab;
+    p.classList.toggle("on",on);
+    if(on)p.removeAttribute("hidden");
+    else p.setAttribute("hidden","");
+  });
   if(persist)save();
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+const tabBtns=[...document.querySelectorAll(".tab")];
+tabBtns.forEach((b,idx)=>{
+  b.onclick=()=>switchTab(b.dataset.tab);
+  b.addEventListener("keydown",e=>{
+    const nav=farmHud.resolveTabKeyTarget(farmHud.TAB_ORDER,idx,e.key);
+    if(!nav.handled)return;
+    if(typeof e.preventDefault==="function")e.preventDefault();
+    switchTab(nav.nextTab);
+    const nextBtn=tabBtns[nav.nextIndex];
+    if(nextBtn&&typeof nextBtn.focus==="function")nextBtn.focus();
+  });
+});
 
 // Sell mode
 function setSellMode(m,persist=true){
   S.sellMode=VALID_SELL_MODES.has(m)?m:"all";
-  $("sell1").classList.toggle("on",S.sellMode==="one");
-  $("sellAll").classList.toggle("on",S.sellMode==="all");
+  const one=S.sellMode==="one",all=S.sellMode==="all";
+  $("sell1").classList.toggle("on",one);$("sell1").setAttribute("aria-pressed",one?"true":"false");
+  $("sellAll").classList.toggle("on",all);$("sellAll").setAttribute("aria-pressed",all?"true":"false");
   if(persist){render();save()}
 }
 $("sell1").onclick=()=>setSellMode("one");
@@ -2206,9 +2352,11 @@ $("sellAll").onclick=()=>setSellMode("all");
 
 function setToolFilter(f,persist=true){
   S.toolFilter=VALID_TOOL_FILTERS.has(f)?f:"all";
-  $("tfAll").classList.toggle("on",S.toolFilter==="all");
-  $("tfTop").classList.toggle("on",S.toolFilter==="top");
-  $("tfHot").classList.toggle("on",S.toolFilter==="hot");
+  [["tfAll","all"],["tfTop","top"],["tfHot","hot"]].forEach(([id,key])=>{
+    const on=S.toolFilter===key;
+    $(id).classList.toggle("on",on);
+    $(id).setAttribute("aria-pressed",on?"true":"false");
+  });
   buildTools();
   if(persist){render();save()}
 }
@@ -2218,19 +2366,20 @@ $("tfHot").onclick=()=>setToolFilter("hot");
 
 function setRecFilter(f,persist=true){
   S.recFilter=VALID_REC_FILTERS.has(f)?f:"all";
-  $("rfAll").classList.toggle("on",S.recFilter==="all");
-  $("rfCan").classList.toggle("on",S.recFilter==="can");
+  const all=S.recFilter==="all",can=S.recFilter==="can";
+  $("rfAll").classList.toggle("on",all);$("rfAll").setAttribute("aria-pressed",all?"true":"false");
+  $("rfCan").classList.toggle("on",can);$("rfCan").setAttribute("aria-pressed",can?"true":"false");
   if(persist){render();save()}
 }
 $("rfAll").onclick=()=>setRecFilter("all");
 $("rfCan").onclick=()=>setRecFilter("can");
 $("closeGuide").onclick=()=>{S.guideDone=true;render();save()};
 function closeWelcomeModal(){
-  S.welcomed=true;$("welcomeModal").classList.remove("on");save();
+  S.welcomed=true;modalCtrl.closeModal("welcomeModal");save();
 }
 $("closeWelcome").onclick=$("okWelcome").onclick=closeWelcomeModal;
 $("welcomeModal").onclick=e=>{if(e.target===$("welcomeModal"))closeWelcomeModal()};
-$("btnShowTut").onclick=()=>{$("settingsModal").classList.remove("on");$("welcomeModal").classList.add("on")};
+$("btnShowTut").onclick=()=>{modalCtrl.closeModal("settingsModal",{restoreFocus:false});modalCtrl.openModal("welcomeModal",{triggerEl:$("btnSettings"),initialFocusId:"okWelcome"})};
 
 // Season pill click info
 $("seasonPill").onclick=()=>{const cs=curSeason();say(`${cs.e} ${cs.n}: ${cs.d}`)};
@@ -2259,10 +2408,10 @@ $("btnSettings").onclick=()=>{
   $("saveBox").value="";$("saveStatus").textContent="";
   resetArm=false;$("btnReset").textContent="Oyunu Sıfırla";
   updateAudioPrefsUI(true);
-  $("settingsModal").classList.add("on");
+  modalCtrl.openModal("settingsModal",{triggerEl:$("btnSettings"),initialFocusId:"closeSettings"});
 };
-$("closeSettings").onclick=()=>$("settingsModal").classList.remove("on");
-$("settingsModal").onclick=e=>{if(e.target===$("settingsModal"))$("settingsModal").classList.remove("on")};
+$("closeSettings").onclick=()=>modalCtrl.closeModal("settingsModal");
+$("settingsModal").onclick=e=>{if(e.target===$("settingsModal"))modalCtrl.closeModal("settingsModal")};
 
 document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;applyThemeMode();save()});
 
@@ -2334,7 +2483,7 @@ function performFullReset(){
   sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
   resetArm=false;
   $("btnReset").textContent="Oyunu Sıfırla";
-  $("settingsModal").classList.remove("on");
+  modalCtrl.closeModal("settingsModal",{restoreFocus:false});
   render();
   if(removeErr)reportPersistenceError("Kayıt silme",removeErr);
   const saved=save({force:true,label:"Sıfırlama kaydı"});
@@ -2376,11 +2525,11 @@ function openDailyModal(){
     $("btnClaimDaily").disabled=true;
     $("btnClaimDaily").textContent="Yarın tekrar gel";
   }
-  $("dailyModal").classList.add("on");
+  modalCtrl.openModal("dailyModal",{triggerEl:$("btnGift"),initialFocusId:st.ready?"btnClaimDaily":"closeDaily"});
 }
 $("btnGift").onclick=openDailyModal;
-$("closeDaily").onclick=()=>$("dailyModal").classList.remove("on");
-$("dailyModal").onclick=e=>{if(e.target===$("dailyModal"))$("dailyModal").classList.remove("on")};
+$("closeDaily").onclick=()=>modalCtrl.closeModal("dailyModal");
+$("dailyModal").onclick=e=>{if(e.target===$("dailyModal"))modalCtrl.closeModal("dailyModal")};
 $("btnClaimDaily").onclick=()=>{
   const res=progressionActions.claimDailyReward(S,{nowMs:Date.now()});
   if(!res.ok)return;
@@ -2389,12 +2538,12 @@ $("btnClaimDaily").onclick=()=>{
   sfx.reward();fx.trigger("reward",$("btnGift"));confetti();
   pop($("btnGift"),`+${res.data.coins} 🪙`);
   say(`🎁 ${res.data.nextDay}. gün bonusu alındı: +${res.data.coins.toLocaleString("tr-TR")} 🪙, +${res.data.xp} XP! ${up}`);
-  $("dailyModal").classList.remove("on");
+  modalCtrl.closeModal("dailyModal");
   checkAchs();render();save();
 };
 
-$("closeOffline").onclick=$("okOffline").onclick=()=>$("offlineModal").classList.remove("on");
-$("offlineModal").onclick=e=>{if(e.target===$("offlineModal"))$("offlineModal").classList.remove("on")};
+$("closeOffline").onclick=$("okOffline").onclick=()=>modalCtrl.closeModal("offlineModal");
+$("offlineModal").onclick=e=>{if(e.target===$("offlineModal"))modalCtrl.closeModal("offlineModal")};
 
 // Init
 if(!S.hot||!S.hot.length)rollHot();
@@ -2405,7 +2554,7 @@ setToolFilter(S.toolFilter||"all",false);
 setRecFilter(S.recFilter||"all",false);
 setSellMode(S.sellMode||"all",false);
 switchTab(S.tab||"market",false);
-if(!S.welcomed){$("welcomeModal").classList.add("on")}
+if(!S.welcomed){modalCtrl.openModal("welcomeModal",{initialFocusId:"okWelcome"})}
 if(storageBlocked){
   const warn=`⚠️ Mevcut kayıt okunamadı (${storageLoadError}). Eski kaydın silinmedi; Ayarlar'dan geçerli bir kayıt yükleyebilir veya oyunu sıfırlayabilirsin.`;
   say(warn);
@@ -2434,8 +2583,10 @@ window.__KF__={
   farmAudio,
   farmMusic,
   farmWorldArt,
+  farmHud,
   audio,
   fx,
+  modalCtrl,
   constants:{KEY,N,START_OPEN,SAVE_SCHEMA_VERSION,SEASON_DUR,DAY_MS},
   api:{
     defaultState,validateAndMigrateSave,rebuildCatalogs,save,processOffline,
@@ -2443,7 +2594,7 @@ window.__KF__={
     clickPlot,clickGh,harvestOne,harvestGh,buyUp,craft,sellTo,sellMarket,sellProd,
     landClick,evolve,dailyStatus,tick,render,lvl,T,pct,rollHot,spawnFarmer,spawnBulk,
     checkAchs,addXp,switchTab,setSellMode,setToolFilter,setRecFilter,
-    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}audio.destroy();fx.destroy()}
+    stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}audio.destroy();fx.destroy();modalCtrl.destroy()}
   }
 };
 return window.__KF__;
@@ -2462,7 +2613,8 @@ import * as farmArt from "./src/ui/farm-art.mjs";
 import * as farmAudio from "./src/ui/farm-audio.mjs";
 import * as farmMusic from "./src/ui/farm-music.mjs";
 import * as farmWorldArt from "./src/ui/farm-world-art.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt);
+import * as farmHud from "./src/ui/farm-hud.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud);
 </script>
 </body>
 </html>

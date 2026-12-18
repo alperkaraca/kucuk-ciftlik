@@ -13,6 +13,7 @@ import * as uiFarmArt from "../../src/ui/farm-art.mjs";
 import * as uiFarmAudio from "../../src/ui/farm-audio.mjs";
 import * as uiFarmMusic from "../../src/ui/farm-music.mjs";
 import * as uiFarmWorldArt from "../../src/ui/farm-world-art.mjs";
+import * as uiFarmHud from "../../src/ui/farm-hud.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -147,6 +148,13 @@ class FakeElement {
     fns.forEach(fn => fn({ target: this }));
   }
   select() {}
+  focus() {
+    if (this.ownerDocument) this.ownerDocument.activeElement = this;
+  }
+  dispatchEvent(ev) {
+    const fns = this._listeners.get(ev.type) || [];
+    fns.forEach(fn => fn(ev));
+  }
   getBoundingClientRect() {
     return { left: 100, top: 100, width: 60, height: 60 };
   }
@@ -233,6 +241,7 @@ class FakeDocument {
   constructor() {
     this._byId = new Map();
     this.hidden = false;
+    this.activeElement = null;
     this.documentElement = new FakeElement("html", this);
     this.body = new FakeElement("body", this);
     this._listeners = new Map();
@@ -248,7 +257,7 @@ class FakeDocument {
       "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "closeGuide",
       "tfAll", "tfTop", "tfHot", "tools",
       "quickbar", "qHarvest", "qPlant", "qWater", "qAuto",
-      "farmStage", "field", "ghWrap", "msg",
+      "workspaceGrid", "farmColumn", "panelColumn", "farmStage", "field", "ghWrap", "msg",
       "bdgMarket", "bdgWork", "bdgQuests", "bdgShop",
       "sell1", "sellAll", "inv", "farmers",
       "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
@@ -265,12 +274,16 @@ class FakeDocument {
       this.body.appendChild(el);
     }
     for (const tab of ["market", "workshop", "quests", "shop"]) {
-      const btn = new FakeElement("button", this);
+      const btn = new FakeElement("button", this, `tabbtn-${tab}`);
       btn.className = "tab";
+      btn.setAttribute("role", "tab");
       btn.setAttribute("data-tab", tab);
+      btn.setAttribute("aria-controls", `tab-${tab}`);
       this.body.appendChild(btn);
       const panel = new FakeElement("section", this, `tab-${tab}`);
       panel.className = "panel-tab";
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", `tabbtn-${tab}`);
       this.body.appendChild(panel);
     }
     for (const th of ["auto", "light", "dark"]) {
@@ -294,6 +307,10 @@ class FakeDocument {
   addEventListener(type, fn) {
     if (!this._listeners.has(type)) this._listeners.set(type, []);
     this._listeners.get(type).push(fn);
+  }
+  dispatchEvent(ev) {
+    const fns = this._listeners.get(ev.type) || [];
+    fns.forEach(fn => fn(ev));
   }
   execCommand() { return true; }
 }
@@ -411,7 +428,7 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud);
 
   return {
     window: windowObj,
