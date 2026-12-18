@@ -95,29 +95,28 @@ function makeFrozenState(overrides = {}) {
   return deepFreeze({ ...base, ...overrides });
 }
 
+// KF-UX.5A update: Steward capacities upgraded (Sv.1: 3000ms/2h/hen, Sv.2: 2000ms/4h/4p/all animals, Sv.3: 1500ms/8h/8p/4w/all animals).
 test("1. Auto-farm config (levels 0-3), autoOn toggle, timing thresholds, delayed single-cycle, and immutability", () => {
-  assert.deepEqual(sched.getAutoFarmConfig(0), { enabled: false, level: 0, intervalMs: 0, harvestCap: 0, plantCap: 0 });
-  assert.deepEqual(sched.getAutoFarmConfig(1), { enabled: true, level: 1, intervalMs: 6000, harvestCap: 1, plantCap: 0 });
-  assert.deepEqual(sched.getAutoFarmConfig(2), { enabled: true, level: 2, intervalMs: 4000, harvestCap: 2, plantCap: 2 });
-  assert.deepEqual(sched.getAutoFarmConfig(3), { enabled: true, level: 3, intervalMs: 2500, harvestCap: 4, plantCap: 4 });
+  assert.deepEqual(sched.getAutoFarmConfig(0), { enabled: false, level: 0, intervalMs: 0, harvestCap: 0, plantCap: 0, waterCap: 0, animalKinds: [] });
+  assert.deepEqual(sched.getAutoFarmConfig(1), { enabled: true, level: 1, intervalMs: 3000, harvestCap: 2, plantCap: 0, waterCap: 0, animalKinds: ["hen"] });
+  assert.deepEqual(sched.getAutoFarmConfig(2), { enabled: true, level: 2, intervalMs: 2000, harvestCap: 4, plantCap: 4, waterCap: 0, animalKinds: ["hen", "cow", "bee"] });
+  assert.deepEqual(sched.getAutoFarmConfig(3), { enabled: true, level: 3, intervalMs: 1500, harvestCap: 8, plantCap: 8, waterCap: 4, animalKinds: ["hen", "cow", "bee"] });
 
-  // Disabled when auto === 0 or autoOn === false
   assert.equal(sched.beginAutoFarmCycle(makeFrozenState({ up: { ...makeFrozenState().up, auto: 0 } }), { nowMs: BASE_TIME + 10_000 }).code, "AUTO_FARM_DISABLED");
   assert.equal(sched.beginAutoFarmCycle(makeFrozenState({ autoOn: false, up: { ...makeFrozenState().up, auto: 3 } }), { nowMs: BASE_TIME + 10_000 }).code, "AUTO_FARM_DISABLED");
 
-  // Level 1 boundary: 5999ms not due, 6000ms due; delayed 100s still single cycle with lastAuto = nowMs
   const sLv1 = makeFrozenState({ lastAuto: BASE_TIME, up: { ...makeFrozenState().up, auto: 1 } });
-  assert.equal(sched.beginAutoFarmCycle(sLv1, { nowMs: BASE_TIME + 5999 }).code, "AUTO_FARM_NOT_DUE");
-  const due1 = sched.beginAutoFarmCycle(sLv1, { nowMs: BASE_TIME + 6000 });
+  assert.equal(sched.beginAutoFarmCycle(sLv1, { nowMs: BASE_TIME + 2999 }).code, "AUTO_FARM_NOT_DUE");
+  const due1 = sched.beginAutoFarmCycle(sLv1, { nowMs: BASE_TIME + 3000 });
   assert.equal(due1.code, "AUTO_FARM_DUE");
-  assert.equal(due1.changes.lastAuto, BASE_TIME + 6000);
-  assert.equal(due1.data.harvestCap, 1);
+  assert.equal(due1.changes.lastAuto, BASE_TIME + 3000);
+  assert.equal(due1.data.harvestCap, 2);
   assert.equal(due1.data.plantCap, 0);
 
   const delayed = sched.beginAutoFarmCycle(sLv1, { nowMs: BASE_TIME + 100_000 });
   assert.equal(delayed.code, "AUTO_FARM_DUE");
   assert.equal(delayed.changes.lastAuto, BASE_TIME + 100_000);
-  assert.equal(delayed.data.harvestCap, 1, "Delayed tick must still cap at a single automation cycle");
+  assert.equal(delayed.data.harvestCap, 2, "Delayed tick must still cap at a single automation cycle");
 
   // Traversal order: field plots 0..15 before greenhouse plots 0..3
   const sGh = makeFrozenState({ gh: { own: true, plots: Array.from({ length: 4 }, () => ({ crop: null, at: 0, dur: 0, wet: true })) } });
@@ -135,16 +134,15 @@ test("2. Auto-replant: field-before-GH, partial coins, invalid tool/crop, irriga
   const sLv1 = makeFrozenState({ up: { ...makeFrozenState().up, auto: 1 } });
   assert.equal(sched.runAutoReplant(sLv1, CATALOGS, { nowMs: BASE_TIME, rng: () => 0.5 }).code, "AUTO_REPLANT_DISABLED");
 
-  // Water or unknown crop -> rejected without RNG draws
+  // KF-UX.5A: Steward replanting uses independent steward.plantCrop (not state.tool).
   let draws = 0;
   const spy = () => { draws++; return 0.5; };
-  const sWater = makeFrozenState({ tool: "water", up: { ...makeFrozenState().up, auto: 2 } });
-  assert.equal(sched.runAutoReplant(sWater, CATALOGS, { nowMs: BASE_TIME, rng: spy }).code, "AUTO_REPLANT_INVALID_TOOL");
-  const sBadCrop = makeFrozenState({ tool: "missing_crop", up: { ...makeFrozenState().up, auto: 2 } });
-  assert.equal(sched.runAutoReplant(sBadCrop, CATALOGS, { nowMs: BASE_TIME, rng: spy }).code, "AUTO_REPLANT_INVALID_TOOL");
+  const sPaused = makeFrozenState({ steward: { plantCrop: "none", minCoins: 0 }, up: { ...makeFrozenState().up, auto: 2 } });
+  assert.equal(sched.runAutoReplant(sPaused, CATALOGS, { nowMs: BASE_TIME, rng: spy }).code, "AUTO_REPLANT_PAUSED");
+  const sBadCrop = makeFrozenState({ steward: { plantCrop: "missing_crop", fieldPlan:[["missing_crop",1]], minCoins: 0 }, up: { ...makeFrozenState().up, auto: 2 } });
+  assert.equal(sched.runAutoReplant(sBadCrop, CATALOGS, { nowMs: BASE_TIME, rng: spy }).code, "AUTO_REPLANT_INVALID_CROP");
   assert.equal(draws, 0);
 
-  // Level 3 (plantCap=4): 2 empty field plots (plots 1 & 3), GH owned with 4 empty plots, 15 coins (wheat cost 5 -> max 3 plots)
   const plots = Array.from({ length: 16 }, (_, i) => ({
     open: i < 4,
     crop: i === 0 || i === 2 ? "carrot" : null,
@@ -154,10 +152,11 @@ test("2. Auto-replant: field-before-GH, partial coins, invalid tool/crop, irriga
   }));
   const sPartial = makeFrozenState({
     coins: 15,
-    tool: "wheat",
+    tool: "water",
+    steward: { plantCrop: "wheat", fieldPlan:[["wheat",4]], plantGreenhouse:true, collectEggs: true, collectMilk: true, collectHoney: true, autoWater: true, minCoins: 0 },
     plots,
     gh: { own: true, plots: Array.from({ length: 4 }, () => ({ crop: null, at: 0, dur: 0, wet: true })) },
-    up: { ...makeFrozenState().up, auto: 3, irrig: 2 } // 50% irrigation
+    up: { ...makeFrozenState().up, auto: 3, irrig: 2 }
   });
   const rolls = [0.2, 0.8]; // plot 1 wet, plot 3 dry; GH plot 0 consumes 0 RNG draws
   let rIdx = 0;
@@ -361,7 +360,8 @@ test("7. Live app: auto-harvest triggers harvest quest + Lv10 evolution, followe
     const S = g.kf.getState();
     S.xp = rules.levelThreshold(10) - 5;
     S.coins = 50;
-    S.up.auto = 2; // harvestCap=2, plantCap=2, iv=4000
+    S.up.auto = 2; // harvestCap=4, plantCap=4, iv=2000
+    S.steward = {fieldPlan:[["wheat",4]]};
     S.up.call = 1;
     S.autoOn = true;
     S.tool = "wheat";

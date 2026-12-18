@@ -1,6 +1,7 @@
 // Küçük Çiftlik — Pure Save State, Migration, Encoding & Catalog Reconstruction (KF-02C.3)
 // Zero DOM, window, localStorage, Web Audio, Date.now(), Math.random(), timers, or input mutation.
 import * as rules from "./rules.mjs";
+import { normalizeFieldPlan } from "./scheduler-actions.mjs";
 
 export const SAVE_STORAGE_KEY = "ciftlik-v1";
 export const SAVE_SCHEMA_VERSION = 2;
@@ -35,6 +36,17 @@ const DEFAULT_STATS = Object.freeze({
 const DEFAULT_ACH_TIER = Object.freeze({
   lvl: 0, harv: 0, craft: 0, deal: 0, earn: 0, evo: 0
 });
+
+export const DEFAULT_STEWARD_CONFIG = Object.freeze({
+  plantCrop: "wheat",
+  collectEggs: true,
+  collectMilk: true,
+  collectHoney: true,
+  autoWater: true,
+  minCoins: 50
+});
+
+const VALID_STEWARD_KEYS = new Set([...Object.keys(DEFAULT_STEWARD_CONFIG), "fieldPlan", "plantGreenhouse", "plantPaused"]);
 
 function hasOwn(obj, key) {
   return Boolean(obj && typeof key === "string" && Object.prototype.hasOwnProperty.call(obj, key));
@@ -660,8 +672,57 @@ export function validateAndMigrateSave(raw, catalogs, params) {
     lastSeen: cleanTs.lastSeen,
     lastPass: cleanTs.lastPass
   };
+  let cleanSteward = null;
+  if (raw.steward !== undefined && raw.steward !== null) {
+    if (!isPlainObject(raw.steward)) {
+      return { ok: false, error: "Kâhya ayar verisi geçersiz." };
+    }
+    const stKeys = Object.keys(raw.steward);
+    for (let i = 0; i < stKeys.length; i++) {
+      if (!VALID_STEWARD_KEYS.has(stKeys[i])) {
+        return { ok: false, error: "Kâhya ayar verisi geçersiz." };
+      }
+    }
+    const plantCropVal = raw.steward.plantCrop === undefined ? DEFAULT_STEWARD_CONFIG.plantCrop : raw.steward.plantCrop;
+    if (typeof plantCropVal !== "string" || (plantCropVal !== "none" && !hasOwn(tempCrops, plantCropVal))) {
+      return { ok: false, error: "Kâhya ekim ürünü geçersiz." };
+    }
+    const minCoinsVal = raw.steward.minCoins === undefined ? DEFAULT_STEWARD_CONFIG.minCoins : raw.steward.minCoins;
+    if (!isFiniteInt(minCoinsVal, 0, 1e12)) {
+      return { ok: false, error: "Kâhya minimum bakiye değeri geçersiz." };
+    }
+    const sBools = {};
+    for (const bk of ["collectEggs", "collectMilk", "collectHoney", "autoWater"]) {
+      if (raw.steward[bk] === undefined) sBools[bk] = DEFAULT_STEWARD_CONFIG[bk];
+      else if (typeof raw.steward[bk] === "boolean") sBools[bk] = raw.steward[bk];
+      else return { ok: false, error: `Kâhya ayar değeri (${bk}) geçersiz.` };
+    }
+    cleanSteward = {
+      plantCrop: plantCropVal,
+      collectEggs: sBools.collectEggs,
+      collectMilk: sBools.collectMilk,
+      collectHoney: sBools.collectHoney,
+      autoWater: sBools.autoWater,
+      minCoins: minCoinsVal
+    };
+    if (hasOwn(raw.steward, "fieldPlan")) {
+      const plan = normalizeFieldPlan(raw.steward.fieldPlan, tempCrops);
+      if (!plan) return { ok: false, error: "Kâhya tarla planı geçersiz." };
+      cleanSteward.fieldPlan = plan;
+    }
+    if (hasOwn(raw.steward, "plantGreenhouse")) {
+      if (typeof raw.steward.plantGreenhouse !== "boolean") return { ok: false, error: "Kâhya sera tercihi geçersiz." };
+      cleanSteward.plantGreenhouse = raw.steward.plantGreenhouse;
+    }
+    if (hasOwn(raw.steward, "plantPaused")) {
+      if (typeof raw.steward.plantPaused !== "boolean") return { ok: false, error: "Kâhya ekim tercihi geçersiz." };
+      cleanSteward.plantPaused = raw.steward.plantPaused;
+    }
+  }
+
   if (cleanEv) state.ev = cleanEv;
   if (cleanCrow) state.crow = cleanCrow;
+  if (cleanSteward) state.steward = cleanSteward;
 
   return { ok: true, state, migratedFrom };
 }

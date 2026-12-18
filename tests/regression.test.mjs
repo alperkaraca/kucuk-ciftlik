@@ -214,6 +214,9 @@ test("6. Upgrades and automatic farming (Kâhya)", () => {
     g.kf.api.buyUp("auto");
     assert.equal(S.up.auto, 2);
 
+    assert.deepEqual(Array.from(S.steward.fieldPlan), []);
+    assert.equal(g.kf.api.updateStewardConfig({fieldPlan:[["wheat",2]]}).ok,true);
+
     // Plant ripe wheat on plot 0 & leave plot 1 empty
     S.tool = "wheat";
     S.plots[0] = { open: true, crop: "wheat", at: g.now - 20_000, dur: 8_000, wet: false };
@@ -225,7 +228,8 @@ test("6. Upgrades and automatic farming (Kâhya)", () => {
     g.kf.api.tick();
     assert.ok(S.inv.wheat >= 1, "Auto-harvester should collect ripe crop");
     assert.equal(S.plots[0].crop, "wheat", "Auto level 2+ should replant harvested plot");
-    assert.equal(S.plots[1].crop, "wheat", "Auto level 2+ should plant empty open plot");
+    assert.equal(S.plots[1].crop, "wheat", "Auto level 2+ should plant empty assigned plot");
+    assert.equal(S.plots[2].crop, null, "Manual plot stays empty");
   } finally {
     g.dispose();
   }

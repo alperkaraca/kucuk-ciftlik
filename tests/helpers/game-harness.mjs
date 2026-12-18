@@ -256,7 +256,7 @@ class FakeDocument {
       "lv", "xpi", "xpt", "seasonPill", "seaE", "seaN", "seaT",
       "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "closeGuide",
       "tfAll", "tfTop", "tfHot", "tools",
-      "quickbar", "qHarvest", "qPlant", "qWater", "qAuto",
+      "quickbar", "qHarvest", "qPlant", "qWater", "qAuto", "stewardPanel", "stewardLevel", "stewardToggle", "stewardExpand", "stewardPlantPause", "stewardStatus", "stewardBody", "stewardCrop", "stewardCropHint", "stewardMinCoins", "stewardEgg", "stewardMilk", "stewardHoney", "stewardWater", "stewardTierNote", "stewardSummary", "stewardFieldPlan", "stewardFieldCounts", "stewardPlanDetails", "stewardPlanCrop", "stewardPlanCount", "stewardPlanApply", "stewardPlanClear", "stewardPlanMessage", "stewardGreenhouse", "stewardCropLabel",
       "workspaceGrid", "farmColumn", "panelColumn", "farmStage", "field", "ghWrap", "msg",
       "bdgMarket", "bdgWork", "bdgQuests", "bdgShop",
       "sell1", "sellAll", "inv", "farmers",

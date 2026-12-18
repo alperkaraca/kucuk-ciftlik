@@ -205,6 +205,41 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
 .qbtn:active:not(:disabled){transform:scale(.97)}
 .qbtn:disabled{opacity:.44;cursor:not-allowed;box-shadow:none}
 
+.steward-panel{
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  border:2px solid var(--line);border-radius:16px;padding:10px 11px;
+  margin-bottom:10px;box-shadow:0 4px 12px var(--shadow);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.steward-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.steward-title{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9rem}
+.steward-lv{
+  padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:600;
+  background:color-mix(in srgb,var(--accent) 18%,var(--panel2));color:var(--ink);
+}
+.steward-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.steward-pill{
+  border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:10px;padding:4px 9px;min-height:32px;font:inherit;font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:border-color .15s,background .15s,color .15s;
+}
+.steward-pill[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.steward-pill:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
+.steward-status{margin:6px 0 0;font-size:.78rem;color:var(--muted);line-height:1.3}
+.steward-body{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);display:grid;gap:8px}
+.steward-body[hidden]{display:none}
+.steward-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.steward-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.steward-field label{font-size:.74rem;color:var(--muted);font-weight:600}
+.steward-select,.steward-input{
+  width:100%;min-width:0;min-height:36px;padding:5px 8px;border-radius:10px;
+  border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+  font:inherit;font-size:.82rem;
+}
+.steward-select:disabled,.steward-input:disabled{opacity:.55;cursor:not-allowed}
+.steward-toggles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.steward-note{font-size:.72rem;color:var(--muted)}
+
 .tool-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .tool-head .hint{font-weight:600;color:var(--ink);font-size:.85rem}
 .hot-bar{
@@ -599,7 +634,7 @@ h2{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:-.01em}
 #recipes{max-height:420px;overflow-y:auto;padding-right:2px}
 #achs{max-height:380px;overflow-y:auto;padding-right:2px}
 
-button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
   outline:3px solid var(--accent);outline-offset:2px;
 }
 .modal-row{flex-wrap:wrap}
@@ -643,6 +678,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
   .npc-art{width:44px;height:44px}
   .inv{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
   .panel-surface{padding:10px}
+  .steward-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:360px){
   body{padding:10px 8px 24px}
@@ -823,6 +859,62 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
         <button class="qbtn" id="qWater">💧 Hepsini Sula</button>
         <button class="qbtn" id="qAuto" aria-pressed="true" style="display:none">🤖 Kâhya: Açık</button>
       </div>
+
+      <section class="steward-panel" id="stewardPanel" aria-label="Çiftlik Kâhyası Ayarları" style="display:none">
+        <div class="steward-head">
+          <div class="steward-title">
+            <span>🤖 Çiftlik Kâhyası</span>
+            <span class="steward-lv" id="stewardLevel">Sv 1</span>
+          </div>
+          <div class="steward-actions">
+            <button class="steward-pill" id="stewardToggle" aria-pressed="true">Açık</button>
+            <button class="steward-pill" id="stewardPlantPause" aria-pressed="false">Ekimi duraklat</button>
+            <button class="steward-pill" id="stewardExpand" aria-expanded="false" aria-controls="stewardBody">Ayarlar ▾</button>
+          </div>
+        </div>
+        <p class="steward-status" id="stewardSummary"></p>
+        <p class="steward-status" id="stewardStatus" aria-live="polite">Aktif — çiftlik izleniyor.</p>
+        <div class="steward-body" id="stewardBody" hidden>
+          <div id="stewardFieldPlan" hidden>
+            <p class="steward-status" id="stewardFieldCounts"></p>
+            <p class="steward-note" id="stewardPlanDetails"></p>
+            <p class="steward-note">Kâhya, açık tarlalara soldan sağa ve yukarıdan aşağıya sırayla ekim yapar. Yeni plan, mevcut ekinler hasat edildikçe devreye girer.</p>
+            <div class="steward-grid">
+              <label class="steward-field">Tarla ürünü
+                <select class="steward-select" id="stewardPlanCrop"></select>
+              </label>
+              <label class="steward-field">Ayrılan tarla sayısı
+                <input class="steward-input" id="stewardPlanCount" type="number" min="0" step="1" value="0">
+              </label>
+            </div>
+            <div class="steward-toggles">
+              <button class="steward-pill" id="stewardPlanApply">Kotayı kaydet</button>
+              <button class="steward-pill" id="stewardPlanClear">Tarla ekimini kapat</button>
+            </div>
+            <p class="steward-status" id="stewardPlanMessage" role="status"></p>
+          </div>
+          <div class="steward-grid">
+            <div class="steward-field">
+              <label id="stewardCropLabel" for="stewardCrop">Otomatik Ekim Ürünü</label>
+              <select class="steward-select" id="stewardCrop" aria-label="Kâhya otomatik ekim ürünü"></select>
+              <span class="steward-note" id="stewardCropHint"></span>
+              <button class="steward-pill" id="stewardGreenhouse" aria-pressed="false">Seraya otomatik ekim</button>
+            </div>
+            <div class="steward-field">
+              <label for="stewardMinCoins">Kenarda kalacak para (🪙)</label>
+              <input class="steward-input" id="stewardMinCoins" type="number" min="0" max="1000000000000" step="1" value="50" aria-label="Kenarda kalacak para">
+              <span class="steward-note">Kâhya tohum alırken bu paraya dokunmaz. Para yetmezse ekime ara verir, hasada devam eder. Sınır istemiyorsan 0 yaz.</span>
+            </div>
+          </div>
+          <div class="steward-toggles" role="group" aria-label="Kâhya görev tercihleri">
+            <button class="steward-pill" id="stewardEgg" aria-pressed="true">🥚 Yumurta</button>
+            <button class="steward-pill" id="stewardMilk" aria-pressed="true">🥛 Süt</button>
+            <button class="steward-pill" id="stewardHoney" aria-pressed="true">🍯 Bal</button>
+            <button class="steward-pill" id="stewardWater" aria-pressed="true">💧 Oto Sulama</button>
+          </div>
+          <span class="steward-note" id="stewardTierNote"></span>
+        </div>
+      </section>
 
       <div class="farm-stage" id="farmStage"><div class="fence-rail" aria-hidden="true"></div><div class="field" id="field"></div></div>
       <div class="gh-wrap" id="ghWrap"></div>
@@ -1058,7 +1150,7 @@ const UP={
   coop:{n:"Kümes & Ahır",e:"🏠",d:"Tavuk, inek ve arı birikme kapasitesini kademe başına +3 artırır",max:5,base:350,lv:2},
   irrig:{n:"Sulama Sistemi",e:"🚿",d:"Ekilen ürün kademe başına %25 ihtimalle sulanmış başlar",max:3,base:500,lv:3},
   barn:{n:"Ambar",e:"🧺",d:"Çift hasat şansı +%6",max:4,base:700,lv:4},
-  auto:{n:"Çiftlik Kâhyası",e:"🤖",d:"Olgun ekinleri otomatik toplar; Sv 2+ seçili tohumu yeniden eker",max:3,base:1000,lv:4},
+  auto:{n:"Çiftlik Kâhyası",e:"🤖",d:"Sv 1 hasat+yumurta, Sv 2 bağımsız ekim+hayvanlar, Sv 3 oto sulama ekler",max:3,base:1000,lv:4},
   stand:{n:"Pazar Tezgâhı",e:"🛒",d:"Tarla ürünü pazar fiyatı +%8",max:3,base:900,lv:5},
   care:{n:"Hayvan Bakımı",e:"🐾",d:"Tavuk, inek ve arılar %12 daha hızlı üretir",max:4,base:1200,lv:6},
   craft:{n:"Usta Şef",e:"👨‍🍳",d:"İşlenmiş ürün pazar satışı +%10",max:4,base:1800,lv:7},
@@ -1369,6 +1461,7 @@ function applyActionChanges(ch){
   if(ch.appendFarmer)S.farmers.push(ch.appendFarmer);
   if(ch.nextBulk!==undefined)S.nextBulk=ch.nextBulk;
   if(ch.next!==undefined)S.next=ch.next;
+  if(ch.steward)S.steward={...ch.steward};
 }
 
 function fmtNum(n){
@@ -1705,7 +1798,74 @@ $("qPlant").onclick=()=>{
   if(cnt){sfx.plant();fx.trigger("plant",field);say(`${c.e} ${cnt} boş tarlaya ${c.n} ekildi.`);render();save()}
   else say(S.coins<c.cost?`${c.n} için yeterli altın yok.`:"Boş açık tarla kalmadı.");
 };
-$("qAuto").onclick=()=>{S.autoOn=!S.autoOn;render();save()};
+function toggleStewardOn(){lastStewardCycle=null;S.autoOn=!S.autoOn;stewardSig="";render();save()}
+$("qAuto").onclick=toggleStewardOn;
+if($("stewardToggle"))$("stewardToggle").onclick=toggleStewardOn;
+if($("stewardExpand"))$("stewardExpand").onclick=()=>{stewardExpanded=!stewardExpanded;stewardSig="";renderSteward()};
+if($("stewardCrop"))$("stewardCrop").onchange=e=>{updateStewardConfig({plantCrop:e.target.value})};
+function showStewardQuota(){
+  const plan=schedulerActions.getStewardConfig(S).fieldPlan ?? [];
+  const key=$("stewardPlanCrop").value;
+  const input=$("stewardPlanCount");
+  input.value=String(plan.find(([crop])=>crop===key)?.[1] ?? 0);
+  input._stewardSavedQuota=input.value;
+}
+$("stewardPlanCrop").onchange=showStewardQuota;
+$("stewardPlanApply").onclick=()=>{
+  const cfg=schedulerActions.getStewardConfig(S);
+  const key=$("stewardPlanCrop").value;
+  const raw=$("stewardPlanCount").value.trim();
+  const count=Number(raw);
+  const plan=(cfg.fieldPlan ?? []).filter(([crop])=>crop!==key);
+  if(raw && Number.isInteger(count) && count>=0){
+    const previousIndex=cfg.fieldPlan?.findIndex(([crop])=>crop===key) ?? -1;
+    if(count)plan.splice(previousIndex<0?plan.length:previousIndex,0,[key,count]);
+    if(updateStewardConfig({fieldPlan:plan,plantGreenhouse:cfg.plantGreenhouse}).ok){
+      showStewardQuota();
+      $("stewardPlanMessage").textContent="Tarla planı kaydedildi.";
+      return;
+    }
+  }
+  $("stewardPlanMessage").textContent="Açık tarla sayısını aşmayan bir tam sayı gir. Bir ürünü plandan çıkarmak için 0 yaz.";
+};
+$("stewardPlanClear").onclick=()=>{
+  const cfg=schedulerActions.getStewardConfig(S);
+  updateStewardConfig({fieldPlan:[],plantGreenhouse:cfg.plantGreenhouse});
+  showStewardQuota();
+  $("stewardPlanMessage").textContent="Tarlalarda otomatik ekim kapalı.";
+};
+$("stewardPlantPause").onclick=()=>{
+  const cfg=schedulerActions.getStewardConfig(S);
+  updateStewardConfig({plantPaused:!cfg.plantPaused});
+};
+$("stewardGreenhouse").onclick=()=>{
+  const cfg=schedulerActions.getStewardConfig(S);
+  updateStewardConfig({plantGreenhouse:!(cfg.plantGreenhouse)});
+};
+if($("stewardMinCoins"))$("stewardMinCoins").onchange=e=>{
+  const raw=e.target.value.trim();
+  if(raw)updateStewardConfig({minCoins:Number(raw)});
+  e.target.value=String(schedulerActions.getStewardConfig(S).minCoins);
+};
+if($("stewardEgg"))$("stewardEgg").onclick=()=>{
+  const cur=schedulerActions.getStewardConfig(S).collectEggs;
+  updateStewardConfig({collectEggs:!cur});
+};
+if($("stewardMilk"))$("stewardMilk").onclick=()=>{
+  if((S.up.auto||0)<2)return;
+  const cur=schedulerActions.getStewardConfig(S).collectMilk;
+  updateStewardConfig({collectMilk:!cur});
+};
+if($("stewardHoney"))$("stewardHoney").onclick=()=>{
+  if((S.up.auto||0)<2)return;
+  const cur=schedulerActions.getStewardConfig(S).collectHoney;
+  updateStewardConfig({collectHoney:!cur});
+};
+if($("stewardWater"))$("stewardWater").onclick=()=>{
+  if((S.up.auto||0)<3)return;
+  const cur=schedulerActions.getStewardConfig(S).autoWater;
+  updateStewardConfig({autoWater:!cur});
+};
 $("qWater").onclick=()=>{
   const now=Date.now();let cnt=0;
   for(let i=0;i<S.plots.length;i++){
@@ -1956,6 +2116,11 @@ function buyUp(k){
   const res=actions.buyUpgrade(S,getActionCatalogs(),{upgradeKey:k});
   if(!res.ok)return;
   applyActionChanges(res.changes);
+  if(k==="auto"){
+    if(!S.steward?.fieldPlan)S.steward={...S.steward,fieldPlan:[],plantGreenhouse:false};
+    stewardExpanded=true;
+    stewardSig="";
+  }
   sfx.coin();say(`${UP[k].e} ${UP[k].n} yükseltildi: seviye ${S.up[k]}.`);render();save();
 }
 
@@ -2109,6 +2274,143 @@ function renderBadges(){
   const bS=$("bdgShop");bS.textContent=buyableUp;bS.classList.toggle("on",buyableUp>0);
 }
 
+let stewardSig="",stewardExpanded=false,lastStewardCycle=null;
+function updateStewardConfig(patch){
+  const res=schedulerActions.updateStewardConfig(S,getActionCatalogs(),patch);
+  if(!res.ok)return res;
+  applyActionChanges(res.changes);
+  lastStewardCycle=null;
+  stewardSig="";
+  render();
+  save();
+  return res;
+}
+function renderSteward(){
+  const panel=$("stewardPanel");
+  if(!panel)return;
+  const autoLv=S.up.auto||0;
+  if(autoLv<=0){
+    panel.style.display="none";
+    return;
+  }
+  panel.style.display="block";
+  const cfg=schedulerActions.getStewardConfig(S);
+  const tier=schedulerActions.getAutoFarmConfig(autoLv);
+  const L=lvl();
+  const unlockedCrops=Object.keys(CROPS).filter(k=>lvReq(k)<=L);
+  const statusInfo=schedulerActions.formatStewardStatus(S,getActionCatalogs(),lastStewardCycle);
+  const open=S.plots.filter(plot=>plot.open).length;
+  const sigKey=JSON.stringify([autoLv,S.autoOn,stewardExpanded,cfg,open,unlockedCrops,statusInfo.text]);
+  if(sigKey===stewardSig)return;
+  stewardSig=sigKey;
+
+  if($("stewardLevel"))$("stewardLevel").textContent=`Sv ${autoLv}`;
+  const tBtn=$("stewardToggle");
+  if(tBtn){
+    tBtn.textContent=S.autoOn?"Açık":"Kapalı";
+    tBtn.setAttribute("aria-pressed",S.autoOn?"true":"false");
+  }
+  const exBtn=$("stewardExpand");
+  const bodyEl=$("stewardBody");
+  if(exBtn){
+    exBtn.textContent=stewardExpanded?"Ayarları gizle ▴":"Kâhya ayarları ▾";
+    exBtn.setAttribute("aria-expanded",stewardExpanded?"true":"false");
+  }
+  if(bodyEl){
+    if(stewardExpanded)bodyEl.removeAttribute("hidden");
+    else bodyEl.setAttribute("hidden","");
+  }
+  if($("stewardStatus"))$("stewardStatus").textContent=statusInfo.text;
+
+  const quota=cfg.fieldPlan.reduce((sum,[,count])=>sum+count,0);
+  const assigned=Math.min(open,quota);
+  const planDetails=cfg.fieldPlan?.map(([key,count])=>`${CROPS[key]?.n ?? key} × ${count}`).join(" · ");
+  $("stewardSummary").textContent=autoLv<2
+    ?`${open} açık tarla · Otomatik ekim Sv 2'de açılır`
+    :`${assigned}/${open} tarla otomatik ekim · ${open-assigned} manuel`+(cfg.plantPaused?" · Ekim duraklatıldı":"")+
+      (assigned ? ` · ${planDetails || CROPS[cfg.plantCrop]?.n || cfg.plantCrop}` : "");
+  $("stewardFieldPlan").hidden=autoLv<2;
+  const pause=$("stewardPlantPause");
+  pause.disabled=autoLv<2;
+  pause.textContent=cfg.plantPaused?"Ekime devam et":"Ekimi duraklat";
+  pause.setAttribute("aria-pressed",String(cfg.plantPaused));
+  $("stewardFieldCounts").textContent=`${open} açık tarla · ${assigned} otomatik · ${open-assigned} manuel`;
+  $("stewardPlanDetails").textContent=(planDetails || "Kota belirleyene kadar tarlalara otomatik ekim yapılmaz.")+(quota>open?" Planın açık tarlalara sığan kısmı uygulanır.":"");
+  const planSelect=$("stewardPlanCrop");
+  const planOptions=unlockedCrops.map(key=>`<option value="${escHtml(key)}">${escHtml(CROPS[key].n)}</option>`).join("");
+  if(planSelect._stewardOptions!==planOptions){
+    const previous=planSelect.value;
+    planSelect.innerHTML=planOptions;
+    planSelect._stewardOptions=planOptions;
+    planSelect.value=unlockedCrops.includes(previous)?previous:(unlockedCrops[0] ?? "");
+    showStewardQuota();
+  }
+  const savedQuota=cfg.fieldPlan?.find(([key])=>key===planSelect.value)?.[1] ?? 0;
+  const quotaInput=$("stewardPlanCount");
+  if(quotaInput._stewardSavedQuota!==String(savedQuota)){
+    quotaInput.value=String(savedQuota);
+    quotaInput._stewardSavedQuota=quotaInput.value;
+  }
+  $("stewardPlanCount").max=String(open);
+  const greenhouse=$("stewardGreenhouse");
+  greenhouse.disabled=autoLv<2;
+  greenhouse.setAttribute("aria-pressed",String(autoLv>=2 && (cfg.plantGreenhouse)));
+  $("stewardCropLabel").textContent="Seraya ekilecek ürün";
+
+  const sel=$("stewardCrop");
+  if(sel){
+    const opts=[`<option value="none">Ekim Yapma (Kapalı)</option>`].concat(
+      unlockedCrops.map(k=>`<option value="${escHtml(k)}">${escHtml(CROPS[k].e)} ${escHtml(CROPS[k].n)} (🪙${fmtNum(CROPS[k].cost)})</option>`)
+    );
+    if(cfg.plantCrop!=="none"&&!unlockedCrops.includes(cfg.plantCrop)){
+      const label=CROPS[cfg.plantCrop]?`${CROPS[cfg.plantCrop].n} (Kilitli · Sv ${lvReq(cfg.plantCrop)})`:"Geçersiz mahsul";
+      opts.push(`<option value="${escHtml(cfg.plantCrop)}" disabled>${escHtml(label)}</option>`);
+    }
+    const markup=opts.join("");
+    if(sel._stewardOptions!==markup){sel.innerHTML=markup;sel._stewardOptions=markup}
+    sel.value=cfg.plantCrop;
+    sel.disabled=autoLv<2;
+  }
+  if($("stewardCropHint")){
+    $("stewardCropHint").textContent=autoLv<2
+      ?"Sv 2 ile otomatik ekim açılır."
+      :`Tur başına en fazla ${tier.plantCap} tarla (araçtan bağımsız).`;
+  }
+  const minEl=$("stewardMinCoins");
+  if(minEl){
+    if(document.activeElement!==minEl)minEl.value=String(cfg.minCoins);
+    minEl.disabled=autoLv<2;
+  }
+
+  const eggBtn=$("stewardEgg");
+  if(eggBtn){
+    eggBtn.setAttribute("aria-pressed",cfg.collectEggs?"true":"false");
+    eggBtn.disabled=false;
+  }
+  const milkBtn=$("stewardMilk");
+  if(milkBtn){
+    milkBtn.setAttribute("aria-pressed",autoLv>=2&&cfg.collectMilk?"true":"false");
+    milkBtn.disabled=autoLv<2;
+    milkBtn.textContent=autoLv<2?"🔒 Süt (Sv 2)":"🥛 Süt";
+  }
+  const honeyBtn=$("stewardHoney");
+  if(honeyBtn){
+    honeyBtn.setAttribute("aria-pressed",autoLv>=2&&cfg.collectHoney?"true":"false");
+    honeyBtn.disabled=autoLv<2;
+    honeyBtn.textContent=autoLv<2?"🔒 Bal (Sv 2)":"🍯 Bal";
+  }
+  const waterBtn=$("stewardWater");
+  if(waterBtn){
+    waterBtn.setAttribute("aria-pressed",autoLv>=3&&cfg.autoWater?"true":"false");
+    waterBtn.disabled=autoLv<3;
+    waterBtn.textContent=autoLv<3?"🔒 Oto Sulama (Sv 3)":"💧 Oto Sulama";
+  }
+  if($("stewardTierNote")){
+    const ivSec=(tier.intervalMs/1000).toFixed(1).replace(".0","").replace(".",",");
+    $("stewardTierNote").textContent=`Kapasite: ${ivSec} sn aralık · ${tier.harvestCap} hasat · ${tier.plantCap} ekim · ${tier.waterCap} sulama`;
+  }
+}
+
 function render(){
   const now=Date.now();
   $("coins").textContent=S.coins.toLocaleString("tr-TR");
@@ -2253,7 +2555,7 @@ function render(){
     $("guideTxt").textContent="💡 "+step;
   }
 
-  // Auto-harvester button
+  // Auto-harvester button & Steward panel
   const hasAuto=S.up.auto>0;
   $("qAuto").style.display=hasAuto?"flex":"none";
   $("quickbar").classList.toggle("has-auto",hasAuto);
@@ -2262,6 +2564,7 @@ function render(){
     $("qAuto").classList.toggle("auto-on",S.autoOn);
     $("qAuto").setAttribute("aria-pressed",S.autoOn?"true":"false");
   }
+  renderSteward();
 
   $("qHarvest").disabled=ripeCnt===0;
   const selCrop=S.tool!=="water"?CROPS[S.tool]:null;
@@ -2282,15 +2585,41 @@ function tick(){
   const autoCycle=schedulerActions.beginAutoFarmCycle(S,{nowMs:now});
   if(autoCycle.ok&&autoCycle.changes){
     applyActionChanges(autoCycle.changes);
-    let cap=autoCycle.data.harvestCap,did=false;
+    let cap=autoCycle.data.harvestCap,harvestedCount=0,did=false;
     const targets=schedulerActions.listAutoHarvestCandidates(S);
     for(let i=0;i<targets.length&&cap>0;i++){
       const target=targets[i];
       const harvested=target.isGreenhouse?harvestGh(target.index,false):harvestOne(target.index,false);
-      if(harvested){cap--;did=true}
+      if(harvested){cap--;harvestedCount++;did=true}
+    }
+    const waterRes=schedulerActions.runAutoWater(S,{nowMs:now});
+    let wateredCount=0;
+    if(waterRes.ok&&waterRes.changes){
+      applyActionChanges(waterRes.changes);
+      wateredCount=waterRes.data.wateredCount;
+      did=true;
     }
     const replantRes=schedulerActions.runAutoReplant(S,getActionCatalogs(),{nowMs:now,rng:Math.random});
-    if(replantRes.ok&&replantRes.changes){applyActionChanges(replantRes.changes);did=true}
+    let plantedCount=0;
+    if(replantRes.ok&&replantRes.changes){
+      applyActionChanges(replantRes.changes);
+      plantedCount=replantRes.data.plantedCount;
+      did=true;
+    }
+    const animalRes=schedulerActions.runAutoCollectAnimals(S,{nowMs:now});
+    let animalsCount=0;
+    if(animalRes.ok&&animalRes.changes){
+      applyActionChanges(animalRes.changes);
+      animalsCount=animalRes.data.collectedTotal;
+      did=true;
+    }
+    lastStewardCycle={
+      harvested:harvestedCount,
+      watered:wateredCount,
+      planted:plantedCount,
+      animals:animalsCount,
+      replantCode:replantRes.ok?replantRes.code:null
+    };
     if(did){checkAchs();save()}
   }
   if(schedulerActions.isBulkOrderDue(S,{nowMs:now})){
@@ -2431,7 +2760,8 @@ function importSaveCode(rawInput){
   setRecFilter(S.recFilter||"all",false);
   setSellMode(S.sellMode||"all",false);
   switchTab(S.tab||"market",false);
-  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
+  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
+  lastStewardCycle=null;
   render();
   const saved=save({force:true,label:"Kayıt içe aktarma"});
   if(!saved.ok){
@@ -2480,7 +2810,9 @@ function performFullReset(){
   setRecFilter("all",false);
   setSellMode("all",false);
   switchTab("market",false);
-  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig="";
+  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
+  lastStewardCycle=null;
+  stewardExpanded=false;
   resetArm=false;
   $("btnReset").textContent="Oyunu Sıfırla";
   modalCtrl.closeModal("settingsModal",{restoreFocus:false});
@@ -2593,7 +2925,7 @@ window.__KF__={
     exportSaveCode,importSaveCode,performFullReset,escHtml,
     clickPlot,clickGh,harvestOne,harvestGh,buyUp,craft,sellTo,sellMarket,sellProd,
     landClick,evolve,dailyStatus,tick,render,lvl,T,pct,rollHot,spawnFarmer,spawnBulk,
-    checkAchs,addXp,switchTab,setSellMode,setToolFilter,setRecFilter,
+    checkAchs,addXp,switchTab,setSellMode,setToolFilter,setRecFilter,updateStewardConfig,
     stopLoop:()=>{if(loopId){clearInterval(loopId);loopId=null}audio.destroy();fx.destroy();modalCtrl.destroy()}
   }
 };

@@ -1,55 +1,44 @@
-# Küçük Çiftlik — Architecture (KF-UX.3 Closed → KF-UX.4 Cozy HUD, Panel Hierarchy & Tactile Polish)
+# Küçük Çiftlik — Architecture (KF-UX.4 Closed → KF-UX.5A Smart Farm Automation & Reliable Steward)
 
 ## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 13 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/farm-art.mjs`, `src/ui/farm-music.mjs`, `src/ui/farm-audio.mjs`, `src/ui/farm-world-art.mjs`, `src/ui/farm-hud.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, CDN asset dependency, paid API, or runtime npm package is required.
-
-### Layered Dependency Diagram
-
-```text
-+--------------------------------------------------------------------------------------------------------+
-|  Presentation & Application Shell: index.html                                                          |
-|  - Classic <script>: window.__KF_INIT_APP__(rules, actions, econ, prog, world, sched,                  |
-|                                             saveState, storageAdapter, farmArt,                        |
-|                                             farmAudio, farmMusic, farmWorldArt, farmHud)               |
-|  - Native <script type="module">: imports all 13 production ES modules                                 |
-|  - Responsive workspace (.workspace-grid): 2-column desktop (>=1024px) / 1-column mobile (<1024px)     |
-|  - Cozy HUD bar, WAI-ARIA tablist, keyboard navigation, accessible modal focus & Escape lifecycle      |
-+--------------------------------------------------------------------------------------------------------+
-        |                                         |                                       |
-        v                                         v                                       v
-+----------------------------------+  +------------------------------------+  +------------------------+
-| Presentation Layer (src/ui/)     |  | Pure Core Layer (KF-02 — Frozen)   |  | Adapter Layer          |
-| - farm-art.mjs       (KF-UX.1)   |  | - rules.mjs                        |  | src/adapters/          |
-| - farm-music.mjs     (KF-UX.2)   |  | - actions.mjs                      |  | storage-adapter.mjs    |
-| - farm-audio.mjs     (KF-UX.2)   |  | - economy-actions.mjs              |  | (KF-02C.3 — Frozen)    |
-| - farm-world-art.mjs (KF-UX.3)   |  | - progression-actions.mjs          |  +------------------------+
-| - farm-hud.mjs       (KF-UX.4)   |  | - world-actions.mjs                |
-|   -> layout profiles, ARIA tab   |  | - scheduler-actions.mjs            |
-|      keyboard nav, modal a11y    |  | - save-state.mjs                   |
-+----------------------------------+  +------------------------------------+
-```
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 13 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, CDN dependency, or runtime npm package is required.
 
 ---
 
-## 2. KF-UX.4 Cozy HUD, Responsive Layout & Accessibility (`src/ui/farm-hud.mjs`)
+## 2. KF-UX.5A Reliable Steward Automation (`src/core/scheduler-actions.mjs` & `src/core/save-state.mjs`)
 
-### Responsive Workspace Strategy (320px → 1440px)
-- **Single Source DOM:** Zero duplicated controls or element IDs. All existing IDs (`#field`, `#tools`, `#quickbar`, `#inv`, `#farmers`, `#recipes`, `#quests`, `#shop`, etc.) remain unique.
-- **No Horizontal Overflow Masking:** Removed `overflow-x: hidden` from `body`; every grid track uses `minmax(0, ...)` and responsive typography/spacing so `documentElement.scrollWidth <= window.innerWidth` holds genuinely at `320`, `390`, `430`, `768`, `1024`, `1280`, and `1440px`.
-- **Desktop Two-Column Focus (`>= 1024px`, `1280px`, `1440px`):** `.workspace-grid` keeps the illustrated farm courtyard, seed dock (`.seed-dock` with 6-column `#tools` eliminating inner scrolling for base seeds), quickbar, greenhouse, and status message in the primary left `.farm-column`, while positioning sticky tabs and `.panel-surface` management panels in the right `.panel-column`.
-- **Tablet & Mobile Single-Column (`768px`, `430px`, `390px`, `320px`):** Preserves the natural top-to-bottom single-column flow with touch-friendly button heights, responsive quickbar (`.quickbar.has-auto`), and compact 320px card/slider spacing.
+### Upgraded Tier Capacities & 300 ms Game Loop Alignment
+| Kâhya Seviyesi | Hedef Aralık | 300 ms Döngüde Gerçekleşen Aralık | Hasat | Ekim | Sulama | Hayvansal Toplama |
+|---|---:|---:|---:|---:|---:|---|
+| Sv. 1 | `3000 ms` | `3000 ms` (10 tick) | 2 | 0 | 0 | Yumurta (`hen`) |
+| Sv. 2 | `2000 ms` | `2100 ms` (7 tick) | 4 | 4 | 0 | Yumurta, Süt, Bal |
+| Sv. 3 | `1500 ms` | `1500 ms` (5 tick) | 8 | 8 | 4 | Yumurta, Süt, Bal |
 
-### HUD Hierarchy & Accessibility
-- **Cozy HUD Strip (`header.hud-bar` + `.hud-status`):** Groups coins, daily bonus, audio toggles, and settings in a framed bar, followed by level/XP progress, seasonal pill, active world event banner, and hot-market banner.
-- **WAI-ARIA Tablist & Segmented Controls:** All 4 tabs expose `id="tabbtn-*"`, `aria-controls`, `aria-selected`, roving `tabindex` (`0` / `-1`), and `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard switching via `farmHud.resolveTabKeyTarget`; panels carry `role="tabpanel"`, `aria-labelledby`, and `hidden`. All segmented filters and toggles keep `aria-pressed` synchronized.
-- **Accessible Modal Lifecycle (`createModalA11yController`):** Manages `aria-hidden`, initial focus, `Tab`/`Shift+Tab` focus wrapping, `Escape` dismissal (including `welcomeModal` persistence), and focus restoration to the triggering button across all 4 modals.
-- **Zero Gameplay Impact:** `farm-hud.mjs` consumes zero `Math.random()`, zero `Date.now()`, and zero `localStorage`. All historical panel HTML contracts verified by `scripts/ux3-visual-parity.mjs` remain intact.
+> **300 ms Döngü Notu:** Oyun döngüsü sabit `300 ms` aralıklarla çalıştığından `2000 ms` eşiği ilk kez 7. tick'te (`2100 ms`) tetiklenir; `3000 ms` (10 tick) ve `1500 ms` (5 tick) tam katlardır.
+
+### Deterministic Cycle Order & Existing Rule Reuse
+Every eligible Steward cycle executes in strict deterministic order:
+1. **Harvest (`listAutoHarvestCandidates` → `harvestOne` / `harvestGh`):** Field plots `0..N-1` before greenhouse plots `0..3`, preserving quest, XP, evolution, confetti RNG, and luck ordering.
+2. **Auto-Water (`runAutoWater` — Sv. 3, `waterCap = 4`):** Reuses `actions.waterFieldPlot` on dry growing field plots **before** replanting. This preserves `UP.irrig` (Sulama Sistemi) value because newly planted dry crops wait one cycle for steward watering whereas `UP.irrig` waters immediately at planting time.
+3. **Independent Replant (`runAutoReplant` — Sv. 2+):** Uses explicit `state.steward.fieldPlan` crop quotas and a separate greenhouse opt-in with `plantCrop`, independently of `state.tool`. Enforces player crop-level unlock checks, `state.steward.minCoins` reserve protection (default `50`), and deterministic field-before-greenhouse traversal via `actions.plantFieldPlot` / `actions.plantGreenhousePlot`.
+4. **Animal Collection (`runAutoCollectAnimals`):** Reuses `actions.collectAnimal` verbatim (preserving `animal.last = nowMs` reset semantics on collection). Never buys animals, never collects unowned or empty animals, and leaves workshop crafting and sales manual.
+
+### Backward-Compatible Save Schema (`ciftlik-v1`, `schemaVersion: 2`)
+- No schema bump required: `state.steward` is an optional, strictly validated object inside `schemaVersion: 2` (`plantCrop`, `collectEggs`, `collectMilk`, `collectHoney`, `autoWater`, `minCoins`).
+- Existing v1/v2 saves remain readable. Missing field quotas and greenhouse opt-in default to no planting. Existing explicit quotas remain intact. The optional `plantPaused` flag pauses both field and greenhouse planting while harvest and animal collection continue.
+- Compact Steward Management Panel (`#stewardPanel`) displays level, active toggle, independent crop selector (including dynamic evolved crops), minimum balance input, per-animal and auto-water toggles (with clear Sv. 2 / Sv. 3 lock badges), and live last-action / waiting-reason feedback.
 
 ---
 
-## 3. Protected Boundaries & Compatibility
+## 3. Protected Boundaries & Scope
 
-- **Frozen Files (Byte-Identical to KF-UX.3-R1 `71a6fe7b22110d1fc1a210e050a5cb1d84ddf3f5`):** All 7 `src/core/` modules, `src/adapters/storage-adapter.mjs`, all 4 previous `src/ui/` modules (`farm-art.mjs`, `farm-audio.mjs`, `farm-music.mjs`, `farm-world-art.mjs`), all 51 local SVG assets, all 108 previous tests, all 6 historical comparison/parity scripts, `scripts/check-syntax.mjs`, and `_headers`.
-- **Save & Audio Preferences:** `ciftlik-v1` (`schemaVersion: 2`) and `ciftlik-audio-v1` remain completely unchanged.
-- **Next Stages:** KF-03 (deterministic world simulation, seeded PRNG, cosmetic vs. gameplay RNG split), followed by KF-04–KF-17+ including future isolated SADE Farm Adapter (KF-10) and SADE Farm Lab (KF-11). SocraTest and SADE Core remain untouched.
+- **Unchanged Core & UI Files:** `rules.mjs`, `actions.mjs`, `economy-actions.mjs`, `progression-actions.mjs`, `world-actions.mjs`, `storage-adapter.mjs`, all 5 `src/ui/` modules, all 51 SVGs, all 6 historical comparison scripts, `scripts/check-syntax.mjs`, and `_headers` remain byte-identical to `2c361ee1f4c15dbc1a2600e80beb5a7930c042d2`.
+- **Out of Scope:** Customer order rebalancing (KF-UX.5B), quest variety & economy tuning (KF-UX.5C), deterministic simulation engine & seeded PRNG (KF-03), and future SADE Farm Adapter/Lab (KF-10/KF-11). SocraTest and SADE Core remain untouched.
+
+### KF-UX.5A R1 verification notes
+
+- Disabling the steward stops automatic collection. Ordinary animal production continues. A hen with two eggs and 40 seconds of elapsed production reaches four eggs before collection.
+- A focused reserve input keeps uncommitted edits across ticks. Blank or invalid changes restore the last accepted amount. Explicit zero disables the reserve.
+- The simulation keeps spring and prices fixed, starts with planted fields and excludes purchases, sales, quests and level progression. Immediate watering includes the initial planting. In the assisted level 1 scenario only the steward harvests. Inventory values represent hypothetical proceeds.
+- Historical snapshots include the shop description of the steward. Compare with only that text aligned and the original scheduler injected into the persistence baseline. Keep the historical scripts intact. Active automation scenarios have deliberate behavior changes.

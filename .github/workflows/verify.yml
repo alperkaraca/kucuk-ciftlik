@@ -75,6 +75,10 @@ jobs:
         timeout-minutes: 3
         run: node --test tests/ux-hud-layout.test.mjs
 
+      - name: Smart steward automation, reserve & persistence tests
+        timeout-minutes: 3
+        run: node --test tests/core-steward-automation.test.mjs
+
       - name: Deterministic regression tests
         timeout-minutes: 3
         run: node --test tests/regression.test.mjs

@@ -651,6 +651,59 @@ async function main() {
     if (![...servedAssets].some(a => a.startsWith("/assets/farm/"))) {
       throw new Error(`Expected local /assets/farm/*.svg assets to be served over HTTP; served: ${[...servedAssets].join(", ")}`);
     }
+    // 3d. Verify KF-UX.5A Steward management panel, independent crop select, reserve input & toggle
+    const stewardCheck = await cdp.evalExpr(`(() => {
+      const k = window.__KF__, s = k.getState(), a = k.api;
+      s.xp = k.rules.levelThreshold(5);
+      s.coins = 5000;
+      s.up.auto = 2;
+      s.tool = "water";
+      a.render();
+      const panelVisible = document.getElementById('stewardPanel').style.display === 'block';
+      const expandBtn = document.getElementById('stewardExpand');
+      expandBtn.click();
+      const expanded = expandBtn.getAttribute('aria-expanded') === 'true' && !document.getElementById('stewardBody').hasAttribute('hidden');
+      const sel = document.getElementById('stewardCrop');
+      sel.value = 'carrot';
+      sel.onchange({ target: sel });
+      const minIn = document.getElementById('stewardMinCoins');
+      minIn.focus();
+      minIn.value = '12';
+      s.autoOn = true;
+      s.lastAuto = 0;
+      a.tick();
+      a.render();
+      if(minIn.value !== '12') throw new Error('Reserve edit lost during tick');
+      minIn.value = '120';
+      minIn.onchange({ target: minIn });
+      minIn.value = '';
+      minIn.onchange({target:minIn});
+      if(minIn.value !== '120') throw new Error('Blank input cleared reserve');
+      minIn.blur();
+      const waterLocked = document.getElementById('stewardWater').disabled === true;
+      const saved = JSON.parse(localStorage.getItem('ciftlik-v1') || '{}');
+      return {
+        panelVisible,
+        expanded,
+        plantCrop: s.steward?.plantCrop,
+        minCoins: s.steward?.minCoins,
+        waterLocked,
+        savedPlantCrop: saved.steward?.plantCrop,
+        savedSchema: saved.schemaVersion
+      };
+    })()`);
+    if (
+      !stewardCheck.panelVisible ||
+      !stewardCheck.expanded ||
+      stewardCheck.plantCrop !== "carrot" ||
+      stewardCheck.minCoins !== 120 ||
+      !stewardCheck.waterLocked ||
+      stewardCheck.savedPlantCrop !== "carrot" ||
+      stewardCheck.savedSchema !== 2
+    ) {
+      throw new Error(`KF-UX.5A Steward UI smoke check failed: ${JSON.stringify(stewardCheck)}`);
+    }
+
     // 4a. Multi-viewport responsive check across all 7 required widths (320..1440px) without overflow-x:hidden masking
     const viewports = [
       { width: 320, height: 680, mobile: true, expectTwoCol: false },

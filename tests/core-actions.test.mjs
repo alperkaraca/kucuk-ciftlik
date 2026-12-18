@@ -354,6 +354,7 @@ test("7. Live application parity: bulk partial planting, field-before-greenhouse
   }
 });
 
+// KF-UX.5A update: Steward Sv. 2 plantCap increased from 2 to 4 (interval 2000ms) with minCoins=50 reserve.
 test("8. Live application parity: automatic replanting in tick() respects capacity, field-before-GH, and tick timestamp", () => {
   let rngCalls = 0;
   const g = loadGame({
@@ -367,11 +368,11 @@ test("8. Live application parity: automatic replanting in tick() respects capaci
     const S = g.kf.getState();
     S.coins = 100;
     S.xp = rules.levelThreshold(5);
-    S.up.auto = 2; // pCap = 2
+    S.up.auto = 2; // KF-UX.5A Sv. 2: plantCap = 4
+    S.steward = {fieldPlan:[["wheat",4]],plantCrop:"wheat",plantGreenhouse:true};
     S.autoOn = true;
     S.gh.own = true;
     S.tool = "wheat";
-    // Leave plot 0 occupied, plots 1..3 open & empty, GH plots 0..3 empty
     S.plots[0] = { open: true, crop: "carrot", at: BASE_TIME, dur: 20_000, wet: false };
     S.plots[1] = { open: true, crop: null, at: 0, dur: 0, wet: false };
     S.plots[2] = { open: true, crop: null, at: 0, dur: 0, wet: false };
@@ -390,10 +391,11 @@ test("8. Live application parity: automatic replanting in tick() respects capaci
     assert.equal(S.plots[1].at, tickTime, "Auto-replant must preserve tick() timestamp");
     assert.equal(S.plots[2].crop, "wheat");
     assert.equal(S.plots[2].at, tickTime);
-    assert.equal(S.plots[3].crop, null, "Auto level 2 must cap replanting at 2 plots");
-    assert.equal(S.gh.plots[0].crop, null, "Field plots must be traversed before greenhouse plots");
-    assert.equal(rngCalls - callsBefore, 2, "Exactly 2 RNG draws for 2 auto-replanted field plots");
-    assert.equal(S.coins, 90);
+    assert.equal(S.plots[3].crop, "wheat", "Field plots 1..3 must all be planted before greenhouse");
+    assert.equal(S.gh.plots[0].crop, "wheat", "4th auto-replant slot spills into greenhouse plot 0");
+    assert.equal(S.gh.plots[1].crop, null, "Auto level 2 must cap replanting at 4 plots total");
+    assert.equal(rngCalls - callsBefore, 3, "Exactly 3 RNG draws for 3 auto-replanted field plots; 0 for greenhouse");
+    assert.equal(S.coins, 80);
   } finally {
     g.dispose();
   }

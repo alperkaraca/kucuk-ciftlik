@@ -398,26 +398,26 @@ test("6. Live harvest ordering: quest completion + level-up + evolution RNG occu
   }
 });
 
+// KF-UX.5A update: Steward Sv. 1 harvestCap increased from 1 to 2 per cycle.
 test("7. Live harvest parity across manual, bulk (qHarvest), and automatic (tick) paths", () => {
   const g = loadGame({ startTime: BASE_TIME, seed: 303 });
   try {
     const S = g.kf.getState();
     S.gh.own = true;
-    S.up.auto = 1; // auto harvest cap 1 per tick
+    S.up.auto = 1; // KF-UX.5A Sv. 1: auto harvest cap 2 per cycle
     S.autoOn = true;
     S.plots[0] = { open: true, crop: "wheat", at: BASE_TIME - 20_000, dur: 8_000, wet: true };
     S.plots[1] = { open: true, crop: "wheat", at: BASE_TIME - 20_000, dur: 8_000, wet: false };
     S.plots[2] = { open: true, crop: "wheat", at: BASE_TIME - 20_000, dur: 8_000, wet: false };
+    S.plots[3] = { open: true, crop: "wheat", at: BASE_TIME - 20_000, dur: 8_000, wet: false };
     S.gh.plots[0] = { crop: "wheat", at: BASE_TIME - 20_000, dur: 8_000, wet: true };
     S.quests = [];
 
-    // 1. Manual clickPlot harvest on plot 0
     g.kf.api.clickPlot(0);
     assert.equal(S.plots[0].crop, null);
     assert.equal(S.plots[0].wet, false);
     assert.ok(S.inv.wheat >= 1);
 
-    // 2. Automatic tick() harvest (auto level 1 -> cap 1 -> harvests plot 1 only)
     S.lastAuto = BASE_TIME - 10_000;
     S.next = BASE_TIME + 999999;
     S.nextBulk = BASE_TIME + 999999;
@@ -425,13 +425,13 @@ test("7. Live harvest parity across manual, bulk (qHarvest), and automatic (tick
     S.seasonUntil = BASE_TIME + 999999;
     g.kf.api.tick();
     assert.equal(S.plots[1].crop, null);
-    assert.equal(S.plots[2].crop, "wheat", "Auto lv 1 must cap at 1 plot");
+    assert.equal(S.plots[2].crop, null);
+    assert.equal(S.plots[3].crop, "wheat", "Auto lv 1 must cap at 2 plots");
 
-    // 3. Bulk qHarvest harvests remaining plot 2 and greenhouse plot 0
     g.kf.api.render();
     assert.equal(g.document.getElementById("qHarvest").disabled, false);
     g.document.getElementById("qHarvest").click();
-    assert.equal(S.plots[2].crop, null);
+    assert.equal(S.plots[3].crop, null);
     assert.equal(S.gh.plots[0].crop, null);
     assert.equal(S.gh.plots[0].wet, true, "Greenhouse harvest must preserve wet: true");
   } finally {
