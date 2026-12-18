@@ -950,6 +950,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <p class="hint">Tarla ürünleri pazarda %70 fiyatla (Pazar Tezgâhı ile artar), işlenmiş ürünler tam fiyatla satılır. Çiftçiler pazardan daha iyi öder.</p>
           <div class="inv" id="inv"></div>
           <div class="sec-head"><h2>Çiftçiler &amp; Toptancılar</h2></div>
+          <p class="hint">Siparişler ekili ürünlerin, stoğun ve üretim kapasitene göre şekillenir.</p>
           <div class="stack" id="farmers"></div>
         </section>
 
@@ -972,6 +973,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
         <section class="panel-tab" id="tab-quests" role="tabpanel" aria-labelledby="tabbtn-quests" hidden>
           <div class="sec-head"><h2>Aktif Görevler</h2></div>
+          <p class="hint">Hayvan edindikçe ve atölye tarifleri açıldıkça toplama ve üretim görevleri de eklenir.</p>
           <div class="stack" id="quests"></div>
           <div class="sec-head"><h2>Evrim</h2></div>
           <div id="evo"></div>
@@ -1608,6 +1610,13 @@ function buildField(){
       dragging=true;dragUsed=new Set(["f"+i]);
       clickPlot(i);
     });
+    parts.el.addEventListener("keydown",e=>{
+      if(e.repeat)return;
+      if(e.key==="Enter"||e.key===" "){
+        if(typeof e.preventDefault==="function")e.preventDefault();
+        clickPlot(i);
+      }
+    });
     field.appendChild(parts.el);
     cellParts.push(parts);
     return parts.el;
@@ -1639,6 +1648,13 @@ function buildGreenhouse(){
     parts.el.addEventListener("pointerdown",()=>{
       dragging=true;dragUsed=new Set(["g"+i]);
       clickGh(i);
+    });
+    parts.el.addEventListener("keydown",e=>{
+      if(e.repeat)return;
+      if(e.key==="Enter"||e.key===" "){
+        if(typeof e.preventDefault==="function")e.preventDefault();
+        clickGh(i);
+      }
     });
     gf.appendChild(parts.el);
     ghParts.push(parts);
@@ -2008,6 +2024,7 @@ function handleAnimalClick(animalKey,meta){
     const res=actions.collectAnimal(S,{animalKey,nowMs:now});
     if(res.ok){
       applyActionChanges(res.changes);
+      questProg("collect",res.data.productKey,res.data.quantity);
       sfx.harvest();fx.trigger("collect",$(animalKey));pop($(animalKey),`+${res.data.quantity} ${meta.icon}`);
       say(`${meta.icon} ${res.data.quantity} ${meta.collectNoun} toplandı.`);
     }
@@ -2038,6 +2055,7 @@ function craft(i,count=1){
   const res=economyActions.craftRecipe(S,getActionCatalogs(),{recipeIndex:i,requestedCount:count});
   if(!res.ok)return;
   applyActionChanges(res.changes);
+  questProg("craft",res.data.productKey,res.data.craftedQuantity);
   const p=PROD[res.data.productKey],mx=res.data.craftedQuantity,up=addXp(res.data.xp);
   sfx.craft();fx.trigger("craft",$("recipes"));pop($("recipes"),`+${mx} ${p.e}`);
   say(`${p.e} ${mx}× ${p.n} üretildi. ${up}`);
@@ -2066,10 +2084,10 @@ function questProg(t,k,v){
     }
   }
 }
-const qText=q=>q.t==="harvest"?`${CROPS[q.k].e} ${q.n} ${CROPS[q.k].n} hasat et`:q.t==="deal"?`${q.n} çiftçiye satış yap`:`Satışlardan ${q.n} 🪙 kazan`;
+const qText=q=>q.t==="harvest"?`${CROPS[q.k].e} ${q.n} ${CROPS[q.k].n} hasat et`:q.t==="collect"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} topla`:q.t==="craft"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} üret (Atölye)`:q.t==="deal"?`${q.n} çiftçiye satış yap`:`Satışlardan ${q.n.toLocaleString("tr-TR")} 🪙 kazan`;
 let qSig="",stSig="",achSig="";
 function renderQuests(){
-  const h=S.quests.map(q=>`<div class="card"><div class="info"><b>${escHtml(qText(q))}</b><br><small>${Math.min(q.p,q.n)}/${q.n} · Ödül: 🪙 ${q.r}</small><span class="left"><i style="width:${Math.min(100,q.p/q.n*100)}%"></i></span></div></div>`).join("");
+  const h=S.quests.map(q=>`<div class="card"><div class="info"><b>${escHtml(qText(q))}</b><br><small>${Math.min(q.p,q.n).toLocaleString("tr-TR")}/${q.n.toLocaleString("tr-TR")} · Ödül: 🪙 ${q.r.toLocaleString("tr-TR")}</small><span class="left"><i style="width:${Math.min(100,q.p/q.n*100)}%"></i></span></div></div>`).join("");
   if(h!==qSig){qSig=h;$("quests").innerHTML=h}
 
   const ss=JSON.stringify(S.stats);
@@ -2151,6 +2169,11 @@ function landClick(){
   const res=progressionActions.prestigeLandSet(S);
   if(!res.ok)return;
   applyActionChanges(res.changes);
+  if(S.steward&&Array.isArray(S.steward.fieldPlan)&&S.steward.fieldPlan.length){
+    const openNow=S.plots.filter(p=>p.open).length;
+    S.steward={...S.steward,fieldPlan:schedulerActions.clampFieldPlanToOpenPlots(S.steward.fieldPlan,openNow)};
+    stewardSig="";
+  }
   landArm=false;
   buildField();sfx.levelup();confetti();
   say(`🌍 Yeni arazi: ${setInfo(S.set).n}! Bonusların kalıcı, yeni tarlalar seni bekliyor.`);
@@ -2610,6 +2633,10 @@ function tick(){
     let animalsCount=0;
     if(animalRes.ok&&animalRes.changes){
       applyActionChanges(animalRes.changes);
+      const byAni=animalRes.data.byAnimal;
+      if(byAni.hen>0)questProg("collect","egg",byAni.hen);
+      if(byAni.cow>0)questProg("collect","milk",byAni.cow);
+      if(byAni.bee>0)questProg("collect","honey",byAni.bee);
       animalsCount=animalRes.data.collectedTotal;
       did=true;
     }

@@ -2,6 +2,12 @@
   Cache-Control: no-cache, must-revalidate
 /
   Cache-Control: no-cache, must-revalidate
+/src/*
+  Cache-Control: no-cache, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -23,6 +23,8 @@ export const VALID_REC_FILTERS = readonlyMembership(["all", "can"]);
 export const VALID_THEMES = readonlyMembership(["auto", "light", "dark"]);
 export const VALID_EV_KINDS = readonlyMembership(["rain", "fair", "butterfly"]);
 export const VALID_CROW_KINDS = readonlyMembership(["crow", "butterfly", "mole"]);
+export const VALID_QUEST_TYPES = readonlyMembership(["harvest", "deal", "earn", "collect", "craft"]);
+export const VALID_COLLECT_QUEST_KEYS = readonlyMembership(["egg", "milk", "honey"]);
 
 const DEFAULT_UPGRADES = Object.freeze({
   fert: 0, price: 0, call: 0, xp: 0, coop: 0, irrig: 0,
@@ -494,17 +496,23 @@ export function validateAndMigrateSave(raw, catalogs, params) {
     }
     for (let i = 0; i < raw.quests.length; i++) {
       const q = raw.quests[i];
-      if (!isPlainObject(q) || (q.t !== "harvest" && q.t !== "deal" && q.t !== "earn")) {
+      if (!isPlainObject(q) || !VALID_QUEST_TYPES.has(q.t)) {
         return { ok: false, error: "Görev kaydı geçersiz." };
       }
       if (q.t === "harvest" && (typeof q.k !== "string" || !hasOwn(tempCrops, q.k))) {
         return { ok: false, error: "Görevde tanımsız mahsul referansı var." };
       }
+      if (q.t === "collect" && (typeof q.k !== "string" || !VALID_COLLECT_QUEST_KEYS.has(q.k))) {
+        return { ok: false, error: "Görevde tanımsız hayvansal ürün referansı var." };
+      }
+      if (q.t === "craft" && (typeof q.k !== "string" || !hasOwn(tempProd, q.k))) {
+        return { ok: false, error: "Görevde tanımsız atölye ürünü referansı var." };
+      }
       if (!isFiniteInt(q.n, 1, 1e9) || !isFiniteNonNeg(q.p) || !isFiniteNonNeg(q.r)) {
         return { ok: false, error: "Görev sayıları geçersiz." };
       }
       const qItem = { t: q.t, n: q.n, p: q.p, r: q.r };
-      if (q.t === "harvest") qItem.k = q.k;
+      if (q.t === "harvest" || q.t === "collect" || q.t === "craft") qItem.k = q.k;
       cleanQuests.push(qItem);
     }
   }

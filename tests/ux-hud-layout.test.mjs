@@ -264,3 +264,31 @@ test("6. Live app integration: farmHud wiring, keyboard tab navigation, filter a
     g.dispose();
   }
 });
+
+test("7. Field and greenhouse plot buttons respond to Enter and Space keyboard activation", () => {
+  const g = loadGame({ startTime: BASE_TIME, seed: 611 });
+  try {
+    const s = g.kf.getState();
+    s.coins = 2000;
+    s.tool = "wheat";
+    g.kf.api.render();
+    g.document.getElementById("btnBuyGh").click();
+    assert.equal(s.gh.own, true);
+
+    const fieldPlot0 = g.document.getElementById("field").children[0];
+    let prevented = false;
+    fieldPlot0.dispatchEvent({ type: "keydown", key: "Enter", repeat: true, preventDefault() { prevented = true; } });
+    assert.equal(s.plots[0].crop, null);
+    fieldPlot0.dispatchEvent({ type: "keydown", key: "Enter", repeat: false, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(s.plots[0].crop, "wheat");
+
+    const ghPlot0 = g.document.getElementById("ghField").children[0];
+    prevented = false;
+    ghPlot0.dispatchEvent({ type: "keydown", key: " ", repeat: false, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(s.gh.plots[0].crop, "wheat");
+  } finally {
+    g.dispose();
+  }
+});

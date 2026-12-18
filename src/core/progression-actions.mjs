@@ -333,7 +333,122 @@ export function evolveForLevel(state, catalogs, params) {
   );
 }
 
-// --- Quests ---
+// --- Quests (KF-UX.5C: Variety, Production Relevance & Economy Balance) ---
+
+export const ANIMAL_QUEST_PRODUCTS = Object.freeze(["egg", "milk", "honey"]);
+const QUEST_IDLE_WEIGHT_BUDGET = 3.0;
+
+function pickWeightedByRoll(items, weights, roll) {
+  if (!Array.isArray(items) || !items.length) return null;
+  if (!Array.isArray(weights) || weights.length !== items.length) {
+    return items[Math.floor(roll * items.length)];
+  }
+  let total = 0;
+  for (let i = 0; i < weights.length; i++) {
+    total += weights[i] > 0 ? weights[i] : 0;
+  }
+  if (total <= 0) return items[Math.floor(roll * items.length)];
+  const target = roll * total;
+  let acc = 0;
+  for (let i = 0; i < items.length; i++) {
+    acc += weights[i] > 0 ? weights[i] : 0;
+    if (target < acc) return items[i];
+  }
+  return items[items.length - 1];
+}
+
+export function getEligibleAnimalQuestKeys(state) {
+  if (!state) return [];
+  const out = [];
+  if (state.hen && state.hen.own) out.push("egg");
+  if (state.cow && state.cow.own) out.push("milk");
+  if (state.bee && state.bee.own) out.push("honey");
+  return out;
+}
+
+export function getEligibleCraftQuestKeys(state, catalogs) {
+  if (!state || !catalogs || !Array.isArray(catalogs.recipes) || !catalogs.crops || !catalogs.products) {
+    return [];
+  }
+  const level = rules.playerLevel(state.xp || 0);
+  const hasHen = Boolean(state.hen && state.hen.own);
+  const hasCow = Boolean(state.cow && state.cow.own);
+  const hasBee = Boolean(state.bee && state.bee.own);
+  return catalogs.recipes
+    .filter(
+      r =>
+        r &&
+        hasOwn(catalogs.products, r.k) &&
+        r.need &&
+        Object.keys(r.need).every(x =>
+          x === "egg"
+            ? hasHen
+            : x === "milk"
+              ? hasCow
+              : x === "honey"
+                ? hasBee
+                : hasOwn(catalogs.crops, x) && rules.cropLevelRequirement(x, catalogs.crops) <= level
+        )
+    )
+    .map(r => r.k);
+}
+
+function collectActiveCropKeys(state) {
+  const active = new Set();
+  if (!state) return active;
+  if (Array.isArray(state.plots)) {
+    for (let i = 0; i < state.plots.length; i++) {
+      const p = state.plots[i];
+      if (p && p.open && p.crop) active.add(p.crop);
+    }
+  }
+  if (state.gh && state.gh.own && Array.isArray(state.gh.plots)) {
+    for (let i = 0; i < state.gh.plots.length; i++) {
+      const p = state.gh.plots[i];
+      if (p && p.crop) active.add(p.crop);
+    }
+  }
+  const autoLv = state.up && Number.isFinite(state.up.auto) ? state.up.auto : 0;
+  const st = state.steward;
+  if (autoLv >= 2 && state.autoOn && st && !st.plantPaused) {
+    if (Array.isArray(st.fieldPlan)) {
+      for (let i = 0; i < st.fieldPlan.length; i++) {
+        const entry = st.fieldPlan[i];
+        if (Array.isArray(entry) && entry[0] && entry[1] > 0) active.add(entry[0]);
+      }
+    }
+    if (state.gh && state.gh.own && st.plantGreenhouse && st.plantCrop && st.plantCrop !== "none") {
+      active.add(st.plantCrop);
+    }
+  }
+  return active;
+}
+
+function resolveQuestKind(r, hasAnimals, hasCraft) {
+  if (hasAnimals && hasCraft) {
+    if (r < 0.35) return "harvest";
+    if (r < 0.55) return "craft";
+    if (r < 0.72) return "collect";
+    if (r < 0.86) return "deal";
+    return "earn";
+  }
+  if (hasAnimals) {
+    if (r < 0.42) return "harvest";
+    if (r < 0.64) return "collect";
+    if (r < 0.84) return "deal";
+    return "earn";
+  }
+  if (hasCraft) {
+    if (r < 0.42) return "harvest";
+    if (r < 0.64) return "craft";
+    if (r < 0.84) return "deal";
+    return "earn";
+  }
+  // Exact baseline distribution when no animals or workshop recipes are unlocked.
+  if (r < 0.5) return "harvest";
+  if (r < 0.8) return "deal";
+  return "earn";
+}
 
 export function generateQuest(state, catalogs, params) {
   const { rng } = params || {};
@@ -357,21 +472,83 @@ export function generateQuest(state, catalogs, params) {
     return rejectResult("INVALID_RANDOM_SAMPLE");
   }
 
+  const animalKeys = getEligibleAnimalQuestKeys(state);
+  const craftKeys = getEligibleCraftQuestKeys(state, catalogs);
+  const kind = resolveQuestKind(r, animalKeys.length > 0, craftKeys.length > 0);
+  const mult = Math.max(1, rules.incomeMultiplier(state));
+
   let quest;
-  if (r < 0.5) {
+  if (kind === "harvest") {
     const kRoll = drawRandom(rng);
     if (Number.isNaN(kRoll)) {
       return rejectResult("INVALID_RANDOM_SAMPLE");
     }
-    const k = ks[Math.floor(kRoll * ks.length)];
+    const activeSet = collectActiveCropKeys(state);
+    const activeInPool = ks.filter(c => activeSet.has(c) || (state.inv && state.inv[c] > 0));
+    let k;
+    if (activeInPool.length > 0 && activeInPool.length < ks.length) {
+      const idleCount = ks.length - activeInPool.length;
+      const idleWeight = Math.min(0.5, QUEST_IDLE_WEIGHT_BUDGET / idleCount);
+      const weights = ks.map(c => {
+        const isActive = activeSet.has(c);
+        const hasStock = Boolean(state.inv && state.inv[c] > 0);
+        if (!isActive && !hasStock) return idleWeight;
+        return 1 + (isActive ? 4.0 : 0) + (hasStock ? 2.0 : 0);
+      });
+      k = pickWeightedByRoll(ks, weights, kRoll);
+    } else {
+      k = ks[Math.floor(kRoll * ks.length)];
+    }
     const sell = catalogs.crops[k].sell;
     const n = Math.max(3, Math.round((60 / Math.sqrt(sell)) * (1 + L / 6)));
-    quest = { t: "harvest", k, n, p: 0, r: Math.round(sell * n * 0.6) };
-  } else if (r < 0.8) {
+    quest = { t: "harvest", k, n, p: 0, r: Math.round(sell * n * 0.6 * mult) };
+  } else if (kind === "collect") {
+    const kRoll = drawRandom(rng);
+    if (Number.isNaN(kRoll)) {
+      return rejectResult("INVALID_RANDOM_SAMPLE");
+    }
+    const k = animalKeys[Math.floor(kRoll * animalKeys.length)];
+    const n =
+      k === "egg"
+        ? 3 + Math.min(8, L)
+        : k === "milk"
+          ? 2 + Math.min(6, Math.floor(L / 1.5))
+          : 2 + Math.min(5, Math.floor(L / 2));
+    const baseVal =
+      catalogs.products && hasOwn(catalogs.products, k)
+        ? catalogs.products[k].v
+        : k === "egg"
+          ? 8
+          : k === "milk"
+            ? 14
+            : 22;
+    quest = { t: "collect", k, n, p: 0, r: Math.max(40, Math.round(baseVal * n * 1.45 * mult)) };
+  } else if (kind === "craft") {
+    const kRoll = drawRandom(rng);
+    if (Number.isNaN(kRoll)) {
+      return rejectResult("INVALID_RANDOM_SAMPLE");
+    }
+    const activeSet = collectActiveCropKeys(state);
+    const weights = craftKeys.map(pk => {
+      const rec = catalogs.recipes.find(rc => rc && rc.k === pk && rc.need);
+      const craftable = rec ? rules.maxCraftableCount(rec, state, catalogs.products) > 0 : false;
+      const usesActive = Boolean(
+        rec && Object.keys(rec.need).some(ing => activeSet.has(ing) || (state.inv && state.inv[ing] > 0))
+      );
+      return craftable ? 5.0 : usesActive ? 3.0 : 1.0;
+    });
+    const k = pickWeightedByRoll(craftKeys, weights, kRoll);
+    const val = catalogs.products[k].v;
+    const n = Math.min(
+      6,
+      val >= 300 ? 1 + Math.floor(L / 6) : val >= 100 ? 1 + Math.floor(L / 4) : 2 + Math.floor(L / 3)
+    );
+    quest = { t: "craft", k, n, p: 0, r: Math.max(50, Math.round(val * n * 0.75 * mult)) };
+  } else if (kind === "deal") {
     const n = 2 + Math.floor(L / 2);
-    quest = { t: "deal", n, p: 0, r: n * 40 + L * 30 };
+    quest = { t: "deal", n, p: 0, r: Math.round((n * 40 + L * 30) * mult) };
   } else {
-    const n = 300 * L;
+    const n = Math.round(300 * L * mult);
     quest = { t: "earn", n, p: 0, r: Math.round(n * 0.25) };
   }
 

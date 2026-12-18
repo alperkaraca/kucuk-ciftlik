@@ -16,9 +16,19 @@ export function levelThreshold(level) {
 }
 
 export function playerLevel(xp) {
-  let l = 1;
-  while (xp >= levelThreshold(l + 1)) l++;
-  return l;
+  if (typeof xp !== "number" || !Number.isFinite(xp) || xp < levelThreshold(2)) return 1;
+  let lo = 1;
+  let hi = 2;
+  while (xp >= levelThreshold(hi)) {
+    lo = hi;
+    hi *= 2;
+  }
+  while (lo + 1 < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (xp >= levelThreshold(mid)) lo = mid;
+    else hi = mid;
+  }
+  return lo;
 }
 
 export function cropLevelRequirement(cropKey, crops) {

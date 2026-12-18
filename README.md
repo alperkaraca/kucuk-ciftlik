@@ -3,7 +3,9 @@
 Harici bağımlılığı olmayan, 13 yerel ES modülü (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`) ve 51 özgün yerel vektör sanat varlığı (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
 
 ## Özellikler
-- **Akıllı Çiftlik Kâhyası (Otomasyon):** Sv. 1 (3 sn / 2 hasat + yumurta), Sv. 2 (2 sn / 4 hasat + araçtan bağımsız 4 ekim + yumurta/süt/bal), Sv. 3 (1,5 sn / 8 hasat + 8 ekim + 4 oto sulama + tüm hayvanlar); korunacak minimum bakiye sınırı, kompakt Kâhya Ayarları paneli ve durum bildirimi.
+- **Akıllı Çiftlik Kâhyası (Otomasyon):** Sv. 1 (3 sn / 2 hasat + yumurta), Sv. 2 (2 sn / 4 hasat + araçtan bağımsız tarla kota planı / sera ekimi + yumurta/süt/bal), Sv. 3 (1,5 sn / 8 hasat + 8 ekim + 4 oto sulama + tüm hayvanlar); korunacak minimum bakiye sınırı, prestijde otomatik kota kırpma ve kompakt Kâhya Ayarları paneli.
+- **Üretime Duyarlı Müşteri Siparişleri:** Çiftçi ve toptan tüccar siparişleri ekili mahsuller, Kâhya planı, mevcut stok ve hayvan/tarla üretim hızına göre ağırlıklandırılır; verilen süre penceresinde fiziksel olarak imkânsız adetler istenmez.
+- **Çeşitlendirilmiş Görevler & İlerleme Dengesi:** Tarla hasadı, satış ve gelir görevlerine ek olarak hayvan edindikçe hayvansal ürün toplama (`collect`) ve atölye tarifleri açıldıkça üretim (`craft`) görevleri devreye girer; ödüller prestij ve başarım çarpanlarıyla ölçeklenir.
 - **Görsel Çiftlik Sahnesi & Responsive Arayüz:** Geniş masaüstünde çiftlik sahnesini odağa alan çift kolonlu yerleşim (`>= 1024px`), mobilde doğal tek kolonlu akış (`320–1440px`), WAI-ARIA sekme/klavye gezintisi, `Escape` ve odak yönetimli erişilebilir modallar, 4 mevsim atmosferi ve açık/koyu tema desteği.
 - **Özgün Sanat & Canlı Köy:** 11 temel mahsul + deterministik evrim yedeği, kümes/ahır/arı kovanı yaşam alanları, 12 temel atölye ürünü + dinamik zanaat görselleri, 5 çiftçi + 3 toptan tüccar portresi ve azaltılmış hareket tercihine saygılı görsel geri bildirimler.
 - **Özgün Pastoral Müzik & Doğal Ambiyans:** 4 mevsime özel 56–77 saniyelik özgün ana tema düzenlemeleri, mevsimsel doğa ortam sesleri, doğal akustik etkileşim efektleri ve bağımsız müzik/efekt/ortam ses kontrolleri.
@@ -17,6 +19,12 @@ python3 -m http.server 8080
 Ardından tarayıcıda `http://127.0.0.1:8080/` adresini açın.
 
 ## Test ve Doğrulama (Node.js 22 LTS)
+Tek komutla tüm doğrulama hattını çalıştırmak için:
+```bash
+node scripts/run-all-tests.mjs
+```
+
+Tekil adımlar:
 ```bash
 node scripts/check-syntax.mjs
 node --test tests/core-rules.test.mjs
@@ -27,6 +35,8 @@ node --test tests/core-world-actions.test.mjs
 node --test tests/core-scheduler-actions.test.mjs
 node --test tests/core-save-state.test.mjs
 node --test tests/core-steward-automation.test.mjs
+node --test tests/core-production-orders.test.mjs
+node --test tests/core-quest-variety.test.mjs
 node --test tests/ux-farm-scene.test.mjs
 node --test tests/ux-farm-audio.test.mjs
 node --test tests/ux-farm-world-art.test.mjs

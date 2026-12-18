@@ -297,12 +297,15 @@ test("5. Bulk merchant orders: single-bulk guard, pool priority, qty thresholds 
     hen: { own: true, eggs: 0, last: 0 },
     cow: { own: true, milk: 0, last: 0 }
   }); // orderable: [omelet(34), butter(80), cheese(140), pie(320)]
+  // KF-UX.5B: Single cow with care=0 produces 20 milk in 600s -> max 5 cheese (prevents impossible 8x order).
   let k1 = 0;
-  const seqMid = [0.55, 0.75, 0.0]; // cheese (idx 2), 5+floor(3)=8, Tüccar Cemil
+  const seqMid = [0.55, 0.75, 0.0]; // cheese (idx 2), baseQ=8 clamped to feasibleCap=5, Tüccar Cemil
   const bMid = sched.createBulkOrder(sAni, CATALOGS, { nowMs: BASE_TIME, rng: () => seqMid[k1++] });
   assert.equal(bMid.data.order.crop, "cheese");
-  assert.equal(bMid.data.order.q, 8);
-  assert.equal(bMid.data.order.pay, Math.round(140 * 8 * 2.5));
+  assert.equal(bMid.data.baseQuantity, 8);
+  assert.equal(bMid.data.feasibleCap, 5);
+  assert.equal(bMid.data.order.q, 5);
+  assert.equal(bMid.data.order.pay, Math.round(140 * 5 * 2.5));
 
   let k2 = 0;
   const seqHigh = [0.9, 0.9, 0.9]; // pie (idx 3), 3+floor(2.7)=5, Tüccar Murat

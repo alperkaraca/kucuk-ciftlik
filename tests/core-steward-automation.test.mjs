@@ -447,3 +447,28 @@ test("10. Legacy saves never plant without explicit quotas, and pause preserves 
     assert.equal(s.plots[0].crop,null);
   } finally {g.dispose();}
 });
+
+test("11. Prestige clamps active steward fieldPlan to new open plots and overflowed saves remain editable downward", () => {
+  const g = loadGame({ startTime: BASE_TIME, seed: 610 });
+  try {
+    const api = g.kf.api;
+    const s = g.kf.getState();
+    s.xp = rules.levelThreshold(6);
+    s.coins = 50_000;
+    s.up.auto = 2;
+    s.plots.forEach(p => { p.open = true; });
+    assert.equal(api.updateStewardConfig({ fieldPlan: [["wheat", 3], ["carrot", 8]] }).ok, true);
+
+    api.landClick();
+    api.landClick();
+    assert.equal(s.set, 1);
+    assert.equal(JSON.stringify(s.steward.fieldPlan), '[["wheat",3],["carrot",2]]');
+
+    s.steward.fieldPlan = [["wheat", 6], ["carrot", 6]];
+    assert.equal(api.updateStewardConfig({ fieldPlan: [["carrot", 6]] }).ok, true);
+    assert.equal(api.updateStewardConfig({ fieldPlan: [["carrot", 7]] }).ok, false);
+    assert.equal(api.updateStewardConfig({ fieldPlan: [["carrot", 5], ["wheat", 1]] }).ok, false);
+  } finally {
+    g.dispose();
+  }
+});
