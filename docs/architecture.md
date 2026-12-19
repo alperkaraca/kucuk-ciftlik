@@ -1,44 +1,7 @@
-# Küçük Çiftlik — Architecture (KF-UX.4 Closed → KF-UX.5A Smart Farm Automation & Reliable Steward)
+# Küçük Çiftlik · Mimari
 
-## 1. Current Architecture
+[**Güncel belgeyi aç**](../architecture.md) · [Proje durumu](../PROJECT_STATE.md)
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 13 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, CDN dependency, or runtime npm package is required.
+Bu bağlantı eski yer imleri için korunuyor. Güncellemeleri kök dizindeki belgeye yap.
 
----
-
-## 2. KF-UX.5A Reliable Steward Automation (`src/core/scheduler-actions.mjs` & `src/core/save-state.mjs`)
-
-### Upgraded Tier Capacities & 300 ms Game Loop Alignment
-| Kâhya Seviyesi | Hedef Aralık | 300 ms Döngüde Gerçekleşen Aralık | Hasat | Ekim | Sulama | Hayvansal Toplama |
-|---|---:|---:|---:|---:|---:|---|
-| Sv. 1 | `3000 ms` | `3000 ms` (10 tick) | 2 | 0 | 0 | Yumurta (`hen`) |
-| Sv. 2 | `2000 ms` | `2100 ms` (7 tick) | 4 | 4 | 0 | Yumurta, Süt, Bal |
-| Sv. 3 | `1500 ms` | `1500 ms` (5 tick) | 8 | 8 | 4 | Yumurta, Süt, Bal |
-
-> **300 ms Döngü Notu:** Oyun döngüsü sabit `300 ms` aralıklarla çalıştığından `2000 ms` eşiği ilk kez 7. tick'te (`2100 ms`) tetiklenir; `3000 ms` (10 tick) ve `1500 ms` (5 tick) tam katlardır.
-
-### Deterministic Cycle Order & Existing Rule Reuse
-Every eligible Steward cycle executes in strict deterministic order:
-1. **Harvest (`listAutoHarvestCandidates` → `harvestOne` / `harvestGh`):** Field plots `0..N-1` before greenhouse plots `0..3`, preserving quest, XP, evolution, confetti RNG, and luck ordering.
-2. **Auto-Water (`runAutoWater` — Sv. 3, `waterCap = 4`):** Reuses `actions.waterFieldPlot` on dry growing field plots **before** replanting. This preserves `UP.irrig` (Sulama Sistemi) value because newly planted dry crops wait one cycle for steward watering whereas `UP.irrig` waters immediately at planting time.
-3. **Independent Replant (`runAutoReplant` — Sv. 2+):** Uses explicit `state.steward.fieldPlan` crop quotas and a separate greenhouse opt-in with `plantCrop`, independently of `state.tool`. Enforces player crop-level unlock checks, `state.steward.minCoins` reserve protection (default `50`), and deterministic field-before-greenhouse traversal via `actions.plantFieldPlot` / `actions.plantGreenhousePlot`.
-4. **Animal Collection (`runAutoCollectAnimals`):** Reuses `actions.collectAnimal` verbatim (preserving `animal.last = nowMs` reset semantics on collection). Never buys animals, never collects unowned or empty animals, and leaves workshop crafting and sales manual.
-
-### Backward-Compatible Save Schema (`ciftlik-v1`, `schemaVersion: 2`)
-- No schema bump required: `state.steward` is an optional, strictly validated object inside `schemaVersion: 2` (`plantCrop`, `collectEggs`, `collectMilk`, `collectHoney`, `autoWater`, `minCoins`).
-- Existing v1/v2 saves remain readable. Missing field quotas and greenhouse opt-in default to no planting. Existing explicit quotas remain intact. The optional `plantPaused` flag pauses both field and greenhouse planting while harvest and animal collection continue.
-- Compact Steward Management Panel (`#stewardPanel`) displays level, active toggle, independent crop selector (including dynamic evolved crops), minimum balance input, per-animal and auto-water toggles (with clear Sv. 2 / Sv. 3 lock badges), and live last-action / waiting-reason feedback.
-
----
-
-## 3. Protected Boundaries & Scope
-
-- **Unchanged Core & UI Files:** `rules.mjs`, `actions.mjs`, `economy-actions.mjs`, `progression-actions.mjs`, `world-actions.mjs`, `storage-adapter.mjs`, all 5 `src/ui/` modules, all 51 SVGs, all 6 historical comparison scripts, `scripts/check-syntax.mjs`, and `_headers` remain byte-identical to `2c361ee1f4c15dbc1a2600e80beb5a7930c042d2`.
-- **Out of Scope:** Customer order rebalancing (KF-UX.5B), quest variety & economy tuning (KF-UX.5C), deterministic simulation engine & seeded PRNG (KF-03), and future SADE Farm Adapter/Lab (KF-10/KF-11). SocraTest and SADE Core remain untouched.
-
-### KF-UX.5A R1 verification notes
-
-- Disabling the steward stops automatic collection. Ordinary animal production continues. A hen with two eggs and 40 seconds of elapsed production reaches four eggs before collection.
-- A focused reserve input keeps uncommitted edits across ticks. Blank or invalid changes restore the last accepted amount. Explicit zero disables the reserve.
-- The simulation keeps spring and prices fixed, starts with planted fields and excludes purchases, sales, quests and level progression. Immediate watering includes the initial planting. In the assisted level 1 scenario only the steward harvests. Inventory values represent hypothetical proceeds.
-- Historical snapshots include the shop description of the steward. Compare with only that text aligned and the original scheduler injected into the persistence baseline. Keep the historical scripts intact. Active automation scenarios have deliberate behavior changes.
+[Önceki metnin arşivi](https://github.com/alperkaraca/kucuk-ciftlik/blob/ca73a65c4bf4120244e51924d0480e8f23bdb64b/docs/architecture.md)
