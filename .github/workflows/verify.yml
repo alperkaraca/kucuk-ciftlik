@@ -27,61 +27,9 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Syntax & source-integrity check
-        timeout-minutes: 2
-        run: node scripts/check-syntax.mjs
-
-      - name: Pure domain rules characterization & parity tests
-        timeout-minutes: 3
-        run: node --test tests/core-rules.test.mjs
-
-      - name: Pure basic action transitions & parity tests
-        timeout-minutes: 3
-        run: node --test tests/core-actions.test.mjs
-
-      - name: Pure connected economic action transitions & parity tests
-        timeout-minutes: 3
-        run: node --test tests/core-economy-actions.test.mjs
-
-      - name: Pure progression, quest, achievement, evolution, prestige & daily tests
-        timeout-minutes: 3
-        run: node --test tests/core-progression-actions.test.mjs
-
-      - name: Pure world simulation & offline progression tests
-        timeout-minutes: 3
-        run: node --test tests/core-world-actions.test.mjs
-
-      - name: Pure auto-farming & NPC order scheduling tests
-        timeout-minutes: 3
-        run: node --test tests/core-scheduler-actions.test.mjs
-
-      - name: Pure save-state, migration, catalog & storage adapter tests
-        timeout-minutes: 3
-        run: node --test tests/core-save-state.test.mjs
-
-      - name: Visual farm scene, art assets & UX integrity tests
-        timeout-minutes: 3
-        run: node --test tests/ux-farm-scene.test.mjs
-
-      - name: Pastoral audio, music, ambience & lifecycle tests
-        timeout-minutes: 3
-        run: node --test tests/ux-farm-audio.test.mjs
-
-      - name: Animals, workshop, NPC art & visual feedback tests
-        timeout-minutes: 3
-        run: node --test tests/ux-farm-world-art.test.mjs
-
-      - name: Cozy HUD, responsive layout & accessibility tests
-        timeout-minutes: 3
-        run: node --test tests/ux-hud-layout.test.mjs
-
-      - name: Smart steward automation, reserve & persistence tests
-        timeout-minutes: 3
-        run: node --test tests/core-steward-automation.test.mjs
-
-      - name: Deterministic regression tests
-        timeout-minutes: 3
-        run: node --test tests/regression.test.mjs
+      - name: Syntax, unit, integration & steward simulation checks
+        timeout-minutes: 5
+        run: node scripts/run-all-tests.mjs --no-smoke
 
       - name: Verify browser binary availability
         timeout-minutes: 1
