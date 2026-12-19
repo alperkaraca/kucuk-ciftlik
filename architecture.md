@@ -1,4 +1,8 @@
-# Küçük Çiftlik — Architecture (KF-UX.5 Complete: Smart Steward, Production Orders & Quest Balance)
+# Küçük Çiftlik — Architecture through KF-UX.5C
+
+[Current status](PROJECT_STATE.md) · [Design decisions](DECISIONS.md) · [Known limitations](BACKLOG.md)
+
+This is the primary architecture reference. The deployed build and the repository revision must be verified separately.
 
 ## 1. Current Architecture
 
@@ -24,17 +28,19 @@ Every eligible Steward cycle executes in strict deterministic order:
 3. **Independent Replant (`runAutoReplant` — Sv. 2+):** Uses explicit `state.steward.fieldPlan` crop quotas and a separate greenhouse opt-in with `plantCrop`, independently of `state.tool`. Enforces player crop-level unlock checks, `state.steward.minCoins` reserve protection (default `50`), and deterministic field-before-greenhouse traversal via `actions.plantFieldPlot` / `actions.plantGreenhousePlot`.
 4. **Animal Collection (`runAutoCollectAnimals`):** Reuses `actions.collectAnimal` verbatim (preserving `animal.last = nowMs` reset semantics on collection). Never buys animals, never collects unowned or empty animals, and leaves workshop crafting and sales manual.
 
-### Backward-Compatible Save Schema (`ciftlik-v1`, `schemaVersion: 2`)
+### Reading earlier saves (`ciftlik-v1`, `schemaVersion: 2`)
 - No schema bump required: `state.steward` is an optional, strictly validated object inside `schemaVersion: 2` (`plantCrop`, `collectEggs`, `collectMilk`, `collectHoney`, `autoWater`, `minCoins`).
 - Existing v1/v2 saves remain readable. Missing field quotas and greenhouse opt-in default to no planting. Existing explicit quotas remain intact. The optional `plantPaused` flag pauses both field and greenhouse planting while harvest and animal collection continue.
 - Compact Steward Management Panel (`#stewardPanel`) displays level, active toggle, independent crop selector (including dynamic evolved crops), minimum balance input, per-animal and auto-water toggles (with clear Sv. 2 / Sv. 3 lock badges), and live last-action / waiting-reason feedback.
 
 ---
 
-## 3. Protected Boundaries & Scope
+## 3. Historical scope of KF-UX.5A R1
 
-- **Unchanged Core & UI Files:** `rules.mjs`, `actions.mjs`, `economy-actions.mjs`, `progression-actions.mjs`, `world-actions.mjs`, `storage-adapter.mjs`, all 5 `src/ui/` modules, all 51 SVGs, all 6 historical comparison scripts, `scripts/check-syntax.mjs`, and `_headers` remain byte-identical to `2c361ee1f4c15dbc1a2600e80beb5a7930c042d2`.
-- **Out of Scope:** Customer order rebalancing (KF-UX.5B), quest variety & economy tuning (KF-UX.5C), deterministic simulation engine & seeded PRNG (KF-03), and future SADE Farm Adapter/Lab (KF-10/KF-11). SocraTest and SADE Core remain untouched.
+The statements in this section refer to the initial automation work only. Later changes to rules, quests, headers and orders supersede these file comparisons.
+
+- **Unchanged files in that comparison.** `rules.mjs`, `actions.mjs`, `economy-actions.mjs`, `progression-actions.mjs`, `world-actions.mjs`, `storage-adapter.mjs`, all 5 `src/ui/` modules, all 51 SVGs, all 6 historical comparison scripts, `scripts/check-syntax.mjs`, and `_headers` remain byte-identical to `2c361ee1f4c15dbc1a2600e80beb5a7930c042d2`.
+- **Outside that initial scope.** Customer order rebalancing (KF-UX.5B), quest variety & economy tuning (KF-UX.5C), deterministic simulation engine & seeded PRNG (KF-03), and future SADE Farm Adapter/Lab (KF-10/KF-11). SocraTest and SADE Core remain untouched.
 
 ### KF-UX.5A R1 verification notes
 
@@ -48,14 +54,14 @@ Every eligible Steward cycle executes in strict deterministic order:
 ## 4. KF-UX.5B Production-Aware Customer Orders (`src/core/scheduler-actions.mjs`)
 
 - **Farm Production Profile (`getFarmProductionProfile`):** Pure read-only snapshot of open plots, effective greenhouse plots (`×1.4`), actively planted crops, active non-paused Steward `fieldPlan` / greenhouse targets, animal production step intervals (including `UP.care`), and currently active customer orders.
-- **Feasibility Capping (`estimateItemFeasibleQuantity`):** Caps both normal farmer (`120–180+ s`) and bulk merchant (`600 s`) quantities to `max(1, stock + producibleInWindow)`, preventing physically impossible orders (e.g., 8× Cheese on a single `care=0` cow with 0 milk stock in 10 minutes) while scaling naturally upward with stock, `UP.care`, open plots, and greenhouse capacity.
-- **Weighted Selection (`computeOrderItemWeight` & `pickWeightedItem`):** Uses the exact existing single `itemRoll` draw (zero extra RNG calls). Uniform on an empty fresh farm; when the farm has active/stocked items, bounds total idle-pool weight (`IDLE_CROP_WEIGHT_BUDGET = 3.0`, `IDLE_PRODUCT_WEIGHT_BUDGET = 4.0`) so late-game evolution (10–100+ crops) never dilutes actively farmed goods, while applying a `0.35×` diversity penalty to items already requested by another active order.
+- **Quantity estimate (`estimateItemFeasibleQuantity`).** Normal workshop orders use 180 seconds and bulk orders use 600 seconds. The estimate can reduce a request for eight cheeses to five for one unupgraded cow over ten minutes. A one-unit floor, incomplete timing estimates and overlapping ingredient demand can still produce unreachable orders. See [capacity cases](BACKLOG.md#kf-ux5e).
+- **Weighted selection (`computeOrderItemWeight` and `pickWeightedItem`).** Reuses the existing item roll. Inventory, planting plans, crops in the field, season and active orders influence the weights. An existing order for the item applies a 0.35 multiplier. A per-item minimum and seasonal bonuses can dilute active items as the catalog grows.
 - **Zero Schema Change:** `ciftlik-v1` remains `schemaVersion: 2` with no new persisted fields.
 
 ---
 
 ## 5. KF-UX.5C Quest Variety, Economy Balance & Level Lookup Scaling (`progression-actions.mjs`, `save-state.mjs`, `rules.mjs`)
 
-- **Expanded Quest Types (Backward-Compatible `schemaVersion: 2`):** Adds `collect` (`egg` / `milk` / `honey`, gated by owned animals and progressed by both manual collection and Steward auto-collection) and `craft` (gated by unlocked workshop recipes and progressed on `craft()`), while preserving the exact legacy 3-type distribution (`harvest` / `deal` / `earn`) on farms without animals or unlocked recipes.
-- **Economy Scaling & Production Relevance:** Scales quest rewards and `earn` targets by `rules.incomeMultiplier(state)` (exact identity when `incomeMultiplier === 1`), and weights `harvest` and `craft` quests toward actively farmed crops and craftable recipes with bounded idle weight so late-game evolution never stalls quest pacing.
+- **Expanded quests (`schemaVersion: 2`).** Older builds can reject saves containing the new types even though the version number is unchanged. This release adds `collect` (`egg` / `milk` / `honey`, gated by owned animals and progressed by both manual collection and Steward auto-collection) and `craft` (gated by unlocked workshop recipes and progressed on `craft()`), while preserving the exact legacy 3-type distribution (`harvest` / `deal` / `earn`) on farms without animals or unlocked recipes.
+- **Economy and production.** Rewards and income targets use `rules.incomeMultiplier(state)`. Harvest and workshop tasks can favor active crops and craftable products. Independent draws can still repeat a quest.
 - **O(log L) `rules.playerLevel(xp)`:** Replaces linear level scanning with exponential bracketing + binary search, keeping level resolution constant-time-like even on extreme valid `xp <= 1e15` saves.
