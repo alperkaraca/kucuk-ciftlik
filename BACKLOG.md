@@ -36,6 +36,8 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 
 ## Sonraki adaylar
 
+- **KF-DOC.2 · Dokümantasyon bakım ve yayın kapsamı.** Herkese açık dokümantasyonu gözden geçir, gerekli teknik belgeleri koru ve proje belgelerinin erişim sınırlarını doğrula. KF-UX.5D ve 5E çalışmalarını geciktirmeden, KF-03 öncesi küçük bir bakım işi olarak tamamla. Oyun kodu ve kayıt biçimi kapsam dışıdır.
+
 - **KF-UX.6A · İlk oturum.** Ekim ve sulamayla başla. Hasat, satış, hayvanlar, atölye, 4. seviyede Kâhya, 10. seviyede evrim ve prestij bilgilerini ihtiyaç oldukça göster.
 - **KF-UX.6B · Görevler ve Kâhya.** 10.000 kontrollü başlangıç setinin 5.479’unda iki veya daha fazla özdeş görev görüldü. Önceki sürümde de sonuç aynıydı. Yeterli seçenek varken tekrarı önle. Görev yenilemesini, küçük havuzları ve kotaların anlaşılırlığını sına.
 - **KF-UX.6C · Yedekleme.** JSON dışa ve içe aktarmayı, hatalı dosya geri bildirimini ve eski kayıtların korunmasını değerlendir.
