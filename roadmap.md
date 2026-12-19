@@ -1,6 +1,8 @@
 # Küçük Çiftlik — Engineering Roadmap
 
-**Vision:** Cozy Farming × Business Tycoon × Living World × Multi-Agent AI Simulation.
+[Vision](VISION.md) · [Current status](PROJECT_STATE.md) · [Open work](BACKLOG.md) · [Decisions](DECISIONS.md)
+
+This is the primary roadmap. The numbered sequence below describes the long-term direction. Proposed fixes before KF-03 are tracked in the backlog. Only the project status page records the latest verification and deployment evidence.
 
 All future systems remain modular and optional where appropriate, preserving the cozy single-player core while enabling progressive expansion into a living multi-agent economy and isolated SADE integration.
 
@@ -18,7 +20,7 @@ All future systems remain modular and optional where appropriate, preserving the
   - **KF-UX.4: Cozy HUD, panel hierarchy & tactile polish** *(Closed — Verified Production Commit `2c361ee1f4c15dbc1a2600e80beb5a7930c042d2`; 114/114 tests, 645/645 parity scenarios, GitHub Actions #23 & #24, 65/65 live Cloudflare byte equality, live user review)*
   - **KF-UX.5A + KF-UX.5A.1: Smart farm automation, reliable Steward & hardening** *(Verified — 126/126 tests + Chromium smoke)* — Upgraded Steward capacities (Sv. 1–3), explicit `fieldPlan` plot quotas, separate greenhouse opt-in, `plantPaused`, minimum coin reserve guard, prestige quota clamping, keyboard plot activation (`Enter`/`Space`), `_headers` module cache rules, and unified `scripts/run-all-tests.mjs`.
   - **KF-UX.5B: Production-aware customer orders** *(Verified — 133/133 tests + Chromium smoke)* — Production profile (`getFarmProductionProfile`), window feasibility capping (`estimateItemFeasibleQuantity`), bounded-idle weighted selection (`computeOrderItemWeight` / `pickWeightedItem`), workshop readiness lift (`0.35 → 0.50`), and active-crop bulk eligibility.
-  - **KF-UX.5C: Quest variety, economy & progression balance** *(Implemented — awaiting local run-all verification)* — Added animal `collect` and workshop `craft` quest types (manual + Steward progression), `incomeMultiplier`-scaled quest rewards, production-aware harvest/craft quest weighting, `schemaVersion: 2` validation, and O(log L) `playerLevel(xp)`.
+  - **KF-UX.5C: Quest variety, economy & progression balance** *(Implemented in [ca73a65](https://github.com/alperkaraca/kucuk-ciftlik/commit/ca73a65c4bf4120244e51924d0480e8f23bdb64b). See [verification scope](PROJECT_STATE.md).)* — Added animal `collect` and workshop `craft` quest types (manual collection, Steward collection and manual crafting), `incomeMultiplier`-scaled quest rewards, production-aware harvest/craft quest weighting, `schemaVersion: 2` validation, and O(log L) `playerLevel(xp)`.
 - **KF-03: Deterministic world simulation**
   - Decouple wall-clock epoch timestamps into deterministic simulation ticks, seeded PRNG, separate cosmetic vs. gameplay RNG, and enable replayable world state transitions.
 - **KF-04: Independent NPC agents**
