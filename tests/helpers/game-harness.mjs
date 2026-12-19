@@ -264,7 +264,7 @@ class FakeDocument {
       "quests", "evo", "stats", "achs",
       "land", "shop",
       "settingsModal", "closeSettings", "modalMusic", "btnShowTut", "modalMute", "modalAmbience", "volMusic", "volSfx", "volAmbience", "volMusicVal", "volSfxVal", "volAmbienceVal",
-      "saveBox", "btnExport", "btnImport", "saveStatus", "btnReset",
+      "saveBox", "btnExport", "btnImport", "copyStatus", "saveStatus", "btnReset",
       "welcomeModal", "closeWelcome", "okWelcome",
       "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
       "offlineModal", "closeOffline", "offBody", "okOffline"

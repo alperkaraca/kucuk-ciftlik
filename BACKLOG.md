@@ -34,6 +34,8 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 
 **Öncelik 2 · Ekonomik bilgi ve geri bildirim.** Envanter değişmeden gelir çarpanı değiştiğinde atölye kartı ve pazar fiyatı birlikte yenilensin. Pano erişimi reddedildiğinde ve yedek kopyalama yöntemi başarısız olduğunda kayıt kodu elle seçilebilsin. Başarı mesajını gerçek sonuca bağla.
 
+**20 Aralık 2026:** `kf-ux-5d` dalında uygulandı ve yerelde sınandı; birleştirme ve yayın yapılmadı. Kapsam ve sonuçlar [durum özetinde](PROJECT_STATE.md). Açık kalan: iOS gerçek cihaz doğrulaması.
+
 ## Sonraki adaylar
 
 - **KF-UX.6A · İlk oturum.** Ekim ve sulamayla başla. Hasat, satış, hayvanlar, atölye, 4. seviyede Kâhya, 10. seviyede evrim ve prestij bilgilerini ihtiyaç oldukça göster.
