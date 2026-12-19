@@ -537,6 +537,48 @@ async function main() {
       throw new Error(`Save/reset smoke assertion failed: ${JSON.stringify(saveCheck)}`);
     }
 
+    // 3a. KF-UX.5D: both copy methods fail -> no success claim, whole code stays selected
+    const copyFail = await cdp.evalExpr(`(async () => {
+      const ownClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      const originalExec = document.execCommand;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new Error('NotAllowedError')) }
+      });
+      document.execCommand = () => false;
+      try {
+        document.getElementById('btnSettings').click();
+        document.getElementById('btnExport').click();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        const box = document.getElementById('saveBox');
+        // A failing autosave must not replace the manual-copy instruction.
+        const originalSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+        try { window.__KF__.api.save(); } finally { Storage.prototype.setItem = originalSetItem; }
+        const copyEl = document.getElementById('copyStatus');
+        const saveEl = document.getElementById('saveStatus');
+        const visible = el => el.getClientRects().length > 0 && el.offsetHeight > 0;
+        return {
+          status: copyEl.textContent,
+          warning: saveEl.textContent,
+          bothVisible: visible(copyEl) && visible(saveEl),
+          length: box.value.length,
+          start: box.selectionStart,
+          end: box.selectionEnd,
+          focused: document.activeElement === box,
+          selectable: getComputedStyle(box).userSelect !== 'none'
+        };
+      } finally {
+        document.execCommand = originalExec;
+        if (ownClipboard) Object.defineProperty(navigator, 'clipboard', ownClipboard);
+        else delete navigator.clipboard;
+        document.getElementById('closeSettings').click();
+      }
+    })()`);
+    if (!/Otomatik kopyalanamadı/.test(copyFail.status) || copyFail.length < 20 || copyFail.start !== 0 || copyFail.end !== copyFail.length || !copyFail.focused || !copyFail.selectable || !/Otomatik kayıt başarısız/.test(copyFail.warning) || !copyFail.bothVisible) {
+      throw new Error(`Copy fallback smoke assertion failed: ${JSON.stringify(copyFail)}`);
+    }
+
     // 3b. Verify KF-UX.2 audio unlock, independent toggles & volume controls, and save-schema isolation
     // Use real CDP input rather than synthetic dispatchEvent: only trusted input can unlock audio.
     const preAudio = await cdp.evalExpr("window.__KF__.audio.getDiagnostics()");

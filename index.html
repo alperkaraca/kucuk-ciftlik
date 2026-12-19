@@ -1040,6 +1040,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <button class="sell" id="btnExport">Kopyala</button>
         <button class="sell sec" id="btnImport">Kodu Yükle</button>
       </div>
+      <p class="hint" id="copyStatus"></p>
       <p class="hint" id="saveStatus"></p>
     </div>
     <div class="modal-row" style="margin-top:8px;border-top:1px solid var(--line);padding-top:12px">
@@ -1355,18 +1356,15 @@ const startOpen=s=>rules.startingOpenPlots(s);
 const T=l=>rules.levelThreshold(l);
 const lvReq=k=>rules.cropLevelRequirement(k,CROPS);
 function lvl(){return rules.playerLevel(S.xp)}
-let lastSaveError=null,lastSaveErrAt=0;
+let lastSaveError=null;
 function reportPersistenceError(action,err){
   lastSaveError=err;
   const detail=err&&err.name?err.name:"Depolama hatası";
   const msg=`⚠️ ${action} başarısız (${detail}): İlerleme tarayıcıya kaydedilemedi.`;
-  const now=Date.now();
-  if(now-lastSaveErrAt>3000||action!=="Otomatik kayıt"){
-    lastSaveErrAt=now;
-    if(typeof msgEl!=="undefined"&&msgEl)say(msg);
-  }
+  // Başarı mesajının üzerine her zaman yaz; aynı uyarı görünüyorsa yeniden duyurma.
+  if(typeof msgEl!=="undefined"&&msgEl&&msgEl.textContent!==msg)say(msg);
   const st=$("saveStatus");
-  if(st)st.textContent=msg;
+  if(st&&st.textContent!==msg)st.textContent=msg;
 }
 function save(opts){
   const force=!!(opts&&opts.force);
@@ -2039,7 +2037,7 @@ $("bee").onclick=()=>handleAnimalClick("bee",{needMsg:"Arı Kovanı 650 🪙.",b
 let recSig="";
 function maxCraftable(r){return rules.maxCraftableCount(r,S,PROD)}
 function renderRecipes(){
-  const s=JSON.stringify([S.prod,S.inv,S.season,S.recFilter,S.hot]);
+  const s=JSON.stringify([S.prod,S.inv,S.season,S.recFilter,S.hot,mult(),pm()]);
   if(s===recSig)return;recSig=s;
   const rows=RECIPES.map((r,i)=>({r,i,mx:maxCraftable(r)})).filter(x=>S.recFilter!=="can"||x.mx>0);
   $("recipes").innerHTML=rows.length?rows.map(({r,i,mx})=>{
@@ -2761,7 +2759,7 @@ if($("volAmbience"))$("volAmbience").oninput=e=>{
   updateAudioPrefsUI(false);
 };
 $("btnSettings").onclick=()=>{
-  $("saveBox").value="";$("saveStatus").textContent="";
+  $("saveBox").value="";$("copyStatus").textContent=$("saveStatus").textContent="";
   resetArm=false;$("btnReset").textContent="Oyunu Sıfırla";
   updateAudioPrefsUI(true);
   modalCtrl.openModal("settingsModal",{triggerEl:$("btnSettings"),initialFocusId:"closeSettings"});
@@ -2796,19 +2794,31 @@ function importSaveCode(rawInput){
   }
   return {ok:true,migratedFrom:res.migratedFrom,persisted:true};
 }
+// Her yeni kopyalama veya yükleme, bekleyen eski pano yanıtını geçersiz kılar.
+let copySeq=0;
 $("btnExport").onclick=()=>{
-  const str=exportSaveCode();
-  $("saveBox").value=str;
-  const done=()=>{$("saveStatus").textContent="Kayıt kodu kopyalandı!"};
+  const str=exportSaveCode(),box=$("saveBox"),status=$("copyStatus"),seq=++copySeq;
+  box.value=str;
+  status.textContent="";
+  if(!lastSaveError)$("saveStatus").textContent="";
+  const current=()=>seq===copySeq&&box.value===str;
+  const done=()=>{if(current())status.textContent="Kayıt kodu kopyalandı!"};
+  const fallback=()=>{
+    // Kapalı pencerede seçim yapılamaz; execCommand yine de true dönebilir.
+    if(!current()||!$("settingsModal").classList.contains("on"))return;
+    let copied=false;
+    try{box.focus();box.select();box.setSelectionRange(0,str.length)}catch(e){}
+    try{copied=document.execCommand("copy")===true}catch(e){}
+    if(copied)done();
+    else status.textContent="Otomatik kopyalanamadı. Kod kutuda seçili: Ctrl/⌘+C ile ya da basılı tutup “Kopyala” diyerek kopyala.";
+  };
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(str).then(done).catch(()=>{
-      $("saveBox").select();try{document.execCommand("copy");done()}catch(e){$("saveStatus").textContent="Kod kutuda hazır, elle kopyalayabilirsin."}
-    });
-  }else{
-    $("saveBox").select();try{document.execCommand("copy");done()}catch(e){$("saveStatus").textContent="Kod kutuda hazır, elle kopyalayabilirsin."}
-  }
+    try{navigator.clipboard.writeText(str).then(done,fallback)}catch(e){fallback()}
+  }else fallback();
 };
 $("btnImport").onclick=()=>{
+  copySeq++;
+  $("copyStatus").textContent="";
   const res=importSaveCode($("saveBox").value);
   if(!res.ok){
     $("saveStatus").textContent=res.error;
