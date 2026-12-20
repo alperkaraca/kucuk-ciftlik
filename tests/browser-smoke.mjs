@@ -537,6 +537,22 @@ async function main() {
       throw new Error(`Save/reset smoke assertion failed: ${JSON.stringify(saveCheck)}`);
     }
 
+    // KF-03B: in a real browser with default sources, confetti must not draw from Math.random.
+    // The reset above makes the daily reward claimable; everything here runs synchronously.
+    const confettiCheck = await cdp.evalExpr(`(() => {
+      const pieces = () => [...document.querySelectorAll('body > .pop')].filter(e => e.style.left.endsWith('vw'));
+      const before = pieces().length;
+      const originalRandom = Math.random;
+      let draws = 0;
+      Math.random = () => { draws++; return originalRandom(); };
+      try { document.getElementById('btnClaimDaily').onclick(); } finally { Math.random = originalRandom; }
+      const added = pieces().slice(before);
+      return { draws, pieces: added.length, positions: new Set(added.map(e => e.style.left)).size };
+    })()`);
+    if (confettiCheck.draws !== 0 || confettiCheck.pieces !== 24 || confettiCheck.positions < 20) {
+      throw new Error(`Confetti random source smoke assertion failed: ${JSON.stringify(confettiCheck)}`);
+    }
+
     // 3a. KF-UX.5D: both copy methods fail -> no success claim, whole code stays selected
     const copyFail = await cdp.evalExpr(`(async () => {
       const ownClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
