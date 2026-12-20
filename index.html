@@ -283,9 +283,11 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
   padding:10px;border-radius:16px;
   border:3px solid var(--wood);
   box-shadow:inset 0 4px 10px rgba(26,14,6,.48),0 2px 0 rgba(255,255,255,.18);
-  user-select:none;touch-action:none;
+  user-select:none;touch-action:manipulation;
 }
 .gh-wrap{margin-top:12px}
+.drag-toggle{display:none;width:100%;margin-bottom:12px;touch-action:manipulation}
+@media (any-pointer:coarse){.drag-toggle{display:flex}}
 .gh-buy{
   width:100%;
   background:linear-gradient(135deg,color-mix(in srgb,var(--gh-glass) 26%,var(--panel)),color-mix(in srgb,var(--panel2) 92%,transparent));
@@ -312,7 +314,7 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
   background:color-mix(in srgb,var(--gh-frame) 42%,var(--soil2));
   padding:8px;border-radius:13px;border:2px solid color-mix(in srgb,var(--gh-glass) 75%,#ffffff);
   box-shadow:inset 0 3px 8px rgba(15,42,40,.42);
-  user-select:none;touch-action:none;
+  user-select:none;touch-action:manipulation;
 }
 .gh-label{font-size:.79rem;font-weight:500;color:var(--ink);margin:0 4px 6px;display:flex;justify-content:space-between;align-items:center}
 .critter{
@@ -916,6 +918,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       </section>
 
+      <button class="qbtn drag-toggle" id="dragMode" type="button" aria-pressed="false">✋ Sürükleyerek işle</button>
       <div class="farm-stage" id="farmStage"><div class="fence-rail" aria-hidden="true"></div><div class="field" id="field"></div></div>
       <div class="gh-wrap" id="ghWrap"></div>
 
@@ -1671,10 +1674,7 @@ function buildField(){
   cells=S.plots.map((_,i)=>{
     const parts=createPlotParts(false);
     parts.el.dataset.idx=i;
-    parts.el.addEventListener("pointerdown",e=>{
-      dragging=true;dragUsed=new Set(["f"+i]);
-      clickPlot(i);
-    });
+    parts.el.addEventListener("pointerdown",e=>pressPlot(e,parts.el));
     parts.el.addEventListener("keydown",e=>{
       if(e.repeat)return;
       if(e.key==="Enter"||e.key===" "){
@@ -1701,10 +1701,7 @@ function buildGreenhouse(){
   ghCells=S.gh.plots.map((_,i)=>{
     const parts=createPlotParts(true);
     parts.el.dataset.gh=i;
-    parts.el.addEventListener("pointerdown",()=>{
-      dragging=true;dragUsed=new Set(["g"+i]);
-      clickGh(i);
-    });
+    parts.el.addEventListener("pointerdown",e=>pressPlot(e,parts.el));
     parts.el.addEventListener("keydown",e=>{
       if(e.repeat)return;
       if(e.key==="Enter"||e.key===" "){
@@ -1717,24 +1714,78 @@ function buildGreenhouse(){
     return parts.el;
   });
 }
-window.addEventListener("pointermove",e=>{
-  if(!dragging)return;
+// Fare basıldığı anda işler. Dokunma ve kalem, kaydırmayla karışmasın diye dokunuş bitince işler.
+const TAP_SLOP=10,TAP_MAX_MS=800,SCROLL_SETTLE_MS=120;
+let touchDrag=false,tap=null,dragPointer,lastScrollAt=-Infinity;
+const isTouch=e=>e.pointerType==="touch"||e.pointerType==="pen";
+const plotKey=btn=>btn.dataset.idx!==undefined?"f"+btn.dataset.idx:"g"+btn.dataset.gh;
+function plotUnder(e){
   const el=document.elementFromPoint(e.clientX,e.clientY);
-  const btn=el&&el.closest?el.closest(".plot"):null;
-  if(!btn)return;
-  if(btn.dataset.idx!==undefined){
-    const key="f"+btn.dataset.idx;
-    if(!dragUsed.has(key)){dragUsed.add(key);clickPlot(+btn.dataset.idx,true)}
-  }else if(btn.dataset.gh!==undefined){
-    const key="g"+btn.dataset.gh;
-    if(!dragUsed.has(key)){dragUsed.add(key);clickGh(+btn.dataset.gh,true)}
+  return el&&el.closest?el.closest(".plot"):null;
+}
+function actOnPlot(btn,fromDrag){
+  if(btn.dataset.idx!==undefined)clickPlot(+btn.dataset.idx,fromDrag);
+  else clickGh(+btn.dataset.gh,fromDrag);
+}
+function startDrag(pointerId,btn){
+  dragging=true;dragPointer=pointerId;dragUsed=new Set([plotKey(btn)]);
+}
+function endGesture(){tap=null;dragging=false;dragUsed.clear()}
+const movedTooFar=e=>Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>TAP_SLOP;
+function pressPlot(e,btn){
+  if(!isTouch(e)){
+    startDrag(e.pointerId,btn);
+    actOnPlot(btn,false);
+    return;
   }
+  // Süren kaydırmayı durduran dokunuş eylem sayılmaz. İkinci parmağı aşağıdaki pencere dinleyicisi iptal eder.
+  if(e.timeStamp-lastScrollAt<SCROLL_SETTLE_MS){endGesture();return}
+  tap={id:e.pointerId,btn,x:e.clientX,y:e.clientY,scrollX:window.scrollX,scrollY:window.scrollY,at:e.timeStamp};
+}
+window.addEventListener("scroll",e=>{lastScrollAt=e.timeStamp},{capture:true,passive:true});
+window.addEventListener("pointerdown",e=>{if(isTouch(e)&&e.isPrimary===false)endGesture()});
+window.addEventListener("pointermove",e=>{
+  if(tap&&e.pointerId===tap.id){
+    if(!movedTooFar(e))return;
+    const origin=tap.btn;tap=null;
+    if(!touchDrag)return;
+    // Sürükleme olduğu anlaşıldı: ilk hücre de sürükleme sayılır, arazi açmaz.
+    startDrag(e.pointerId,origin);
+    actOnPlot(origin,true);
+  }
+  if(!dragging||e.pointerId!==dragPointer)return;
+  const btn=plotUnder(e);
+  if(!btn)return;
+  const key=plotKey(btn);
+  if(!dragUsed.has(key)){dragUsed.add(key);actOnPlot(btn,true)}
 });
+window.addEventListener("pointerup",e=>{
+  if(tap&&e.pointerId===tap.id){
+    const {btn,scrollX,scrollY,at}=tap;
+    const valid=!movedTooFar(e)&&e.timeStamp-at<=TAP_MAX_MS&&window.scrollX===scrollX&&window.scrollY===scrollY&&plotUnder(e)===btn;
+    tap=null;
+    if(valid)actOnPlot(btn,false);
+  }
+  if(e.pointerId===dragPointer){dragging=false;dragUsed.clear()}
+});
+window.addEventListener("pointercancel",e=>{
+  if(tap&&e.pointerId===tap.id)tap=null;
+  if(e.pointerId===dragPointer){dragging=false;dragUsed.clear()}
+});
+function setTouchDrag(on){
+  touchDrag=on;endGesture();
+  const b=$("dragMode");
+  b.setAttribute("aria-pressed",String(on));
+  b.classList.toggle("auto-on",on);
+  b.textContent=on?"✋ Sürükleme açık · Bitir":"✋ Sürükleyerek işle";
+}
+$("dragMode").onclick=()=>setTouchDrag(!touchDrag);
+// Kaydırma yalnız burada tutulur: Safari, sonradan değişen touch-action değerini ilk harekette uygulamıyor.
+const holdScroll=e=>{if(touchDrag&&e.target.closest(".field,.gh-field"))e.preventDefault()};
+for(const id of ["field","ghWrap"])$(id).addEventListener("touchmove",holdScroll,{passive:false});
+
 function clickGh(i,fromDrag=false){flow.interactGreenhouse(i,{tool:S.tool,drag:fromDrag})}
 function harvestGh(i,announce=true){return flow.harvest({greenhouse:true,index:i,announce})}
-window.addEventListener("pointerup",()=>{dragging=false;dragUsed.clear()});
-window.addEventListener("pointercancel",()=>{dragging=false;dragUsed.clear()});
-
 function clickPlot(i,fromDrag=false){flow.interactPlot(i,{tool:S.tool,drag:fromDrag})}
 
 function harvestOne(i,announce=true){return flow.harvest({greenhouse:false,index:i,announce})}
