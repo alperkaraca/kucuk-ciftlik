@@ -42,6 +42,19 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 
 **Sürüm geri alınacaksa öncelik 1.** [Kayıt doğrulayıcısı](src/core/save-state.mjs) için eski ve yeni görevli kayıt örneklerini sakla. Yeni görevleri okuyamayan sürüme dönüşte ilerlemeyi koruyan bir geçiş planı oluştur. Bozuk kaydı koruma kontrolünü sürdür.
 
+## Geçersiz RNG davranışları
+
+**Bilinen eski davranış (KF-03C.3'te bilerek korundu).** Oyun RNG'si `[0, 1)` dışında veya sayı olmayan bir değer verirse zincir o çekilişte yarıda kalır. `Math.random` böyle bir değer vermez; yalnız enjekte edilen kaynakla (test, ileride başsız koşucu) oluşur. [Testler](tests/core-game-flow.test.mjs) bu durumu sabitliyor.
+
+| Geçersiz çekiliş | Sonuç | Risk |
+| --- | --- | --- |
+| Hasat şans çekilişi | Ürün envantere girer, tarla veya sera gözü boşalmaz. | Aynı ekim yeniden hasat edilebilir. |
+| Görev yenileme | Ödül ödenir, tamamlanmış görev yerinde kalır. | Sonraki uygun eylem yeniden ödül verebilir. |
+| Evrim | Seviye ve altın kalır, o seviyenin yeni ürünü eklenmez. | Ürün kendiliğinden geri gelmez. |
+| Boş görev yuvası | Görev eklenmez. | Yuva sonraki denemeye kadar boş kalır. |
+
+- [ ] KF-03D veya 03E'de tohumlu kaynak bağlanmadan önce aralığı kaynağın kendisinde güvenceye al ya da bu yolların davranışını ayrı bir sürümde değiştir.
+
 ## KF-UX.5D
 
 **Öncelik 2 · Ekonomik bilgi ve geri bildirim.** Envanter değişmeden gelir çarpanı değiştiğinde atölye kartı ve pazar fiyatı birlikte yenilensin. Pano erişimi reddedildiğinde ve yedek kopyalama yöntemi başarısız olduğunda kayıt kodu elle seçilebilsin. Başarı mesajını gerçek sonuca bağla.
