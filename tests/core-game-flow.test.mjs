@@ -391,6 +391,23 @@ test("page ports: effect handlers only read, and never re-enter the flow", () =>
   api.landClick();
   api.landClick();
   assert.equal(S().set, 1);
+
+  // The tick, orders and Steward settings (KF-03C.2).
+  api.updateStewardConfig({ minCoins: 0, collectEggs: true });
+  press("qAuto");
+  if (!S().autoOn) press("qAuto");
+  S().farmers = [];
+  api.spawnBulk();
+  Object.assign(S(), { farmers: [], next: g.now, nextBulk: g.now });
+  S().seasonUntil = g.now;
+  S().crow = { kind: "crow", i: 0, until: g.now };
+  S().plots[0] = { open: true, crop: "wheat", at: g.now, dur: 1e9, wet: false };
+  api.tick();
+  for (let i = 0; i < 60; i++) {
+    Object.assign(S(), { ev: null, crow: null, nextEv: g.now });
+    g.advance(3000);
+    api.tick();
+  }
   g.dispose();
 
   assert.deepEqual(violations, []);
@@ -402,8 +419,9 @@ test("page ports: effect handlers only read, and never re-enter the flow", () =>
     "PLANT_ALL_NO_SEED", "PLANT_ALL_SHORT", "PLOT_PLANTED", "PLOT_UNLOCKED", "PLOT_WATERED", "PRESTIGED",
     "PRODUCT_SOLD", "SEED_SHORT", "SEED_TIP", "UNLOCK_OUT_OF_ORDER", "UNLOCK_SHORT", "UPGRADE_BOUGHT",
     "WATER_NOTHING", "achievement", "achievement-tier", "achievements-changed", "catalog-changed",
-    "harvest-luck", "harvest-yield", "harvested", "level-up", "quest-completed"
-  ]);
+    "bulk-order", "crow-ate", "event-spawned", "harvest-luck", "harvest-yield", "harvested", "level-up",
+    "quest-completed", "season-changed", "steward-changed", "steward-cycle"
+  ].sort());
 });
 
 test("page ports: reset and import leave the flow on the current state and catalogs", () => {

@@ -1,4 +1,4 @@
-# Küçük Çiftlik — Architecture through KF-03C.1
+# Küçük Çiftlik — Architecture through KF-03C.2
 
 [Current status](PROJECT_STATE.md) · [Design decisions](DECISIONS.md) · [Known limitations](BACKLOG.md)
 
@@ -10,9 +10,9 @@ Küçük Çiftlik is a zero-dependency browser application deployed as static as
 
 ---
 
-### Action chains (KF-03C.3 and KF-03C.1: `src/core/game-flow.mjs`, `src/core/apply-changes.mjs`)
+### Action chains (KF-03C: `src/core/game-flow.mjs`, `src/core/apply-changes.mjs`)
 
-The `*-actions.mjs` modules compute change sets without touching their input. `apply-changes.mjs` writes a change set into the live state and catalogs, and `game-flow.mjs` runs the ordered chains: XP, level up and evolution, quests, achievements, field and greenhouse harvest, sales, workshop, animals and the daily reward, and (KF-03C.1) plot and greenhouse interaction, critter rewards, bulk harvest, planting and watering, greenhouse and upgrade purchases and the new land set. The page passes the selected tool and whether a plot was reached by dragging; pointer and keyboard binding, the two-click land confirmation and DOM rebuilding stay in `index.html`. Neither module uses the DOM, storage, `Date`, `Math.random` or timers.
+The `*-actions.mjs` modules compute change sets without touching their input. `apply-changes.mjs` writes a change set into the live state and catalogs, and `game-flow.mjs` runs the ordered chains: XP, level up and evolution, quests, achievements, field and greenhouse harvest, sales, workshop, animals and the daily reward, and (KF-03C.1) plot and greenhouse interaction, critter rewards, bulk harvest, planting and watering, greenhouse and upgrade purchases and the new land set, and (KF-03C.2) the tick, seasons and world events, passive income, the Steward cycle and its on/off and settings, order creation and the offline return. The page keeps the 300 ms timer, rendering, the offline window and its text, and passes the selected tool and whether a plot was reached by dragging; pointer and keyboard binding, the two-click land confirmation and DOM rebuilding stay in `index.html`. Neither module uses the DOM, storage, `Date`, `Math.random` or timers.
 
 `index.html` supplies the ports:
 
@@ -23,8 +23,13 @@ The `*-actions.mjs` modules compute change sets without touching their input. `a
 | `now()`, `random()` | The only clock and gameplay RNG of the chains. |
 | `emit(type, data)` | Synchronous, at the exact point of the effect. Handlers read state but do not change it, read the clock, draw gameplay RNG or call back into the flow. Text, sound and effects stay in the page. |
 | `commit()` | End of a player action: redraw, then save. |
+| `persist(label)` | Intermediate save inside the tick (no label) and after the offline catch-up. |
 
-A failed step is not caught or rolled back, so an error or an invalid RNG sample leaves the chain where it stopped. The tick, orders, offline progress and Steward settings are still orchestrated in `index.html` (planned as KF-03C.2).
+A failed step is not caught or rolled back, so an error or an invalid RNG sample leaves the chain where it stopped.
+
+One tick runs in this order with a single clock value: prune orders, season, animals, expired critter, expired event, new event, quest slots, passive income, Steward (harvest, water, replant, collect, quests), bulk order, farmer order. Harvest candidates, order creation and every save read the clock again. `tests/core-tick.test.mjs` runs a whole tick with no DOM.
+
+State writes left in `index.html` are page preferences (tool, tab, filters, sale mode, theme, sound, guide, welcome), the save fields written by `save()`, and import and reset.
 
 ## 2. KF-UX.5A Reliable Steward Automation (`src/core/scheduler-actions.mjs` & `src/core/save-state.mjs`)
 

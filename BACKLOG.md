@@ -56,6 +56,18 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 
 - [ ] KF-03D veya 03E'de tohumlu kaynak bağlanmadan önce aralığı kaynağın kendisinde güvenceye al ya da bu yolların davranışını ayrı bir sürümde değiştir.
 
+## Mobil UX: yerleşim kayması
+
+**Gözlem (KF-03C.2 tarayıcı denemesi, 1024×768 masaüstü görünümü).** Olay şeridi (`#event`) ve ipucu şeridi (`#guideBar`) belirip kaybolunca altlarındaki tarla ve düğmeler yer değiştiriyor; nişan alınan düğmeye yapılan tıklama boşa gidebiliyor. Dar ekranda ve gerçek dokunmatik cihazda denenmedi.
+
+- [ ] Dar ekranlarda ölç. Şeritlerin yeri ayrılarak ya da şeritler akışın dışına alınarak tarla ve düğmelerin yerinde kaldığını doğrula.
+
+## Kâhya seviye kapıları (başsız simülasyon)
+
+`index.html`, süt ve bal toplama (Sv. 2) ile otomatik sulama (Sv. 3) ayarlarını düşük seviyede değiştirtmiyor; çekirdekteki `updateSteward` bu kontrolü yapmıyor. Tur sırasında seviye sınırları çekirdekte uygulandığı için düşük seviyede bu ayarların etkisi yok, ama başsız bir çağrı arayüzden ulaşılamayan bir ayar kaydedebilir ve bu, seviye yükselince davranışı değiştirir.
+
+- [ ] KF-03E koşucusu ayar işlemlerini çağırmadan önce kapıların çekirdeğe taşınıp taşınmayacağına karar ver.
+
 ## KF-UX.5D
 
 **Öncelik 2 · Ekonomik bilgi ve geri bildirim.** Envanter değişmeden gelir çarpanı değiştiğinde atölye kartı ve pazar fiyatı birlikte yenilensin. Pano erişimi reddedildiğinde ve yedek kopyalama yöntemi başarısız olduğunda kayıt kodu elle seçilebilsin. Başarı mesajını gerçek sonuca bağla.
