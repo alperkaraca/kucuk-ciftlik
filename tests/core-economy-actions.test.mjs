@@ -356,11 +356,12 @@ test("5. Workshop crafting: single/max quantities, mixed ingredients, generated 
 });
 
 test("6. Live harvest ordering: quest completion + level-up + evolution RNG occurs BEFORE luck draw", () => {
-  // Instrument RNG to trace exact draw order across double-harvest, quest completion (confetti + evolve + newQuest), and luck
+  // Instrument RNG to trace exact draw order across double-harvest, quest completion (evolve + newQuest), and luck
   const draws = [];
   let idx = 0;
   // Draw 0: doubleRoll = 0.90 (not double)
-  // Subsequent draws during quest completion (confetti 48 draws, evolve ~8 draws, newQuest ~2 draws): 0.2
+  // Subsequent draws during quest completion (evolve 6 draws, newQuest 2 draws): 0.01
+  // KF-03B: confetti no longer draws from this source.
   // Final draw (luckRoll): 0.01 (triggers luck with luck=1 -> 0.05)
   const rng = () => {
     const pos = idx++;
@@ -378,7 +379,7 @@ test("6. Live harvest ordering: quest completion + level-up + evolution RNG occu
     S.coins = 100;
     S.up.luck = 1; // 5% luck chance
     S.plots[0] = { open: true, crop: "wheat", at: BASE_TIME - 20_000, dur: 8_000, wet: true };
-    // Quest reward 100 -> addXp(25) -> crosses Lv 10 -> triggers confetti (48 draws) + evolve(10) + newQuest
+    // Quest reward 100 -> addXp(25) -> crosses Lv 10 -> triggers evolve(10) + newQuest
     S.quests = [{ t: "harvest", k: "wheat", n: 1, p: 0, r: 100 }];
 
     const drawsBefore = draws.length;
@@ -391,8 +392,9 @@ test("6. Live harvest ordering: quest completion + level-up + evolution RNG occu
     assert.equal(S.plots[0].wet, false);
     // Coins = 100 (init) + 100 (quest) + 200 (Lv10 bonus 10*20) + 12 (luck bonus wheat.sell) = 412
     assert.equal(S.coins, 412, "Luck bonus must stack after quest reward and level-up bonus");
-    // Must have consumed doubleRoll (1) + confetti (48) + evolve (>=5) + newQuest (>=2) + luckRoll (1)
-    assert.ok(drawsUsed > 50, `Expected >50 RNG draws (including confetti/evolve/newQuest before luck), got ${drawsUsed}`);
+    // Exactly doubleRoll (1) + evolve (6: count, base, prefix, artisan, price, time) + newQuest (2) +
+    // luckRoll (1). Confetti takes none.
+    assert.equal(drawsUsed, 10);
   } finally {
     g.dispose();
   }

@@ -422,13 +422,14 @@ export function loadGame(options = {}) {
   };
   windowObj.Date = MockDate;
   windowObj.Math = MathProxy;
+  if (options.crypto) windowObj.crypto = options.crypto;
 
   const context = vm.createContext(sandbox);
   vm.runInContext(scriptCode, context, { filename: htmlPath });
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.env);
 
   return {
     window: windowObj,

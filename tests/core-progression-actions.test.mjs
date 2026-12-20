@@ -291,7 +291,7 @@ test("6. Daily rewards: 24h cooldown, 48h streak expiry, 7-day cycle, and repeat
   assert.equal(cExp.changes.daily.streak, 1);
 });
 
-test("7. Live app: exact confetti 72-draw RNG ordering before evolve()", () => {
+test("7. Live app: confetti takes no gameplay draws before evolve()", () => {
   const draws = [];
   let seq = 0;
   const rng = () => {
@@ -307,16 +307,17 @@ test("7. Live app: exact confetti 72-draw RNG ordering before evolve()", () => {
     S.xp = rules.levelThreshold(10) - 10;
     const beforeDraws = draws.length;
     const liveCatalogs = g.kf.getCatalogs();
-    let expectedSeq = seq + 72;
+    // KF-03B: confetti has its own generator (it used to take 72 gameplay draws here).
+    let expectedSeq = seq;
     const expected = prog.evolveForLevel(S, { crops: liveCatalogs.CROPS, products: liveCatalogs.PROD, recipes: liveCatalogs.RECIPES },
       { level: 10, rng: () => (expectedSeq++ % 100) / 100 });
     assert.equal(expected.ok, true);
     const msg = g.kf.api.addXp(20);
-    // Confetti consumes 72 draws; compare exact evolution results and draw count.
+    // Compare exact evolution results and draw count.
     assert.ok(msg.includes("Seviye 10"));
     assert.deepEqual(JSON.parse(JSON.stringify(S.gen)), expected.data.generated);
-    assert.equal(draws.length, expectedSeq, "Confetti RNG must precede every evolution draw");
-    assert.ok(draws.length - beforeDraws >= 78);
+    assert.equal(draws.length, expectedSeq, "Only evolution may draw from the gameplay source");
+    assert.ok(draws.length - beforeDraws >= 6);
   } finally {
     g.dispose();
   }
