@@ -15,6 +15,8 @@ export const FAIR_DURATION_MS = 30_000;
 export const BUTTERFLY_DURATION_MS = 10_000;
 export const MOLE_DURATION_MS = 9_000;
 export const CROW_DURATION_MS = 9_000;
+export const BUTTERFLY_BOOST_MS = 30_000;
+export const CRITTER_XP = Object.freeze({ butterfly: 25, mole: 20, crow: 15 });
 
 export const ANIMAL_PRODUCTION_SPECS = Object.freeze([
   Object.freeze({ key: "hen", stockKey: "eggs", baseStepMs: 20_000 }),
@@ -176,6 +178,40 @@ export function produceAnimalsOnline(state, params) {
 }
 
 // --- World Event & Critter Lifecycle ---
+
+// Reward for clicking the critter; the caller removes it from the field first, then applies this.
+// `now` and `rng` are called only by the kind that needs them. Their values are not validated:
+// an out-of-range sample gives the same partial result as before the move (KF-03C.1).
+export function claimCritter(state, catalogs, params) {
+  const { kind, now, rng } = params || {};
+  if (!state) {
+    return rejectResult("INVALID_STATE");
+  }
+  if (kind === "butterfly") {
+    return okResult(
+      "BUTTERFLY_CLAIMED",
+      { ev: { k: "butterfly", until: now() + BUTTERFLY_BOOST_MS } },
+      { kind, xp: CRITTER_XP.butterfly }
+    );
+  }
+  if (kind === "mole") {
+    const crops = catalogs.crops;
+    const level = rules.playerLevel(state.xp);
+    const unlocked = Object.keys(crops).filter(key => rules.cropLevelRequirement(key, crops) <= level);
+    const cropKey = unlocked[unlocked.length - 1] || "wheat";
+    const quantity = 2 + Math.floor(rng() * 3);
+    return okResult(
+      "MOLE_CLAIMED",
+      { invUpdates: { [cropKey]: (state.inv[cropKey] || 0) + quantity } },
+      { kind, xp: CRITTER_XP.mole, cropKey, quantity }
+    );
+  }
+  return okResult(
+    "CROW_CLAIMED",
+    { stats: { crows: state.stats.crows + 1 } },
+    { kind: "crow", xp: CRITTER_XP.crow }
+  );
+}
 
 export function resolveExpiredCrow(state, params) {
   const { nowMs } = params || {};

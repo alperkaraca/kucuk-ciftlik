@@ -13,9 +13,11 @@ import * as actions from "../src/core/actions.mjs";
 import * as economyActions from "../src/core/economy-actions.mjs";
 import * as progressionActions from "../src/core/progression-actions.mjs";
 import * as saveState from "../src/core/save-state.mjs";
+import * as worldActions from "../src/core/world-actions.mjs";
+import * as schedulerActions from "../src/core/scheduler-actions.mjs";
 import * as farmAudio from "../src/ui/farm-audio.mjs";
 
-const MODULES = { rules, actions, economyActions, progressionActions, saveState };
+const MODULES = { rules, actions, economyActions, progressionActions, saveState, worldActions, schedulerActions };
 const NOW = 1_760_000_000_000;
 const clone = value => JSON.parse(JSON.stringify(value));
 
@@ -332,13 +334,75 @@ test("page ports: effect handlers only read, and never re-enter the flow", () =>
   click("btnClaimDaily");
   Object.assign(S().stats, { crows: 50, maxSale: 1e5, deals: 500 });
   api.checkAchs();
+
+  // Field, greenhouse, critters, bulk actions, purchases and land (KF-03C.1).
+  const press = id => g.document.getElementById(id).onclick();
+  const ripen = () => g.advance(3600_000);
+  for (const [i, kind] of ["crow", "mole", "butterfly"].entries()) {
+    S().crow = { kind, i, until: g.now + 8000 };
+    api.clickPlot(i);
+  }
+  S().ev = null;
+  S().coins = 0;
+  api.clickPlot(S().plots.findIndex(p => !p.open));
+  api.clickPlot(S().plots.length - 1);
+  press("btnBuyGh");
+  S().tool = "wheat";
+  api.clickPlot(5);
+  S().plots.forEach(p => { p.crop = null; });
+  api.clickPlot(0);
+  S().coins = 100_000;
+  api.clickPlot(S().plots.findIndex(p => !p.open));
+  press("btnBuyGh");
+  S().tool = "water";
+  api.clickGh(3);
+  S().tool = "wheat";
+  press("qPlant");
+  S().tool = "water";
+  api.clickPlot(0);
+  press("qPlant");
+  press("qWater");
+  press("qWater");
+  S().plots.forEach(p => { p.wet = false; });
+  api.clickPlot(0);
+  api.clickPlot(0);
+  api.clickGh(0);
+  ripen();
+  press("qHarvest");
+  press("qHarvest");
+  S().tool = "water";
+  api.clickPlot(0);
+  S().tool = "wheat";
+  api.clickPlot(0);
+  api.clickGh(0);
+  api.clickGh(0);
+  press("qPlant");
+  press("qPlant");
+  S().coins = 0;
+  S().gh.plots[1].crop = null;
+  api.clickGh(1);
+  S().plots[1].crop = null;
+  api.clickPlot(1);
+  press("qPlant");
+  S().coins = 1e7;
+  api.buyUp("auto");
+  S().plots.forEach(p => { p.open = true; });
+  S().steward = { ...S().steward, fieldPlan: [["wheat", 16]] };
+  api.landClick();
+  api.landClick();
+  assert.equal(S().set, 1);
   g.dispose();
 
   assert.deepEqual(violations, []);
   assert.deepEqual([...seen].sort(), [
-    "ANIMAL_BOUGHT", "ANIMAL_COLLECTED", "ANIMAL_REJECTED", "CRAFTED", "CROP_SOLD", "DAILY_CLAIMED",
-    "ORDER_SHORT", "ORDER_SOLD", "PRODUCT_SOLD", "achievement", "achievement-tier", "achievements-changed",
-    "catalog-changed", "harvest-luck", "harvest-yield", "harvested", "level-up", "quest-completed"
+    "ALL_HARVESTED", "ALL_PLANTED", "ALL_WATERED", "ANIMAL_BOUGHT", "ANIMAL_COLLECTED", "ANIMAL_REJECTED",
+    "BUTTERFLY_CLAIMED", "CRAFTED", "CROP_SOLD", "CROW_CLAIMED", "DAILY_CLAIMED", "GH_NOT_RIPE", "GH_PLANTED",
+    "GH_SEED_SHORT", "GH_SELF_WATERED", "GREENHOUSE_BOUGHT", "GREENHOUSE_SHORT", "MOLE_CLAIMED",
+    "NOTHING_RIPE", "NOTHING_TO_WATER", "NOT_RIPE", "ORDER_SHORT", "ORDER_SOLD", "PLANT_ALL_FULL",
+    "PLANT_ALL_NO_SEED", "PLANT_ALL_SHORT", "PLOT_PLANTED", "PLOT_UNLOCKED", "PLOT_WATERED", "PRESTIGED",
+    "PRODUCT_SOLD", "SEED_SHORT", "SEED_TIP", "UNLOCK_OUT_OF_ORDER", "UNLOCK_SHORT", "UPGRADE_BOUGHT",
+    "WATER_NOTHING", "achievement", "achievement-tier", "achievements-changed", "catalog-changed",
+    "harvest-luck", "harvest-yield", "harvested", "level-up", "quest-completed"
   ]);
 });
 

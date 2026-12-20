@@ -378,13 +378,17 @@ export function loadGame(options = {}) {
   const MathProxy = Object.create(Math);
   MathProxy.random = () => rng();
 
+  const windowListeners = new Map();
   const windowObj = {
     innerWidth: 600,
     innerHeight: 900,
     document: doc,
     localStorage: storage,
     navigator: {},
-    addEventListener() {},
+    addEventListener(type, fn) {
+      if (!windowListeners.has(type)) windowListeners.set(type, []);
+      windowListeners.get(type).push(fn);
+    },
     removeEventListener() {},
     setInterval(fn, ms) {
       const id = nextTimerId++;
@@ -438,6 +442,8 @@ export function loadGame(options = {}) {
     storage,
     kf: windowObj.__KF__,
     get now() { return now; },
+    // Window events (pointer drag) reach the page only when a test sends them.
+    dispatchWindow(type, event = {}) { (windowListeners.get(type) || []).forEach(fn => fn({ type, ...event })); },
     setTime(ts) { now = ts; },
     advance(ms) { now += ms; return now; },
     dispose() {

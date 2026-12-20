@@ -51,6 +51,7 @@ export function applyActionChanges(state, catalogs, ch, deps) {
     if (ch.stats.deals !== undefined) state.stats.deals = ch.stats.deals;
     if (ch.stats.crafted !== undefined) state.stats.crafted = ch.stats.crafted;
     if (ch.stats.maxSale !== undefined) state.stats.maxSale = ch.stats.maxSale;
+    if (ch.stats.crows !== undefined) state.stats.crows = ch.stats.crows;
   }
   if (Number.isInteger(ch.removeFarmerIndex) && ch.removeFarmerIndex >= 0 && ch.removeFarmerIndex < state.farmers.length) {
     state.farmers.splice(ch.removeFarmerIndex, 1);

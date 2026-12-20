@@ -52,6 +52,7 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 | Görev yenileme | Ödül ödenir, tamamlanmış görev yerinde kalır. | Sonraki uygun eylem yeniden ödül verebilir. |
 | Evrim | Seviye ve altın kalır, o seviyenin yeni ürünü eklenmez. | Ürün kendiliğinden geri gelmez. |
 | Boş görev yuvası | Görev eklenmez. | Yuva sonraki denemeye kadar boş kalır. |
+| Köstebek ödülü (KF-03C.1'de korundu, [test](tests/core-field-actions.test.mjs)) | Sayı olmayan değerde ürün stoku sayı olmaktan çıkar. | O ürünün stoku bozulur. |
 
 - [ ] KF-03D veya 03E'de tohumlu kaynak bağlanmadan önce aralığı kaynağın kendisinde güvenceye al ya da bu yolların davranışını ayrı bir sürümde değiştir.
 
