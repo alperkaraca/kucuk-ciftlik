@@ -18,13 +18,13 @@ Bu kayıt, mevcut yaklaşımın gerekçelerini tutar. Açık teklifler [iş list
 
 **Uygulanıyor.** Depolama anahtarı `ciftlik-v1`, güncel şema sürümü 2. Yeni bir kayıt alanı veya görev türü eklerken eski kaydı yüklemeyi, yeni kaydı yeniden açmayı ve önceki sürüme dönüşü ayrı ayrı sına. Okunamayan veriyi otomatik sıfırlama. [Doğrulanmış uyumluluk sınırı](PROJECT_STATE.md) sürüm kararını etkiler.
 
-## K05 · SADE ile bağlantı ayrı bir modülden geçer
+## K05 · Ayrılmış karar
 
-**Tasarım kararı, uygulama ileride.** Önce tekrar üretilebilir dünya simülasyonu ve bağımsız NPC davranışları kurulacak. KF-10 için planlanan adaptör salt okunur dünya durumunu aktaracak. Önerilen hamleler oyun kurallarından geçecek. KF-11 deneyleri ayrı çalışacak. Bu geliştirmeler SADE Core veya SocraTest üzerinde değişiklik gerektirmemeli.
+İleriye dönük bu karar açık depoda tutulmuyor. Numara, diğer kayıtların sırası bozulmasın diye korunuyor.
 
 ## K06 · Sipariş yalnız yetişebiliyorsa açılır
 
-**Uygulanıyor (KF-UX.5E, henüz yayımlanmadı).** Oyuncunun hemen ektiği, suladığı ve topladığı varsayılır. Yalnız kesin kaynaklar sayılır: stok, büyüyen ürün, mevcut tohum parası ve hayvan sayaçları. Şans ve gelecekteki satış geliri sayılmaz. Atölye siparişi en çok 600 saniyeye uzar. Sonuç: az parayla başlayan oyuncu aynı anda daha az ve daha küçük sipariş görür.
+**Uygulanıyor (KF-UX.5E).** Oyuncunun hemen ektiği, suladığı ve topladığı varsayılır. Yalnız kesin kaynaklar sayılır: stok, büyüyen ürün, mevcut tohum parası ve hayvan sayaçları. Şans ve gelecekteki satış geliri sayılmaz. Atölye siparişi en çok 600 saniyeye uzar. Sonuç: az parayla başlayan oyuncu aynı anda daha az ve daha küçük sipariş görür.
 
 ## Kararlar değiştiğinde
 
