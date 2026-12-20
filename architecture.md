@@ -6,7 +6,7 @@ This is the primary architecture reference. The deployed build and the repositor
 
 ## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 13 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 14 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
 
 ---
 
@@ -54,7 +54,7 @@ The statements in this section refer to the initial automation work only. Later 
 ## 4. KF-UX.5B Production-Aware Customer Orders (`src/core/scheduler-actions.mjs`)
 
 - **Farm Production Profile (`getFarmProductionProfile`):** Pure read-only snapshot of open plots, effective greenhouse plots (`×1.4`), actively planted crops, active non-paused Steward `fieldPlan` / greenhouse targets, animal production step intervals (including `UP.care`), and currently active customer orders.
-- **Quantity estimate (`estimateItemFeasibleQuantity`).** Normal workshop orders use 180 seconds and bulk orders use 600 seconds. The estimate can reduce a request for eight cheeses to five for one unupgraded cow over ten minutes. A one-unit floor, incomplete timing estimates and overlapping ingredient demand can still produce unreachable orders. See [capacity cases](BACKLOG.md#kf-ux5e).
+- **Delivery check (KF-UX.5E, `src/core/order-capacity.mjs`).** Each order is scheduled earliest deadline first together with the open orders: stock, growing crops, per-plot planting after watering, shared seed money and per-animal production counters. A new order may not make a previously deliverable one late. Luck, double harvests and future sales are not counted. A workshop order that cannot be met in the usual time gets one item and up to 600 seconds; otherwise the item is skipped. The check holds at creation time only. It is a greedy ledger rather than an exact solver, so it can reject a mix that a cleverer schedule would fit.
 - **Weighted selection (`computeOrderItemWeight` and `pickWeightedItem`).** Reuses the existing item roll. Inventory, planting plans, crops in the field, season and active orders influence the weights. An existing order for the item applies a 0.35 multiplier. A per-item minimum and seasonal bonuses can dilute active items as the catalog grows.
 - **Zero Schema Change:** `ciftlik-v1` remains `schemaVersion: 2` with no new persisted fields.
 

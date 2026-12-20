@@ -1,6 +1,7 @@
 // Küçük Çiftlik — Pure Auto-Farming & NPC Order Scheduling Transitions (KF-02C.2)
 // Zero DOM, window, localStorage, Web Audio, Date.now(), Math.random(), timers, or input mutation.
 import * as rules from "./rules.mjs";
+import { ANIMAL_STEP_MS, createOrderPlanner } from "./order-capacity.mjs";
 import * as actions from "./actions.mjs";
 
 export const FARMER_SPECS = Object.freeze([
@@ -30,8 +31,9 @@ export const BULK_WORKSHOP_WEIGHT_MULT = 1.6;
 export const IDLE_CROP_WEIGHT_BUDGET = 3.0;
 export const IDLE_PRODUCT_WEIGHT_BUDGET = 4.0;
 export const ORDER_DUPLICATE_ITEM_MULT = 0.35;
-export const ANIMAL_STEP_MS = Object.freeze({ egg: 20_000, milk: 30_000, honey: 35_000 });
-const ANIMAL_BY_PROD = Object.freeze({ egg: { key: "hen", stockKey: "eggs" }, milk: { key: "cow", stockKey: "milk" }, honey: { key: "bee", stockKey: "honey" } });
+export { ANIMAL_STEP_MS };
+export const WORKSHOP_ORDER_MAX_MS = 600_000;
+const WORKSHOP_DURATION_STEP_MS = 30_000;
 
 export const DEFAULT_STEWARD_MIN_COINS = 50;
 export const DEFAULT_STEWARD_CONFIG = Object.freeze({
@@ -764,78 +766,65 @@ export function getFarmProductionProfile(state, catalogs) {
   };
 }
 
-function estimateCropAvailability(cropKey, windowMs, state, catalogs, profile) {
-  const crops = catalogs && catalogs.crops ? catalogs.crops : {};
-  const crop = hasOwn(crops, cropKey) ? crops[cropKey] : null;
-  if (!crop) return 0;
-
-  const stock = safeNonNeg(state && state.inv && state.inv[cropKey]);
-  const speed = rules.cropGrowSpeedMultiplier(cropKey, state, crops, catalogs.seasons, false);
-  const growMs = Math.max(1000, crop.t * 1000 * speed);
-
-  const activeCount = profile.activeCrops[cropKey] || 0;
-  const plannedCount = profile.plannedCrops[cropKey] || 0;
-  const focusedPlots = Math.max(activeCount, plannedCount);
-  const usablePlots = Math.max(1, Math.max(focusedPlots, Math.ceil(profile.effectivePlots * 0.5)));
-
-  const cycles = Math.floor(Math.max(0, windowMs) / growMs);
-  const yieldFactor = 1 + rules.doubleHarvestChance(state, catalogs.seasons) * 0.5;
-  const producible = Math.floor((activeCount + cycles * usablePlots) * yieldFactor);
-
-  return Math.max(1, stock + producible);
+/** Largest quantity of an item that can join the open orders within the window. */
+export function estimateItemFeasibleQuantity(itemKey, windowMs, state, catalogs, nowMs = 0) {
+  if (!state || !catalogs || typeof itemKey !== "string") return 0;
+  const planner = createOrderPlanner(state, catalogs, nowMs);
+  const fits = q => planner.finishTime({ crop: itemKey, q, until: nowMs + windowMs }) !== null;
+  let low = 0;
+  let high = 100_000;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (fits(mid)) low = mid;
+    else high = mid - 1;
+  }
+  return low;
 }
 
-function estimateAnimalProdAvailability(prodKey, windowMs, state, profile) {
-  const spec = ANIMAL_BY_PROD[prodKey];
-  if (!spec) return safeNonNeg(state && state.prod && state.prod[prodKey]);
-  const inProdStock = safeNonNeg(state && state.prod && state.prod[prodKey]);
-  const animal = state && state[spec.key];
-  const readyOnAnimal = animal && animal.own ? safeNonNeg(animal[spec.stockKey]) : 0;
-  const stepMs = profile.animalStepMs[prodKey] || 0;
-  const producedInWindow = stepMs > 0 ? Math.floor(Math.max(0, windowMs) / stepMs) : 0;
-  return inProdStock + readyOnAnimal + producedInWindow;
+// Largest quantity (up to wanted) deliverable in the usual time. A workshop order that
+// needs longer gets one item and more time, up to WORKSHOP_ORDER_MAX_MS.
+function fitOrder(planner, itemKey, isProduct, wanted, baseMs, nowMs) {
+  const finish = (q, dur) => planner.finishTime({ crop: itemKey, q, until: nowMs + dur });
+  for (let q = wanted; q >= 1; q--) {
+    if (finish(q, baseMs) !== null) return { q, dur: baseMs };
+  }
+  if (!isProduct || baseMs >= WORKSHOP_ORDER_MAX_MS) return null;
+  const ready = finish(1, WORKSHOP_ORDER_MAX_MS);
+  if (ready === null) return null;
+  const rounded = Math.ceil((ready - nowMs) / WORKSHOP_DURATION_STEP_MS) * WORKSHOP_DURATION_STEP_MS;
+  const dur = Math.min(WORKSHOP_ORDER_MAX_MS, Math.max(baseMs, rounded));
+  return { q: 1, dur: finish(1, dur) !== null ? dur : WORKSHOP_ORDER_MAX_MS };
 }
 
-export function estimateItemFeasibleQuantity(itemKey, windowMs, state, catalogs, existingProfile = null) {
-  if (!state || !catalogs || typeof itemKey !== "string") return 1;
-  const profile = existingProfile || getFarmProductionProfile(state, catalogs);
-  const crops = catalogs.crops || {};
-  const products = catalogs.products || {};
-  const recipes = Array.isArray(catalogs.recipes) ? catalogs.recipes : [];
-
-  if (hasOwn(crops, itemKey)) {
-    return estimateCropAvailability(itemKey, windowMs, state, catalogs, profile);
+// One weighted draw over the items that fit. Only if the first pick does not fit is the
+// pool filtered (once), and the same roll is rescaled within the rest: no extra RNG draws.
+function pickFeasibleItem(pool, weights, roll, fits) {
+  const first = pickWeightedItem(pool, weights, roll);
+  if (first === null || fits(first)) return first;
+  const index = pool.indexOf(first);
+  let total = 0;
+  let before = 0;
+  for (let i = 0; i < weights.length; i++) {
+    if (i < index) before += weights[i];
+    total += weights[i];
   }
-
-  if (hasOwn(products, itemKey)) {
-    const stock = safeNonNeg(state.prod && state.prod[itemKey]);
-    const recipe = recipes.find(r => r && r.k === itemKey && r.need);
-    if (!recipe) {
-      return Math.max(1, estimateAnimalProdAvailability(itemKey, windowMs, state, profile));
+  const rest = [];
+  const restWeights = [];
+  for (let i = 0; i < pool.length; i++) {
+    if (i !== index && fits(pool[i])) {
+      rest.push(pool[i]);
+      restWeights.push(weights[i]);
     }
-    const needKeys = Object.keys(recipe.need);
-    if (!needKeys.length) return Math.max(1, stock);
-
-    let craftableInWindow = Infinity;
-    for (let i = 0; i < needKeys.length; i++) {
-      const ingKey = needKeys[i];
-      const reqQty = recipe.need[ingKey];
-      if (!Number.isFinite(reqQty) || reqQty <= 0) continue;
-      let avail;
-      if (hasOwn(ANIMAL_BY_PROD, ingKey)) {
-        avail = estimateAnimalProdAvailability(ingKey, windowMs, state, profile);
-      } else if (hasOwn(crops, ingKey)) {
-        avail = estimateCropAvailability(ingKey, windowMs, state, catalogs, profile);
-      } else {
-        avail = safeNonNeg(state.prod && state.prod[ingKey]);
-      }
-      craftableInWindow = Math.min(craftableInWindow, Math.floor(avail / reqQty));
-    }
-    if (!Number.isFinite(craftableInWindow) || craftableInWindow < 0) craftableInWindow = 0;
-    return Math.max(1, stock + craftableInWindow);
   }
+  const rescaled = Math.min(1 - 1e-12, Math.max(0, (roll * total - before) / weights[index]));
+  return pickWeightedItem(rest, restWeights, rescaled);
+}
 
-  return 1;
+// First recipe per product. Built once per call: scanning the list per item is quadratic.
+function indexRecipes(recipes) {
+  const byKey = new Map();
+  for (const r of recipes) if (r && r.need && !byKey.has(r.k)) byKey.set(r.k, r);
+  return byKey;
 }
 
 export function computeOrderItemWeight(itemKey, isProduct, state, catalogs, existingProfile = null, opts = {}) {
@@ -850,7 +839,9 @@ export function computeOrderItemWeight(itemKey, isProduct, state, catalogs, exis
 
   if (isProduct) {
     const stock = safeNonNeg(state && state.prod && state.prod[itemKey]);
-    const recipe = recipes.find(r => r && r.k === itemKey && r.need);
+    const recipe = opts.recipeByKey
+      ? opts.recipeByKey.get(itemKey)
+      : recipes.find(r => r && r.k === itemKey && r.need);
     const craftableNow = recipe ? rules.maxCraftableCount(recipe, state, products) : 0;
     const usesActiveCrop = Boolean(
       recipe &&
@@ -971,10 +962,11 @@ export function createBulkOrder(state, catalogs, params) {
 
   const itemRoll = drawRandom(rng);
   if (Number.isNaN(itemRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
+  const recipeByKey = indexRecipes(catalogs.recipes);
   const activeProdSet = new Set(
     ps.filter(pk => {
       if (safeNonNeg(state.prod && state.prod[pk]) > 0) return true;
-      const rec = catalogs.recipes.find(r => r && r.k === pk && r.need);
+      const rec = recipeByKey.get(pk);
       if (!rec) return false;
       if (rules.maxCraftableCount(rec, state, catalogs.products) > 0) return true;
       return Object.keys(rec.need).some(
@@ -988,20 +980,40 @@ export function createBulkOrder(state, catalogs, params) {
   );
   const idleProductCount = Math.max(1, ps.length - activeProdSet.size);
   const idleCropCount = Math.max(1, unlockedCrops.length - activeUnlockedCrops.length);
-  const weights = pool.map(itemKey => {
+  const weigh = items => items.map(itemKey => {
     const isProd = hasOwn(catalogs.products, itemKey);
     return computeOrderItemWeight(itemKey, isProd, state, catalogs, profile, {
       bulkWorkshopBonus: ps.length > 0 && activeUnlockedCrops.length > 0 && isProd,
       idleCropCount,
       hasActiveProductInPool: activeProdSet.size > 0,
-      idleProductCount
+      idleProductCount,
+      recipeByKey
     });
   });
-  const k = pickWeightedItem(pool, weights, itemRoll);
-  const u = rules.itemBaseValue(k, catalogs.crops, catalogs.products);
-
   const qtyRoll = drawRandom(rng);
   if (Number.isNaN(qtyRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
+  const names =
+    Array.isArray(catalogs.bulkMerchants) && catalogs.bulkMerchants.length
+      ? catalogs.bulkMerchants
+      : BULK_MERCHANT_NAMES;
+  const nameRoll = drawRandom(rng);
+  if (Number.isNaN(nameRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
+
+  // Read the injected clock once: feasibility and expiry share the creation time.
+  const createdAt = readNowMs === undefined ? nowMs : readNowMs();
+  if (!isValidTimestamp(createdAt)) return rejectResult("INVALID_TIMESTAMP");
+  const D = BULK_ORDER_DURATION_MS;
+  const planner = createOrderPlanner(state, catalogs, createdAt);
+  const fits = item => planner.finishTime({ crop: item, q: 1, until: createdAt + D }) !== null;
+  let k = pickFeasibleItem(pool, weigh(pool), itemRoll, fits);
+  if (k === null) {
+    const inPool = new Set(pool);
+    const others = unlockedCrops.filter(c => !inPool.has(c) && fits(c));
+    k = pickWeightedItem(others, weigh(others), itemRoll);
+  }
+  if (k === null) return rejectResult("NO_FEASIBLE_ITEM", { level });
+  const u = rules.itemBaseValue(k, catalogs.crops, catalogs.products);
+
   const baseQ =
     u >= 300
       ? 3 + Math.floor(qtyRoll * 3)
@@ -1009,23 +1021,12 @@ export function createBulkOrder(state, catalogs, params) {
         ? 5 + Math.floor(qtyRoll * 4)
         : 8 + Math.floor(qtyRoll * 7);
 
-  const D = BULK_ORDER_DURATION_MS;
-  const feasibleCap = estimateItemFeasibleQuantity(k, D, state, catalogs, profile);
-  const q = Math.max(1, Math.min(baseQ, feasibleCap));
+  const q = fitOrder(planner, k, false, baseQ, D, createdAt).q;
+  const feasibleCap = q;
 
-  const names =
-    Array.isArray(catalogs.bulkMerchants) && catalogs.bulkMerchants.length
-      ? catalogs.bulkMerchants
-      : BULK_MERCHANT_NAMES;
-  const nameRoll = drawRandom(rng);
-  if (Number.isNaN(nameRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
   const n = names[Math.floor(nameRoll * names.length)];
 
   const pay = Math.round(u * q * 2.5);
-  // Read the injected clock only after all selection, pricing and RNG work.
-  // The original order expiry begins at creation, not at action entry.
-  const createdAt = readNowMs === undefined ? nowMs : readNowMs();
-  if (!isValidTimestamp(createdAt)) return rejectResult("INVALID_TIMESTAMP");
   const order = { n, e: "🧳", crop: k, q, pay, dur: D, until: createdAt + D, bulk: true };
 
   return okResult(
@@ -1087,6 +1088,8 @@ export function createFarmerOrder(state, catalogs, params) {
   const ps = getOrderableProducts(state, catalogs);
   const profile = getFarmProductionProfile(state, catalogs);
 
+  const recipeByKey = indexRecipes(catalogs.recipes);
+
   // Preserve baseline short-circuit: only draw product-chance RNG when ps.length > 0.
   let fromWorkshopPool = false;
   if (ps.length > 0) {
@@ -1094,67 +1097,83 @@ export function createFarmerOrder(state, catalogs, params) {
     if (Number.isNaN(prodChanceRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
     const hasWorkshopReadiness = ps.some(pk => {
       if (safeNonNeg(state.prod && state.prod[pk]) > 0) return true;
-      const rec = catalogs.recipes.find(r => r && r.k === pk && r.need);
+      const rec = recipeByKey.get(pk);
       return Boolean(rec && rules.maxCraftableCount(rec, state, catalogs.products) > 0);
     });
     const prodChance = hasWorkshopReadiness ? FARMER_PRODUCT_CHANCE_READY : FARMER_PRODUCT_CHANCE;
     fromWorkshopPool = prodChanceRoll < prodChance;
   }
 
-  const itemPool = fromWorkshopPool ? ps : keys;
-  if (!itemPool.length) {
+  const weigh = (workshop, items) => {
+    let weightOpts = {};
+    if (workshop) {
+      const activeProdCount = ps.filter(pk => {
+        if (safeNonNeg(state.prod && state.prod[pk]) > 0) return true;
+        const rec = recipeByKey.get(pk);
+        if (!rec) return false;
+        if (rules.maxCraftableCount(rec, state, catalogs.products) > 0) return true;
+        return Object.keys(rec.need).some(
+          ing =>
+            hasOwn(catalogs.crops, ing) &&
+            ((profile.activeCrops[ing] || 0) > 0 ||
+              (profile.plannedCrops[ing] || 0) > 0 ||
+              safeNonNeg(state.inv && state.inv[ing]) > 0)
+        );
+      }).length;
+      weightOpts = {
+        hasActiveProductInPool: activeProdCount > 0,
+        idleProductCount: Math.max(1, ps.length - activeProdCount),
+        recipeByKey
+      };
+    } else {
+      const activeCropCount = keys.filter(
+        c =>
+          (profile.activeCrops[c] || 0) > 0 ||
+          (profile.plannedCrops[c] || 0) > 0 ||
+          safeNonNeg(state.inv && state.inv[c]) > 0
+      ).length;
+      weightOpts = { idleCropCount: Math.max(1, keys.length - activeCropCount) };
+    }
+    return items.map(itemKey => computeOrderItemWeight(itemKey, workshop, state, catalogs, profile, weightOpts));
+  };
+
+  if (!(fromWorkshopPool ? ps : keys).length) {
     return rejectResult("NO_ORDERABLE_ITEMS", { level });
   }
   const itemRoll = drawRandom(rng);
   if (Number.isNaN(itemRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
-  let weightOpts = {};
-  if (fromWorkshopPool) {
-    const activeProdCount = ps.filter(pk => {
-      if (safeNonNeg(state.prod && state.prod[pk]) > 0) return true;
-      const rec = catalogs.recipes.find(r => r && r.k === pk && r.need);
-      if (!rec) return false;
-      if (rules.maxCraftableCount(rec, state, catalogs.products) > 0) return true;
-      return Object.keys(rec.need).some(
-        ing =>
-          hasOwn(catalogs.crops, ing) &&
-          ((profile.activeCrops[ing] || 0) > 0 ||
-            (profile.plannedCrops[ing] || 0) > 0 ||
-            safeNonNeg(state.inv && state.inv[ing]) > 0)
-      );
-    }).length;
-    weightOpts = {
-      hasActiveProductInPool: activeProdCount > 0,
-      idleProductCount: Math.max(1, ps.length - activeProdCount)
-    };
-  } else {
-    const activeCropCount = keys.filter(
-      c =>
-        (profile.activeCrops[c] || 0) > 0 ||
-        (profile.plannedCrops[c] || 0) > 0 ||
-        safeNonNeg(state.inv && state.inv[c]) > 0
-    ).length;
-    weightOpts = { idleCropCount: Math.max(1, keys.length - activeCropCount) };
-  }
-  const weights = itemPool.map(itemKey =>
-    computeOrderItemWeight(itemKey, fromWorkshopPool, state, catalogs, profile, weightOpts)
-  );
-  const k = pickWeightedItem(itemPool, weights, itemRoll);
 
-  const u = rules.itemBaseValue(k, catalogs.crops, catalogs.products);
   const qtyRoll = drawRandom(rng);
   if (Number.isNaN(qtyRoll)) return rejectResult("INVALID_RANDOM_SAMPLE");
-  const baseQ = u >= 100 ? 1 + Math.floor(qtyRoll * 2) : 1 + Math.floor(qtyRoll * 4);
 
-  const cropDef = hasOwn(catalogs.crops, k) ? catalogs.crops[k] : null;
-  const D = Math.max(120, (cropDef ? cropDef.t : 60) * 3) * 1000;
-  const feasibleCap = estimateItemFeasibleQuantity(k, D, state, catalogs, profile);
-  const q = Math.max(1, Math.min(baseQ, feasibleCap));
-
-  const pay = Math.round(u * q * f.m);
-  // Read the injected clock only after all selection, pricing and RNG work.
-  // The original order expiry begins at creation, not at action entry.
+  // Read the injected clock once: feasibility and expiry share the creation time.
   const createdAt = readNowMs === undefined ? nowMs : readNowMs();
   if (!isValidTimestamp(createdAt)) return rejectResult("INVALID_TIMESTAMP");
+  const planner = createOrderPlanner(state, catalogs, createdAt);
+  const usualMs = key => Math.max(120, (hasOwn(catalogs.crops, key) ? catalogs.crops[key].t : 60) * 3) * 1000;
+  // A workshop item fits if one of it is ready within the longest workshop duration.
+  const fitsIn = workshop => item => planner.finishTime({
+    crop: item,
+    q: 1,
+    until: createdAt + (workshop ? WORKSHOP_ORDER_MAX_MS : usualMs(item))
+  }) !== null;
+  const drawn = fromWorkshopPool ? ps : keys;
+  let k = pickFeasibleItem(drawn, weigh(fromWorkshopPool, drawn), itemRoll, fitsIn(fromWorkshopPool));
+  // When nothing in the drawn pool is deliverable, try the other one before giving up.
+  if (k === null) {
+    fromWorkshopPool = !fromWorkshopPool;
+    const others = (fromWorkshopPool ? ps : keys).filter(fitsIn(fromWorkshopPool));
+    k = pickWeightedItem(others, weigh(fromWorkshopPool, others), itemRoll);
+  }
+  if (k === null) return rejectResult("NO_FEASIBLE_ITEM", { level });
+
+  const u = rules.itemBaseValue(k, catalogs.crops, catalogs.products);
+  const baseQ = u >= 100 ? 1 + Math.floor(qtyRoll * 2) : 1 + Math.floor(qtyRoll * 4);
+
+  const { q, dur: D } = fitOrder(planner, k, fromWorkshopPool, baseQ, usualMs(k), createdAt);
+  const feasibleCap = q;
+
+  const pay = Math.round(u * q * f.m);
   const order = { n: f.n, e: f.e, crop: k, q, pay, dur: D, until: createdAt + D };
 
   return okResult(

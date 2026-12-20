@@ -307,9 +307,16 @@ test("5. Bulk merchant orders: single-bulk guard, pool priority, qty thresholds 
   assert.equal(bMid.data.order.q, 5);
   assert.equal(bMid.data.order.pay, Math.round(140 * 5 * 2.5));
 
+  // KF-UX.5E: 100 🪙 only buys two pumpkin seeds (40 each), so only two pies can be ordered.
+  let k0 = 0;
+  const bPoor = sched.createBulkOrder(sAni, CATALOGS, { nowMs: BASE_TIME, rng: () => [0.9, 0.9, 0.9][k0++] });
+  assert.equal(bPoor.data.order.crop, "pie");
+  assert.equal(bPoor.data.order.q, 2);
+  const sRich = makeFrozenState({ coins: 1000, hen: sAni.hen, cow: sAni.cow });
+
   let k2 = 0;
   const seqHigh = [0.9, 0.9, 0.9]; // pie (idx 3), 3+floor(2.7)=5, Tüccar Murat
-  const bHigh = sched.createBulkOrder(sAni, CATALOGS, { nowMs: BASE_TIME, rng: () => seqHigh[k2++] });
+  const bHigh = sched.createBulkOrder(sRich, CATALOGS, { nowMs: BASE_TIME, rng: () => seqHigh[k2++] });
   assert.equal(bHigh.data.order.crop, "pie");
   assert.equal(bHigh.data.order.q, 5);
   assert.equal(bHigh.data.order.pay, Math.round(320 * 5 * 2.5));
@@ -484,6 +491,7 @@ test("10. Live advancing clock: order expirations, tick-anchored deadlines and i
   try {
     const s = g.kf.getState();
     s.farmers = [];
+    s.coins = 1000; // KF-UX.5E: enough seed money for both orders
     s.up.call = 1;
     s.seasonUntil = s.nextEv = BASE_TIME + 999999;
     s.nextBulk = s.next = BASE_TIME;

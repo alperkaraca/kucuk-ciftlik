@@ -28,6 +28,23 @@ Doğrulama: `node scripts/run-all-tests.mjs` geçti (sözdizimi, 16 dosyada 151/
 
 Doğrulanmadı: iOS ve diğer gerçek mobil cihazlarda elle seçip kopyalama, canlı site. GitHub Actions bu kayıt yazıldığında henüz çalışmamıştı.
 
+## KF-UX.5E (20 Aralık 2026, yayımlanmadı)
+
+`ae840bb` üzerinden açılan `kf-ux-5e` dalında (`main`'e birleştirilmedi):
+
+- Yeni sipariş, açık siparişlerle birlikte tarla, tohum parası, stok ve hayvan sayaçlarına göre denetleniyor ([mimari](architecture.md), [karar K06](DECISIONS.md)).
+- Kayıt alanı ve bağımlılık eklenmedi. Ödeme formülleri değişmedi; adet ve süre değişebiliyor.
+
+Doğrulama: `node scripts/run-all-tests.mjs` geçti (sözdizimi, 17 dosyada 166/166 test, kâhya simülasyonu, yerel Chrome smoke).
+
+Yerel Node ölçümü (5 tur, tur başına 200 örnek, tek sipariş üretimi, p50): seviye 1000'de önceki sürüm 22–39 ms, bu sürüm 2–4 ms (altın ve stok sıfırken 4 ms). Tarif araması artık çağrı başına bir tabloyla yapılıyor; 4.800 rastgele durumda sonuçlar aramadan önceki haliyle aynı çıktı.
+
+PR #5 denetiminde bulunan açık yerelde düzeltildi: büyüme süresi artık yalnız sonraki mevsimi değil, teslim anına kadar başlayabilecek tüm mevsimlerin en yavaşını kullanıyor. Bu tahmin temkinlidir; tarla erken boşalsa da geç mevsim sayılır.
+
+Yeni oyunda ilk sipariş 500 tohumun 500'ünde teslim edilebildi. Etkin erken oyun botunda 10 dakikalık kazanç düşmedi (16.835 → 17.951 altın, 20 tohum ortalaması). Hiç işlem yapmayan oyuncuda 200 tohumun 3'ünde toptan sipariş bütçenin tamamını ayırdı ve 300 saniyeden uzun süre normal sipariş gelmedi. Bot gerçek oyuncu değildir.
+
+Doğrulanmadı: tarayıcı kare süresi, gerçek oyuncu dengesi, canlı site. GitHub Actions bu kayıt yazıldığında henüz çalışmamıştı.
+
 ## Önerilen sıradaki iş
 
 Önce [KF-CI.1](BACKLOG.md#kf-ci1) ile test kapsamını eşitle. Ardından sipariş kapasitesini ve yüksek seviye performansını ele al. KF-03’e geçişi bu sonuçlarla değerlendir. Bu sıralama bir öneridir.

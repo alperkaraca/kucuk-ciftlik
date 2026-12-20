@@ -22,6 +22,10 @@ Bu kayıt, mevcut yaklaşımın gerekçelerini tutar. Açık teklifler [iş list
 
 **Tasarım kararı, uygulama ileride.** Önce tekrar üretilebilir dünya simülasyonu ve bağımsız NPC davranışları kurulacak. KF-10 için planlanan adaptör salt okunur dünya durumunu aktaracak. Önerilen hamleler oyun kurallarından geçecek. KF-11 deneyleri ayrı çalışacak. Bu geliştirmeler SADE Core veya SocraTest üzerinde değişiklik gerektirmemeli.
 
+## K06 · Sipariş yalnız yetişebiliyorsa açılır
+
+**Uygulanıyor (KF-UX.5E, henüz yayımlanmadı).** Oyuncunun hemen ektiği, suladığı ve topladığı varsayılır. Yalnız kesin kaynaklar sayılır: stok, büyüyen ürün, mevcut tohum parası ve hayvan sayaçları. Şans ve gelecekteki satış geliri sayılmaz. Atölye siparişi en çok 600 saniyeye uzar. Sonuç: az parayla başlayan oyuncu aynı anda daha az ve daha küçük sipariş görür.
+
 ## Kararlar değiştiğinde
 
 Yeni bir kayıt aç. Hangi kararın yerini aldığını, nedenini, oyuncuya etkisini ve varsa doğrulama bağlantısını ekle. Bir öneriyi ancak karar alındığında buraya taşı.
