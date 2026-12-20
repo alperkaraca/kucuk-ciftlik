@@ -1,0 +1,311 @@
+{
+ "schemaVersion": 2,
+ "coins": 5700,
+ "tool": "wheat",
+ "plots": [
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  }
+ ],
+ "gen": [],
+ "inv": {
+  "wheat": 0,
+  "carrot": 0,
+  "pumpkin": 0,
+  "strawberry": 0,
+  "corn": 0,
+  "tomato": 0,
+  "eggplant": 0,
+  "grape": 0,
+  "pineapple": 0,
+  "mango": 0,
+  "melon": 0
+ },
+ "farmers": [
+  {
+   "n": "Veli Amca",
+   "e": "👴",
+   "crop": "wheat",
+   "q": 2,
+   "pay": 41,
+   "dur": 120000,
+   "until": 1760000120000
+  },
+  {
+   "n": "Tüccar Cemil",
+   "e": "🧳",
+   "crop": "omelet",
+   "q": 11,
+   "pay": 935,
+   "dur": 600000,
+   "until": 1760000600000,
+   "bulk": true
+  },
+  {
+   "n": "Zeynep",
+   "e": "🧑‍🌾",
+   "crop": "grape",
+   "q": 2,
+   "pay": 2400,
+   "dur": 540000,
+   "until": 1760000540000
+  }
+ ],
+ "next": 1760000013137.509,
+ "xp": 25928,
+ "hen": {
+  "own": true,
+  "eggs": 3,
+  "last": 1760000000000
+ },
+ "cow": {
+  "own": false,
+  "milk": 0,
+  "last": 0
+ },
+ "bee": {
+  "own": false,
+  "honey": 0,
+  "last": 0
+ },
+ "nextEv": 1760000030000,
+ "up": {
+  "fert": 0,
+  "price": 0,
+  "call": 0,
+  "xp": 0,
+  "coop": 0,
+  "irrig": 0,
+  "barn": 0,
+  "auto": 0,
+  "stand": 0,
+  "care": 0,
+  "craft": 0,
+  "luck": 0,
+  "fund": 0
+ },
+ "quests": [
+  {
+   "t": "deal",
+   "n": 2,
+   "p": 0,
+   "r": 110
+  },
+  {
+   "t": "deal",
+   "n": 2,
+   "p": 0,
+   "r": 110
+  },
+  {
+   "t": "harvest",
+   "k": "carrot",
+   "n": 13,
+   "p": 0,
+   "r": 234
+  }
+ ],
+ "set": 0,
+ "nextBulk": 1760000060000,
+ "prod": {
+  "egg": 0,
+  "milk": 0,
+  "honey": 0,
+  "omelet": 0,
+  "butter": 0,
+  "cheese": 0,
+  "cake": 0,
+  "gozleme": 0,
+  "icecream": 0,
+  "honeycake": 0,
+  "parfait": 0,
+  "pie": 0
+ },
+ "season": 0,
+ "seasonUntil": 1760000180000,
+ "stats": {
+  "harvested": 0,
+  "earned": 700,
+  "deals": 0,
+  "crows": 0,
+  "crafted": 0,
+  "maxSale": 0
+ },
+ "ach": {},
+ "achTier": {
+  "lvl": 0,
+  "harv": 0,
+  "craft": 0,
+  "deal": 0,
+  "earn": 0,
+  "evo": 0
+ },
+ "daily": {
+  "streak": 0,
+  "lastClaim": 0
+ },
+ "gh": {
+  "own": false,
+  "plots": [
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   }
+  ]
+ },
+ "hot": [
+  "wheat",
+  "pumpkin"
+ ],
+ "toolFilter": "all",
+ "recFilter": "all",
+ "autoOn": true,
+ "guideDone": false,
+ "welcomed": false,
+ "lastAuto": 1760000000000,
+ "sellMode": "all",
+ "tab": "market",
+ "muted": false,
+ "musicOn": true,
+ "theme": "auto",
+ "lastSeen": 1760000012000,
+ "lastPass": 1760000000000,
+ "ev": {
+  "k": "rain",
+  "until": 1760000060000
+ },
+ "crow": {
+  "i": 1,
+  "until": 1760000060000,
+  "kind": "mole"
+ }
+}

@@ -1,0 +1,242 @@
+{
+ "coins": 6080,
+ "tool": "wheat",
+ "plots": [
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  }
+ ],
+ "gen": [
+  {
+   "k": "gen0",
+   "n": "Kraliyet Patates",
+   "e": "🥔",
+   "cost": 1389,
+   "sell": 5556,
+   "t": 169,
+   "lv": 10,
+   "pk": "art0",
+   "pn": "Kraliyet Patates Keki",
+   "pe": "🧁",
+   "pv": 18348,
+   "need": {
+    "gen0": 2,
+    "egg": 1
+   }
+  }
+ ],
+ "inv": {
+  "wheat": 0,
+  "carrot": 0,
+  "pumpkin": 0,
+  "strawberry": 0,
+  "corn": 0,
+  "tomato": 0,
+  "eggplant": 0,
+  "grape": 0,
+  "pineapple": 0,
+  "mango": 0,
+  "melon": 0,
+  "gen0": 0
+ },
+ "farmers": [
+  {
+   "n": "Hasan Usta",
+   "e": "👨‍🌾",
+   "crop": "carrot",
+   "q": 1,
+   "pay": 45,
+   "dur": 120000,
+   "until": 1760000120000
+  }
+ ],
+ "next": 1760000013778.5364,
+ "xp": 85050,
+ "hen": {
+  "own": false,
+  "eggs": 0,
+  "last": 0
+ },
+ "cow": {
+  "own": false,
+  "milk": 0,
+  "last": 0
+ },
+ "bee": {
+  "own": false,
+  "honey": 0,
+  "last": 0
+ },
+ "nextEv": 1760000030000,
+ "up": {
+  "fert": 0,
+  "price": 0,
+  "call": 0,
+  "xp": 0,
+  "coop": 0,
+  "irrig": 0,
+  "barn": 0,
+  "auto": 0,
+  "stand": 0,
+  "care": 0,
+  "craft": 0,
+  "luck": 0,
+  "fund": 0
+ },
+ "quests": [
+  {
+   "t": "earn",
+   "n": 300,
+   "p": 0,
+   "r": 75
+  },
+  {
+   "t": "deal",
+   "n": 2,
+   "p": 0,
+   "r": 110
+  },
+  {
+   "t": "harvest",
+   "k": "carrot",
+   "n": 13,
+   "p": 0,
+   "r": 234
+  }
+ ],
+ "set": 0,
+ "nextBulk": 1760000060000,
+ "prod": {
+  "egg": 0,
+  "milk": 0,
+  "honey": 0,
+  "omelet": 0,
+  "butter": 0,
+  "cheese": 0,
+  "cake": 0,
+  "gozleme": 0,
+  "icecream": 0,
+  "honeycake": 0,
+  "parfait": 0,
+  "pie": 0,
+  "art0": 0
+ },
+ "season": 0,
+ "seasonUntil": 1760000180000,
+ "autoOn": true,
+ "guideDone": false,
+ "lastAuto": 1760000000000,
+ "sellMode": "all",
+ "tab": "market",
+ "muted": false,
+ "lastSeen": 1760000000000
+}

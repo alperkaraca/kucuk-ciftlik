@@ -1,0 +1,1031 @@
+{
+ "manifestVersion": 1,
+ "generator": "tests/helpers/synthetic-saves.mjs",
+ "generatorVersion": 1,
+ "generatedWith": "6d83f41",
+ "clock": 1760000000000,
+ "synthetic": true,
+ "note": "Every file here was written by the generator from a fixed seed and clock. None is, or was copied from, a real player save. Frozen: do not regenerate to follow a schema change.",
+ "knownIncompatibilities": [
+  {
+   "save": "quest-types",
+   "blockedBy": [
+    "34b788e"
+   ],
+   "reason": "34b788e refuses a save that holds a collect or craft quest (storageBlocked, record kept); e6722b1 and later load it"
+  },
+  {
+   "save": "rng-unsafe-key",
+   "blockedBy": [
+    "34b788e",
+    "e6722b1",
+    "6d83f41"
+   ],
+   "reason": "an own __proto__ key anywhere refuses the whole save in every release so far"
+  }
+ ],
+ "releases": {
+  "34b788e": "smart steward release",
+  "e6722b1": "KF-03B (PR #8)",
+  "6d83f41": "main at KF-03D.0"
+ },
+ "saves": [
+  {
+   "id": "new-farm",
+   "file": "new-farm.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 0,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "new-farm",
+    "farmer-order-open",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "Default state of a first visit",
+   "sha256": "31cde9ad9d1bca906e9aa259233eed7dc4c0977967e5c7cfa9959f04a89a24e5",
+   "bytes": 3593
+  },
+  {
+   "id": "level-10",
+   "file": "level-10.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "Level 10 with open quests",
+   "sha256": "bef7304c89f3e4ac057addda5e50222e49cc065109f1886e158c2157b256cb0d",
+   "bytes": 3888
+  },
+  {
+   "id": "level-50",
+   "file": "level-50.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 102,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "level-50+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "Level 50 with evolved products",
+   "sha256": "f5d00970d25f5ace01a09e39d9ef39e1c6bb9afa4242f7694333b4e29959f503",
+   "bytes": 26629
+  },
+  {
+   "id": "level-300",
+   "file": "level-300.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 103,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "level-50+",
+    "level-300+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "land-set-1+"
+   ],
+   "synthetic": true,
+   "notes": "Level 300, large generated catalog",
+   "sha256": "c1260a96c75b8ae84c151250a3045b700a854a29883c22bca4cadd8f946f2afd",
+   "bytes": 178272
+  },
+  {
+   "id": "steward-farm",
+   "file": "steward-farm.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 104,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "steward-on",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "greenhouse",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "Level 12 with the steward on, animals, greenhouse, three simulated minutes of play",
+   "sha256": "a1b534e009539e96040d810e8f8644ad2155454ed12f24e93ae0265ea12f622e",
+   "bytes": 5877
+  },
+  {
+   "id": "quest-types",
+   "file": "quest-types.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 106,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "animals",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "Level 10 with a collect quest, a craft quest and an earn quest (34b788e cannot load collect or craft quests)",
+   "sha256": "078feedf92ecd29a9bd3bc584b4a04d43d8efc5d8a1dc5a6089427400ace6be8",
+   "bytes": 3945
+  },
+  {
+   "id": "events-and-orders",
+   "file": "events-and-orders.json",
+   "kind": "state",
+   "family": "game-state",
+   "base": null,
+   "seed": 105,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "event-active",
+    "critter-active",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "Level 8 with a rain event, a critter on a plot, a bulk order and a farmer order open",
+   "sha256": "5d6a94bcaf3ba7aa30cb5367b0351a7f9433a7a4800f117ef26cefa5d0855133",
+   "bytes": 4055
+  },
+  {
+   "id": "level-10-v1-format",
+   "file": "level-10-v1-format.json",
+   "kind": "state",
+   "family": "legacy-format",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": null,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "v1-format"
+   ],
+   "synthetic": true,
+   "notes": "Level 10 as the first release wrote it: no schemaVersion, later fields absent",
+   "sha256": "c43b21265423db6a6f11e5591c6f1078f62ff004bbb1a8d031bed8c2186fbd46",
+   "bytes": 3106
+  },
+  {
+   "id": "level-50-v1-format",
+   "file": "level-50-v1-format.json",
+   "kind": "state",
+   "family": "legacy-format",
+   "base": "level-50",
+   "seed": 102,
+   "schemaVersion": null,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "level-50+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "v1-format"
+   ],
+   "synthetic": true,
+   "notes": "Level 50 in the first-release layout",
+   "sha256": "dd30c0bb1b77ea2a7ecd1f4da9dc9d6968bf1df4296bcf3fd6efba3d9d385d09",
+   "bytes": 25846
+  },
+  {
+   "id": "level-10-export-code",
+   "file": "level-10-export-code.txt",
+   "kind": "code",
+   "family": "export-code",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "The export code of level-10 (base64 of its JSON)",
+   "sha256": "71dfbbd822fe840e09f852a67b09bf723a02b5514e864d2f468d3f1224bf5a60",
+   "bytes": 3533
+  },
+  {
+   "id": "steward-farm-export-code",
+   "file": "steward-farm-export-code.txt",
+   "kind": "code",
+   "family": "export-code",
+   "base": "steward-farm",
+   "seed": 104,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "steward-on",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "greenhouse",
+    "quests"
+   ],
+   "synthetic": true,
+   "notes": "The export code of steward-farm",
+   "sha256": "7c959e25a76bfbacdc65b620fa3dfc197bd0f636063d66e1d7dd4fa7872f8aa2",
+   "bytes": 5405
+  },
+  {
+   "id": "level-10-v1-export-code",
+   "file": "level-10-v1-export-code.txt",
+   "kind": "code",
+   "family": "export-code",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": null,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "v1-format"
+   ],
+   "synthetic": true,
+   "notes": "An export code of the first-release layout",
+   "sha256": "e21c0e2880ee5966fe2beabc02f488426c07f054027cc2ca85e589528c4752f9",
+   "bytes": 2825
+  },
+  {
+   "id": "rng-valid",
+   "file": "rng-valid.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "A well-formed field as plan §4.1 describes it",
+   "sha256": "f2252a2c8c5f5afe34c7565a3d198a86954eda27c490f7087e34ddfe93585c19",
+   "bytes": 4158
+  },
+  {
+   "id": "rng-valid-with-history",
+   "file": "rng-valid-with-history.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "Well-formed with a two-entry history",
+   "sha256": "e236ae9bc761af0be507a80fe8addeb13310a38a311ecf7b4cddf865ef4bcfe6",
+   "bytes": 4416
+  },
+  {
+   "id": "rng-unknown-stream",
+   "file": "rng-unknown-stream.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "Valid format, one stream name the release does not know",
+   "sha256": "086ae95059d96399db65083f7b724d815569048b1f28d58217271028b1c889b5",
+   "bytes": 4181
+  },
+  {
+   "id": "rng-extra-keys",
+   "file": "rng-extra-keys.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "Valid with unknown keys inside rng",
+   "sha256": "f43f6f0d3a42e497aa2cf9afe7690107b5f946a98fc0dafa10667f5f4ecd7d24",
+   "bytes": 4202
+  },
+  {
+   "id": "rng-exhausted",
+   "file": "rng-exhausted.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "One counter at 2^52 (an exhausted stream)",
+   "sha256": "ebdd9e1e48e4d19658cecc81e3ca5bf1bb94c44b454cfd654d26733bba5fa155",
+   "bytes": 4172
+  },
+  {
+   "id": "rng-unknown-alg",
+   "file": "rng-unknown-alg.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "Algorithm label nobody knows",
+   "sha256": "2e03765b2d0883975bcae7bff1fc354a49bb962234740ea0e988eea7a4bb3dc1",
+   "bytes": 4153
+  },
+  {
+   "id": "rng-unknown-version",
+   "file": "rng-unknown-version.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "Version nobody knows",
+   "sha256": "bfbc550e63018634d55f161fa56870b71088040078679ba81f0bf91501c2e882",
+   "bytes": 4158
+  },
+  {
+   "id": "rng-counter-negative",
+   "file": "rng-counter-negative.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "A negative counter",
+   "sha256": "981e70144874c11c8fd8620152e46a3018e909352822c24c7f97ebb6ea2d7a79",
+   "bytes": 4072
+  },
+  {
+   "id": "rng-counter-fraction",
+   "file": "rng-counter-fraction.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "A fractional counter",
+   "sha256": "0af5c482176c63d15b954f117b626cce84a15411bb20afcd06ed4ced1c9f83c6",
+   "bytes": 4073
+  },
+  {
+   "id": "rng-counter-over-limit",
+   "file": "rng-counter-over-limit.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "A counter above 2^52",
+   "sha256": "e3f979a4a7c036a18f32f40da19510e11bfdceefcca19061f4176d14ef933424",
+   "bytes": 4086
+  },
+  {
+   "id": "rng-seed-out-of-range",
+   "file": "rng-seed-out-of-range.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "Seed words outside uint32",
+   "sha256": "f23e9ad2397a50df3e8ebe8702044e9271c443b103a05502fb4a79629ab8963c",
+   "bytes": 4152
+  },
+  {
+   "id": "rng-bad-stream-name",
+   "file": "rng-bad-stream-name.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "A stream name outside the allowed pattern",
+   "sha256": "c2d76b68b776d5d862fb26b1f99122d457406e7a5d64b80034d44bd4996090a5",
+   "bytes": 4075
+  },
+  {
+   "id": "rng-too-many-streams",
+   "file": "rng-too-many-streams.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "65 streams (limit is 64)",
+   "sha256": "033f340a313a727b7e8c18631833c9ca1d190e3d94078262fe4db762beba4508",
+   "bytes": 4891
+  },
+  {
+   "id": "rng-too-many-history",
+   "file": "rng-too-many-history.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "9 history entries (limit is 8)",
+   "sha256": "3512d5fdc446181b77ff91e5a42420a08ce6cafe959b5f2da327894c8f172c4f",
+   "bytes": 5033
+  },
+  {
+   "id": "rng-oversize",
+   "file": "rng-oversize.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "More than 8192 bytes of rng JSON",
+   "sha256": "39702a0c6489ed02f4cde549d5e9f7048cd8f58b25c5ede3f479c9a21f555b80",
+   "bytes": 13171
+  },
+  {
+   "id": "rng-string",
+   "file": "rng-string.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "rng is a string",
+   "sha256": "f0206a744109f78dab6775ba3cb5e450e687df448547e7ab3bf1401385a26a75",
+   "bytes": 3913
+  },
+  {
+   "id": "rng-number",
+   "file": "rng-number.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "rng is a number",
+   "sha256": "6bae3ad26b78a0f625fb892c30dbc7b30e2ca0f0711c5de12049743082757062",
+   "bytes": 3899
+  },
+  {
+   "id": "rng-null",
+   "file": "rng-null.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "rng is null",
+   "sha256": "490cee8c9bf9894baaf261296aba08c9e962adafcff87c55c915258e2219d164",
+   "bytes": 3902
+  },
+  {
+   "id": "rng-array",
+   "file": "rng-array.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "rng is an array",
+   "sha256": "9b002e9cccf517615b3b33f81ba5c63bbbc1b497e09480a5c247fa83c1f4bc1b",
+   "bytes": 3916
+  },
+  {
+   "id": "rng-empty-object",
+   "file": "rng-empty-object.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "rng is an empty object",
+   "sha256": "4fde8a62cedfdd80199b6fc2147ced6ff9b63e11f80af44fb56c0bd0fc351f21",
+   "bytes": 3900
+  },
+  {
+   "id": "rng-unsafe-key",
+   "file": "rng-unsafe-key.json",
+   "kind": "state",
+   "family": "rng-variant",
+   "base": "level-10",
+   "seed": 101,
+   "schemaVersion": 2,
+   "generatedWith": "6d83f41",
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests",
+    "has-rng-field"
+   ],
+   "synthetic": true,
+   "notes": "A `__proto__` key inside rng (the whole save is refused by today's validator)",
+   "sha256": "8a12187afdcc0cc11e67c91baa351d212a6fd2d4a3c6c327ab7e3dd2bc5db648",
+   "bytes": 3929
+  },
+  {
+   "id": "events-and-orders@34b788e",
+   "file": "events-and-orders@34b788e.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 205,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Level 8 with an event, a critter, a bulk order and a farmer order open [34b788e]",
+   "sha256": "c2a59a5da1cdef41e2e3662515faedd18394ace481d04c2c5ad8294116680326",
+   "bytes": 4030,
+   "schemaVersion": 2,
+   "features": [
+    "event-active",
+    "critter-active",
+    "bulk-order-open",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "events-and-orders@e6722b1",
+   "file": "events-and-orders@e6722b1.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 205,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Level 8 with an event, a critter, a bulk order and a farmer order open [e6722b1]",
+   "sha256": "82be64867f5b54663a50e3b28a98e4c26da8ea892720b01384bc2ec8f98b064f",
+   "bytes": 4023,
+   "schemaVersion": 2,
+   "features": [
+    "event-active",
+    "critter-active",
+    "bulk-order-open",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "level-10-export-code@34b788e",
+   "file": "level-10-export-code@34b788e.txt",
+   "kind": "code",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 202,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Export code of level-10 written by 34b788e",
+   "sha256": "5f7ada7105b1ab1393141b0788cd47a393df9b71ce2c8052c846fe176b88ffa2",
+   "bytes": 4105,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "level-10-export-code@e6722b1",
+   "file": "level-10-export-code@e6722b1.txt",
+   "kind": "code",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 202,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Export code of level-10 written by e6722b1",
+   "sha256": "34ffda9691cd8b7741555de6342985d56c3d35420384f4410694c66b7fd2e863",
+   "bytes": 3877,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "level-10@34b788e",
+   "file": "level-10@34b788e.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 202,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Level 10 played through this release's addXp (its own evolution and quests) [34b788e]",
+   "sha256": "30ce7123314b4721c1cec3851bdde58207c6f50d0f066b1578af2e40ee16c22c",
+   "bytes": 4508,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "level-10@e6722b1",
+   "file": "level-10@e6722b1.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 202,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Level 10 played through this release's addXp (its own evolution and quests) [e6722b1]",
+   "sha256": "9a9615666342594b3c974e5897d52aa80a55983764b894be436196ad372ce6b1",
+   "bytes": 4246,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "level-50@34b788e",
+   "file": "level-50@34b788e.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 203,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Level 50 with evolved products [34b788e]",
+   "sha256": "e2a72ea2dc9bb044b39101800452fbb548cef2aa57009f3e5ca4e73ca68a6113",
+   "bytes": 28637,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "level-50+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "level-50@e6722b1",
+   "file": "level-50@e6722b1.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 203,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Level 50 with evolved products [e6722b1]",
+   "sha256": "6194b57b6b7ac3b57d914f52300278242664a9f2370a72a74aae709cb7765d42",
+   "bytes": 30374,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "level-50+",
+    "evolved-gen",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "new-farm@34b788e",
+   "file": "new-farm@34b788e.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 201,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Fresh farm as this release wrote it [34b788e]",
+   "sha256": "48dd767618e3b367c07488995dfcec9c3faf6e01e7d8dbbc650f69281bb3a740",
+   "bytes": 3634,
+   "schemaVersion": 2,
+   "features": [
+    "new-farm",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "new-farm@e6722b1",
+   "file": "new-farm@e6722b1.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 201,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Fresh farm as this release wrote it [e6722b1]",
+   "sha256": "0b13cb93d5b3d121b6de50df01274e18e4e09959c6e48628b87421005a84321e",
+   "bytes": 3632,
+   "schemaVersion": 2,
+   "features": [
+    "new-farm",
+    "farmer-order-open",
+    "quests"
+   ]
+  },
+  {
+   "id": "steward-farm-export-code@34b788e",
+   "file": "steward-farm-export-code@34b788e.txt",
+   "kind": "code",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 204,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Export code of steward-farm written by 34b788e",
+   "sha256": "159de3899da4daab1257f311b1b34ddfd0b6b78eca47049a5e3546b35ffe864b",
+   "bytes": 5501,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "steward-on",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "greenhouse",
+    "quests"
+   ]
+  },
+  {
+   "id": "steward-farm-export-code@e6722b1",
+   "file": "steward-farm-export-code@e6722b1.txt",
+   "kind": "code",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 204,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Export code of steward-farm written by e6722b1",
+   "sha256": "68bd0cbeabc3eff1a6ac9db2e4ca92a7f8d7f336468851fb78dea70a775c8025",
+   "bytes": 5653,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "steward-on",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "greenhouse",
+    "quests"
+   ]
+  },
+  {
+   "id": "steward-farm@34b788e",
+   "file": "steward-farm@34b788e.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 204,
+   "generatedWith": "34b788e",
+   "synthetic": true,
+   "notes": "Level 12, steward on, animals, greenhouse, 3 simulated minutes [34b788e]",
+   "sha256": "7b739422411a9b977ea3456042e97bc5cf1409f6fd7c32bace624134eee3994b",
+   "bytes": 6009,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "steward-on",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "greenhouse",
+    "quests"
+   ]
+  },
+  {
+   "id": "steward-farm@e6722b1",
+   "file": "steward-farm@e6722b1.json",
+   "kind": "state",
+   "family": "legacy-release",
+   "base": null,
+   "seed": 204,
+   "generatedWith": "e6722b1",
+   "synthetic": true,
+   "notes": "Level 12, steward on, animals, greenhouse, 3 simulated minutes [e6722b1]",
+   "sha256": "09d9c8ad0b6080ff9fa9c9a864f6acbaa5dd2242f3371aca4d3af46bf49a5883",
+   "bytes": 6164,
+   "schemaVersion": 2,
+   "features": [
+    "level-10+",
+    "evolved-gen",
+    "steward-on",
+    "bulk-order-open",
+    "farmer-order-open",
+    "animals",
+    "greenhouse",
+    "quests"
+   ]
+  }
+ ]
+}

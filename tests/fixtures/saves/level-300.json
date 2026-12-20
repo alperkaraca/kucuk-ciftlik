@@ -1,0 +1,11247 @@
+{
+ "schemaVersion": 2,
+ "coins": 907980,
+ "tool": "wheat",
+ "plots": [
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  }
+ ],
+ "gen": [
+  {
+   "k": "gen0",
+   "n": "Yıldız Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1360,
+   "sell": 5438,
+   "t": 140,
+   "lv": 10,
+   "pk": "art0",
+   "pn": "Yıldız Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 15770,
+   "need": {
+    "gen0": 3
+   }
+  },
+  {
+   "k": "gen1",
+   "n": "Kuzey Elma",
+   "e": "🍎",
+   "cost": 1500,
+   "sell": 6001,
+   "t": 133,
+   "lv": 11,
+   "pk": "art1",
+   "pn": "Kuzey Elma Suyu",
+   "pe": "🧃",
+   "pv": 19238,
+   "need": {
+    "gen1": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen2",
+   "n": "Kraliyet Kivi",
+   "e": "🥝",
+   "cost": 1507,
+   "sell": 6029,
+   "t": 152,
+   "lv": 11,
+   "pk": "art2",
+   "pn": "Kraliyet Kivi Turtası",
+   "pe": "🥧",
+   "pv": 19909,
+   "need": {
+    "gen2": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen3",
+   "n": "Vadi Tatlı Patates",
+   "e": "🍠",
+   "cost": 2233,
+   "sell": 8930,
+   "t": 160,
+   "lv": 12,
+   "pk": "art3",
+   "pn": "Vadi Tatlı Patates Şurubu",
+   "pe": "🍶",
+   "pv": 31294,
+   "need": {
+    "gen3": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen4",
+   "n": "Güneş Dolmalık Biber",
+   "e": "🫑",
+   "cost": 1863,
+   "sell": 7453,
+   "t": 185,
+   "lv": 12,
+   "pk": "art4",
+   "pn": "Güneş Dolmalık Biber Suyu",
+   "pe": "🧃",
+   "pv": 23885,
+   "need": {
+    "gen4": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen5",
+   "n": "Ay Mantar",
+   "e": "🍄",
+   "cost": 2240,
+   "sell": 8961,
+   "t": 174,
+   "lv": 13,
+   "pk": "art5",
+   "pn": "Ay Mantar Sosu",
+   "pe": "🫕",
+   "pv": 26895,
+   "need": {
+    "gen5": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen6",
+   "n": "Mercan Armut",
+   "e": "🍐",
+   "cost": 3331,
+   "sell": 13322,
+   "t": 170,
+   "lv": 14,
+   "pk": "art6",
+   "pn": "Mercan Armut Reçeli",
+   "pe": "🫙",
+   "pv": 41320,
+   "need": {
+    "gen6": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen7",
+   "n": "Ege Kestane",
+   "e": "🌰",
+   "cost": 2651,
+   "sell": 10602,
+   "t": 151,
+   "lv": 14,
+   "pk": "art7",
+   "pn": "Ege Kestane Turtası",
+   "pe": "🥧",
+   "pv": 35000,
+   "need": {
+    "gen7": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen8",
+   "n": "Zümrüt Kiraz",
+   "e": "🍒",
+   "cost": 3910,
+   "sell": 15639,
+   "t": 178,
+   "lv": 15,
+   "pk": "art8",
+   "pn": "Zümrüt Kiraz Sosu",
+   "pe": "🫕",
+   "pv": 46929,
+   "need": {
+    "gen8": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen9",
+   "n": "Güneş Avokado",
+   "e": "🥑",
+   "cost": 3919,
+   "sell": 15677,
+   "t": 133,
+   "lv": 16,
+   "pk": "art9",
+   "pn": "Güneş Avokado Sosu",
+   "pe": "🫕",
+   "pv": 47043,
+   "need": {
+    "gen9": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen10",
+   "n": "Kuzey Avokado",
+   "e": "🥑",
+   "cost": 4471,
+   "sell": 17883,
+   "t": 179,
+   "lv": 17,
+   "pk": "art10",
+   "pn": "Kuzey Avokado Sosu",
+   "pe": "🫕",
+   "pv": 53661,
+   "need": {
+    "gen10": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen11",
+   "n": "Kuzey Kavun",
+   "e": "🍈",
+   "cost": 4457,
+   "sell": 17827,
+   "t": 153,
+   "lv": 18,
+   "pk": "art11",
+   "pn": "Kuzey Kavun Reçeli",
+   "pe": "🫙",
+   "pv": 55285,
+   "need": {
+    "gen11": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen12",
+   "n": "Ege Şeftali",
+   "e": "🍑",
+   "cost": 4927,
+   "sell": 19709,
+   "t": 170,
+   "lv": 18,
+   "pk": "art12",
+   "pn": "Ege Şeftali Sosu",
+   "pe": "🫕",
+   "pv": 59139,
+   "need": {
+    "gen12": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen13",
+   "n": "Amber Kavun",
+   "e": "🍈",
+   "cost": 6447,
+   "sell": 25788,
+   "t": 143,
+   "lv": 19,
+   "pk": "art13",
+   "pn": "Amber Kavun Keki",
+   "pe": "🧁",
+   "pv": 85114,
+   "need": {
+    "gen13": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen14",
+   "n": "Kozmik Acı Biber",
+   "e": "🌶️",
+   "cost": 5651,
+   "sell": 22602,
+   "t": 139,
+   "lv": 19,
+   "pk": "art14",
+   "pn": "Kozmik Acı Biber Reçeli",
+   "pe": "🫙",
+   "pv": 70088,
+   "need": {
+    "gen14": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen15",
+   "n": "Efsane Kavun",
+   "e": "🍈",
+   "cost": 7124,
+   "sell": 28495,
+   "t": 182,
+   "lv": 20,
+   "pk": "art15",
+   "pn": "Efsane Kavun Sosu",
+   "pe": "🫕",
+   "pv": 85497,
+   "need": {
+    "gen15": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen16",
+   "n": "Nadir Marul",
+   "e": "🥬",
+   "cost": 6164,
+   "sell": 24654,
+   "t": 192,
+   "lv": 20,
+   "pk": "art16",
+   "pn": "Nadir Marul Suyu",
+   "pe": "🧃",
+   "pv": 78928,
+   "need": {
+    "gen16": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen17",
+   "n": "Dağ Mantar",
+   "e": "🍄",
+   "cost": 6436,
+   "sell": 25745,
+   "t": 163,
+   "lv": 20,
+   "pk": "art17",
+   "pn": "Dağ Mantar Çayı",
+   "pe": "🍵",
+   "pv": 74661,
+   "need": {
+    "gen17": 3
+   }
+  },
+  {
+   "k": "gen18",
+   "n": "Amber Mantar",
+   "e": "🍄",
+   "cost": 7634,
+   "sell": 30536,
+   "t": 185,
+   "lv": 21,
+   "pk": "art18",
+   "pn": "Amber Mantar Reçeli",
+   "pe": "🫙",
+   "pv": 94683,
+   "need": {
+    "gen18": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen19",
+   "n": "Gümüş Şeftali",
+   "e": "🍑",
+   "cost": 7871,
+   "sell": 31485,
+   "t": 178,
+   "lv": 21,
+   "pk": "art19",
+   "pn": "Gümüş Şeftali Şurubu",
+   "pe": "🍶",
+   "pv": 110236,
+   "need": {
+    "gen19": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen20",
+   "n": "Efsane Patates",
+   "e": "🥔",
+   "cost": 8383,
+   "sell": 33533,
+   "t": 160,
+   "lv": 22,
+   "pk": "art20",
+   "pn": "Efsane Patates Dondurması",
+   "pe": "🍨",
+   "pv": 114036,
+   "need": {
+    "gen20": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen21",
+   "n": "Anadolu Elma",
+   "e": "🍎",
+   "cost": 7930,
+   "sell": 31720,
+   "t": 156,
+   "lv": 23,
+   "pk": "art21",
+   "pn": "Anadolu Elma Dondurması",
+   "pe": "🍨",
+   "pv": 107872,
+   "need": {
+    "gen21": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen22",
+   "n": "Gümüş Kivi",
+   "e": "🥝",
+   "cost": 7588,
+   "sell": 30351,
+   "t": 193,
+   "lv": 23,
+   "pk": "art22",
+   "pn": "Gümüş Kivi Sosu",
+   "pe": "🫕",
+   "pv": 91065,
+   "need": {
+    "gen22": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen23",
+   "n": "Güneş Sarımsak",
+   "e": "🧄",
+   "cost": 8353,
+   "sell": 33410,
+   "t": 174,
+   "lv": 23,
+   "pk": "art23",
+   "pn": "Güneş Sarımsak Çayı",
+   "pe": "🍵",
+   "pv": 96889,
+   "need": {
+    "gen23": 3
+   }
+  },
+  {
+   "k": "gen24",
+   "n": "Dağ Brokoli",
+   "e": "🥦",
+   "cost": 10108,
+   "sell": 40430,
+   "t": 196,
+   "lv": 24,
+   "pk": "art24",
+   "pn": "Dağ Brokoli Suyu",
+   "pe": "🧃",
+   "pv": 129411,
+   "need": {
+    "gen24": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen25",
+   "n": "Anadolu Salatalık",
+   "e": "🥒",
+   "cost": 9705,
+   "sell": 38818,
+   "t": 137,
+   "lv": 24,
+   "pk": "art25",
+   "pn": "Anadolu Salatalık Çayı",
+   "pe": "🍵",
+   "pv": 112572,
+   "need": {
+    "gen25": 3
+   }
+  },
+  {
+   "k": "gen26",
+   "n": "Safir Acı Biber",
+   "e": "🌶️",
+   "cost": 11736,
+   "sell": 46943,
+   "t": 146,
+   "lv": 25,
+   "pk": "art26",
+   "pn": "Safir Acı Biber Keki",
+   "pe": "🧁",
+   "pv": 154925,
+   "need": {
+    "gen26": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen27",
+   "n": "Yıldız Acı Biber",
+   "e": "🌶️",
+   "cost": 8912,
+   "sell": 35646,
+   "t": 149,
+   "lv": 25,
+   "pk": "art27",
+   "pn": "Yıldız Acı Biber Reçeli",
+   "pe": "🫙",
+   "pv": 110524,
+   "need": {
+    "gen27": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen28",
+   "n": "Bulut Yeşil Elma",
+   "e": "🍏",
+   "cost": 9798,
+   "sell": 39192,
+   "t": 183,
+   "lv": 25,
+   "pk": "art28",
+   "pn": "Bulut Yeşil Elma Reçeli",
+   "pe": "🫙",
+   "pv": 121517,
+   "need": {
+    "gen28": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen29",
+   "n": "Altın Yer Fıstığı",
+   "e": "🥜",
+   "cost": 12585,
+   "sell": 50341,
+   "t": 165,
+   "lv": 26,
+   "pk": "art29",
+   "pn": "Altın Yer Fıstığı Suyu",
+   "pe": "🧃",
+   "pv": 161126,
+   "need": {
+    "gen29": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen30",
+   "n": "Ay Yaban Mersini",
+   "e": "🫐",
+   "cost": 9451,
+   "sell": 37804,
+   "t": 186,
+   "lv": 26,
+   "pk": "art30",
+   "pn": "Ay Yaban Mersini Turtası",
+   "pe": "🥧",
+   "pv": 124766,
+   "need": {
+    "gen30": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen31",
+   "n": "Bulut Portakal",
+   "e": "🍊",
+   "cost": 9364,
+   "sell": 37457,
+   "t": 165,
+   "lv": 26,
+   "pk": "art31",
+   "pn": "Bulut Portakal Şurubu",
+   "pe": "🍶",
+   "pv": 131138,
+   "need": {
+    "gen31": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen32",
+   "n": "Dağ Kiraz",
+   "e": "🍒",
+   "cost": 13777,
+   "sell": 55109,
+   "t": 190,
+   "lv": 27,
+   "pk": "art32",
+   "pn": "Dağ Kiraz Suyu",
+   "pe": "🧃",
+   "pv": 176384,
+   "need": {
+    "gen32": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen33",
+   "n": "Kozmik Dolmalık Biber",
+   "e": "🫑",
+   "cost": 11890,
+   "sell": 47560,
+   "t": 188,
+   "lv": 27,
+   "pk": "art33",
+   "pn": "Kozmik Dolmalık Biber Suyu",
+   "pe": "🧃",
+   "pv": 152227,
+   "need": {
+    "gen33": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen34",
+   "n": "Amber Brokoli",
+   "e": "🥦",
+   "cost": 10856,
+   "sell": 43424,
+   "t": 164,
+   "lv": 27,
+   "pk": "art34",
+   "pn": "Amber Brokoli Suyu",
+   "pe": "🧃",
+   "pv": 138992,
+   "need": {
+    "gen34": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen35",
+   "n": "Güneş Zeytin",
+   "e": "🫒",
+   "cost": 11934,
+   "sell": 47734,
+   "t": 167,
+   "lv": 28,
+   "pk": "art35",
+   "pn": "Güneş Zeytin Suyu",
+   "pe": "🧃",
+   "pv": 152784,
+   "need": {
+    "gen35": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen36",
+   "n": "Bulut Armut",
+   "e": "🍐",
+   "cost": 14590,
+   "sell": 58360,
+   "t": 196,
+   "lv": 28,
+   "pk": "art36",
+   "pn": "Bulut Armut Turtası",
+   "pe": "🥧",
+   "pv": 192601,
+   "need": {
+    "gen36": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen37",
+   "n": "Anadolu Avokado",
+   "e": "🥑",
+   "cost": 10992,
+   "sell": 43968,
+   "t": 195,
+   "lv": 28,
+   "pk": "art37",
+   "pn": "Anadolu Avokado Reçeli",
+   "pe": "🫙",
+   "pv": 136323,
+   "need": {
+    "gen37": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen38",
+   "n": "Yakut Kavun",
+   "e": "🍈",
+   "cost": 12899,
+   "sell": 51596,
+   "t": 184,
+   "lv": 29,
+   "pk": "art38",
+   "pn": "Yakut Kavun Sosu",
+   "pe": "🫕",
+   "pv": 154800,
+   "need": {
+    "gen38": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen39",
+   "n": "Vadi Yaban Mersini",
+   "e": "🫐",
+   "cost": 16138,
+   "sell": 64553,
+   "t": 185,
+   "lv": 29,
+   "pk": "art39",
+   "pn": "Vadi Yaban Mersini Suyu",
+   "pe": "🧃",
+   "pv": 206605,
+   "need": {
+    "gen39": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen40",
+   "n": "Tatlı Limon",
+   "e": "🍋",
+   "cost": 16208,
+   "sell": 64831,
+   "t": 186,
+   "lv": 30,
+   "pk": "art40",
+   "pn": "Tatlı Limon Şurubu",
+   "pe": "🍶",
+   "pv": 226947,
+   "need": {
+    "gen40": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen41",
+   "n": "Yabani Dolmalık Biber",
+   "e": "🫑",
+   "cost": 17107,
+   "sell": 68427,
+   "t": 189,
+   "lv": 31,
+   "pk": "art41",
+   "pn": "Yabani Dolmalık Biber Sosu",
+   "pe": "🫕",
+   "pv": 205293,
+   "need": {
+    "gen41": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen42",
+   "n": "Zümrüt Limon",
+   "e": "🍋",
+   "cost": 17856,
+   "sell": 71422,
+   "t": 152,
+   "lv": 31,
+   "pk": "art42",
+   "pn": "Zümrüt Limon Reçeli",
+   "pe": "🫙",
+   "pv": 221430,
+   "need": {
+    "gen42": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen43",
+   "n": "Güneş Portakal",
+   "e": "🍊",
+   "cost": 17105,
+   "sell": 68421,
+   "t": 200,
+   "lv": 32,
+   "pk": "art43",
+   "pn": "Güneş Portakal Keki",
+   "pe": "🧁",
+   "pv": 225803,
+   "need": {
+    "gen43": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen44",
+   "n": "Güneş Salatalık",
+   "e": "🥒",
+   "cost": 17538,
+   "sell": 70152,
+   "t": 155,
+   "lv": 32,
+   "pk": "art44",
+   "pn": "Güneş Salatalık Sosu",
+   "pe": "🫕",
+   "pv": 210468,
+   "need": {
+    "gen44": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen45",
+   "n": "Kuzey Yaban Mersini",
+   "e": "🫐",
+   "cost": 16295,
+   "sell": 65178,
+   "t": 194,
+   "lv": 32,
+   "pk": "art45",
+   "pn": "Kuzey Yaban Mersini Çayı",
+   "pe": "🍵",
+   "pv": 189016,
+   "need": {
+    "gen45": 3
+   }
+  },
+  {
+   "k": "gen46",
+   "n": "Amber Kestane",
+   "e": "🌰",
+   "cost": 19207,
+   "sell": 76827,
+   "t": 158,
+   "lv": 33,
+   "pk": "art46",
+   "pn": "Amber Kestane Çayı",
+   "pe": "🍵",
+   "pv": 222798,
+   "need": {
+    "gen46": 3
+   }
+  },
+  {
+   "k": "gen47",
+   "n": "Altın Kavun",
+   "e": "🍈",
+   "cost": 18508,
+   "sell": 74030,
+   "t": 148,
+   "lv": 34,
+   "pk": "art47",
+   "pn": "Altın Kavun Reçeli",
+   "pe": "🫙",
+   "pv": 229515,
+   "need": {
+    "gen47": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen48",
+   "n": "Amber Yeşil Elma",
+   "e": "🍏",
+   "cost": 18431,
+   "sell": 73725,
+   "t": 189,
+   "lv": 34,
+   "pk": "art48",
+   "pn": "Amber Yeşil Elma Çayı",
+   "pe": "🍵",
+   "pv": 213803,
+   "need": {
+    "gen48": 3
+   }
+  },
+  {
+   "k": "gen49",
+   "n": "Bulut Brokoli",
+   "e": "🥦",
+   "cost": 19844,
+   "sell": 79374,
+   "t": 193,
+   "lv": 34,
+   "pk": "art49",
+   "pn": "Bulut Brokoli Reçeli",
+   "pe": "🫙",
+   "pv": 246081,
+   "need": {
+    "gen49": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen50",
+   "n": "Gümüş Salatalık",
+   "e": "🥒",
+   "cost": 22519,
+   "sell": 90074,
+   "t": 202,
+   "lv": 35,
+   "pk": "art50",
+   "pn": "Gümüş Salatalık Turtası",
+   "pe": "🥧",
+   "pv": 297257,
+   "need": {
+    "gen50": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen51",
+   "n": "Mercan Kavun",
+   "e": "🍈",
+   "cost": 19591,
+   "sell": 78363,
+   "t": 199,
+   "lv": 36,
+   "pk": "art51",
+   "pn": "Mercan Kavun Suyu",
+   "pe": "🧃",
+   "pv": 250797,
+   "need": {
+    "gen51": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen52",
+   "n": "Yakut Acı Biber",
+   "e": "🌶️",
+   "cost": 19334,
+   "sell": 77336,
+   "t": 153,
+   "lv": 36,
+   "pk": "art52",
+   "pn": "Yakut Acı Biber Şurubu",
+   "pe": "🍶",
+   "pv": 270715,
+   "need": {
+    "gen52": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen53",
+   "n": "Güneş Soğan",
+   "e": "🧅",
+   "cost": 22910,
+   "sell": 91639,
+   "t": 184,
+   "lv": 36,
+   "pk": "art53",
+   "pn": "Güneş Soğan Reçeli",
+   "pe": "🫙",
+   "pv": 284103,
+   "need": {
+    "gen53": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen54",
+   "n": "Gölge Limon",
+   "e": "🍋",
+   "cost": 25254,
+   "sell": 101015,
+   "t": 201,
+   "lv": 37,
+   "pk": "art54",
+   "pn": "Gölge Limon Suyu",
+   "pe": "🧃",
+   "pv": 323283,
+   "need": {
+    "gen54": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen55",
+   "n": "Ege Marul",
+   "e": "🥬",
+   "cost": 21211,
+   "sell": 84845,
+   "t": 169,
+   "lv": 38,
+   "pk": "art55",
+   "pn": "Ege Marul Turtası",
+   "pe": "🥧",
+   "pv": 280002,
+   "need": {
+    "gen55": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen56",
+   "n": "Kuzey Acı Biber",
+   "e": "🌶️",
+   "cost": 26239,
+   "sell": 104956,
+   "t": 147,
+   "lv": 38,
+   "pk": "art56",
+   "pn": "Kuzey Acı Biber Suyu",
+   "pe": "🧃",
+   "pv": 335894,
+   "need": {
+    "gen56": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen57",
+   "n": "Mercan Yaban Mersini",
+   "e": "🫐",
+   "cost": 24749,
+   "sell": 98994,
+   "t": 187,
+   "lv": 38,
+   "pk": "art57",
+   "pn": "Mercan Yaban Mersini Şurubu",
+   "pe": "🍶",
+   "pv": 346518,
+   "need": {
+    "gen57": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen58",
+   "n": "Gümüş Kavun",
+   "e": "🍈",
+   "cost": 31569,
+   "sell": 126275,
+   "t": 164,
+   "lv": 39,
+   "pk": "art58",
+   "pn": "Gümüş Kavun Dondurması",
+   "pe": "🍨",
+   "pv": 429359,
+   "need": {
+    "gen58": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen59",
+   "n": "Efsane Kestane",
+   "e": "🌰",
+   "cost": 28432,
+   "sell": 113726,
+   "t": 186,
+   "lv": 40,
+   "pk": "art59",
+   "pn": "Efsane Kestane Dondurması",
+   "pe": "🍨",
+   "pv": 386692,
+   "need": {
+    "gen59": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen60",
+   "n": "Altın Muz",
+   "e": "🍌",
+   "cost": 27102,
+   "sell": 108409,
+   "t": 168,
+   "lv": 40,
+   "pk": "art60",
+   "pn": "Altın Muz Şurubu",
+   "pe": "🍶",
+   "pv": 379470,
+   "need": {
+    "gen60": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen61",
+   "n": "Gümüş Portakal",
+   "e": "🍊",
+   "cost": 29725,
+   "sell": 118901,
+   "t": 164,
+   "lv": 41,
+   "pk": "art61",
+   "pn": "Gümüş Portakal Keki",
+   "pe": "🧁",
+   "pv": 392387,
+   "need": {
+    "gen61": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen62",
+   "n": "Güneş Kavun",
+   "e": "🍈",
+   "cost": 27135,
+   "sell": 108539,
+   "t": 154,
+   "lv": 42,
+   "pk": "art62",
+   "pn": "Güneş Kavun Suyu",
+   "pe": "🧃",
+   "pv": 347360,
+   "need": {
+    "gen62": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen63",
+   "n": "Ege Sarımsak",
+   "e": "🧄",
+   "cost": 34385,
+   "sell": 137540,
+   "t": 154,
+   "lv": 42,
+   "pk": "art63",
+   "pn": "Ege Sarımsak Çayı",
+   "pe": "🍵",
+   "pv": 398866,
+   "need": {
+    "gen63": 3
+   }
+  },
+  {
+   "k": "gen64",
+   "n": "Yakut Tatlı Patates",
+   "e": "🍠",
+   "cost": 35701,
+   "sell": 142804,
+   "t": 164,
+   "lv": 42,
+   "pk": "art64",
+   "pn": "Yakut Tatlı Patates Keki",
+   "pe": "🧁",
+   "pv": 471266,
+   "need": {
+    "gen64": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen65",
+   "n": "Nadir Yeşil Elma",
+   "e": "🍏",
+   "cost": 27627,
+   "sell": 110509,
+   "t": 175,
+   "lv": 43,
+   "pk": "art65",
+   "pn": "Nadir Yeşil Elma Çayı",
+   "pe": "🍵",
+   "pv": 320476,
+   "need": {
+    "gen65": 3
+   }
+  },
+  {
+   "k": "gen66",
+   "n": "Altın Avokado",
+   "e": "🥑",
+   "cost": 32200,
+   "sell": 128801,
+   "t": 198,
+   "lv": 44,
+   "pk": "art66",
+   "pn": "Altın Avokado Dondurması",
+   "pe": "🍨",
+   "pv": 437947,
+   "need": {
+    "gen66": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen67",
+   "n": "Yabani Armut",
+   "e": "🍐",
+   "cost": 37973,
+   "sell": 151891,
+   "t": 176,
+   "lv": 44,
+   "pk": "art67",
+   "pn": "Yabani Armut Reçeli",
+   "pe": "🫙",
+   "pv": 470884,
+   "need": {
+    "gen67": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen68",
+   "n": "Ay Zeytin",
+   "e": "🫒",
+   "cost": 29534,
+   "sell": 118135,
+   "t": 185,
+   "lv": 44,
+   "pk": "art68",
+   "pn": "Ay Zeytin Keki",
+   "pe": "🧁",
+   "pv": 389859,
+   "need": {
+    "gen68": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen69",
+   "n": "Yakut Yeşil Elma",
+   "e": "🍏",
+   "cost": 37104,
+   "sell": 148415,
+   "t": 207,
+   "lv": 45,
+   "pk": "art69",
+   "pn": "Yakut Yeşil Elma Çayı",
+   "pe": "🍵",
+   "pv": 430404,
+   "need": {
+    "gen69": 3
+   }
+  },
+  {
+   "k": "gen70",
+   "n": "Yıldız Kivi",
+   "e": "🥝",
+   "cost": 31891,
+   "sell": 127562,
+   "t": 210,
+   "lv": 45,
+   "pk": "art70",
+   "pn": "Yıldız Kivi Suyu",
+   "pe": "🧃",
+   "pv": 408234,
+   "need": {
+    "gen70": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen71",
+   "n": "Bulut Muz",
+   "e": "🍌",
+   "cost": 32278,
+   "sell": 129111,
+   "t": 205,
+   "lv": 46,
+   "pk": "art71",
+   "pn": "Bulut Muz Şurubu",
+   "pe": "🍶",
+   "pv": 451927,
+   "need": {
+    "gen71": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen72",
+   "n": "Yabani Muz",
+   "e": "🍌",
+   "cost": 41753,
+   "sell": 167013,
+   "t": 206,
+   "lv": 46,
+   "pk": "art72",
+   "pn": "Yabani Muz Dondurması",
+   "pe": "🍨",
+   "pv": 567868,
+   "need": {
+    "gen72": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen73",
+   "n": "Kuzey Kivi",
+   "e": "🥝",
+   "cost": 46603,
+   "sell": 186413,
+   "t": 212,
+   "lv": 47,
+   "pk": "art73",
+   "pn": "Kuzey Kivi Turtası",
+   "pe": "🥧",
+   "pv": 615176,
+   "need": {
+    "gen73": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen74",
+   "n": "Anadolu Yer Fıstığı",
+   "e": "🥜",
+   "cost": 34001,
+   "sell": 136003,
+   "t": 157,
+   "lv": 47,
+   "pk": "art74",
+   "pn": "Anadolu Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 394409,
+   "need": {
+    "gen74": 3
+   }
+  },
+  {
+   "k": "gen75",
+   "n": "Ege Avokado",
+   "e": "🥑",
+   "cost": 39874,
+   "sell": 159496,
+   "t": 182,
+   "lv": 47,
+   "pk": "art75",
+   "pn": "Ege Avokado Suyu",
+   "pe": "🧃",
+   "pv": 510422,
+   "need": {
+    "gen75": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen76",
+   "n": "Altın Portakal",
+   "e": "🍊",
+   "cost": 48750,
+   "sell": 195000,
+   "t": 167,
+   "lv": 48,
+   "pk": "art76",
+   "pn": "Altın Portakal Reçeli",
+   "pe": "🫙",
+   "pv": 604522,
+   "need": {
+    "gen76": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen77",
+   "n": "Altın Kestane",
+   "e": "🌰",
+   "cost": 43243,
+   "sell": 172972,
+   "t": 185,
+   "lv": 48,
+   "pk": "art77",
+   "pn": "Altın Kestane Sosu",
+   "pe": "🫕",
+   "pv": 518928,
+   "need": {
+    "gen77": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen78",
+   "n": "Zümrüt Tatlı Patates",
+   "e": "🍠",
+   "cost": 35348,
+   "sell": 141391,
+   "t": 193,
+   "lv": 48,
+   "pk": "art78",
+   "pn": "Zümrüt Tatlı Patates Sosu",
+   "pe": "🫕",
+   "pv": 424185,
+   "need": {
+    "gen78": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen79",
+   "n": "Gölge Sarımsak",
+   "e": "🧄",
+   "cost": 40952,
+   "sell": 163808,
+   "t": 197,
+   "lv": 49,
+   "pk": "art79",
+   "pn": "Gölge Sarımsak Sosu",
+   "pe": "🫕",
+   "pv": 491436,
+   "need": {
+    "gen79": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen80",
+   "n": "Yabani Portakal",
+   "e": "🍊",
+   "cost": 40240,
+   "sell": 160961,
+   "t": 183,
+   "lv": 50,
+   "pk": "art80",
+   "pn": "Yabani Portakal Suyu",
+   "pe": "🧃",
+   "pv": 515110,
+   "need": {
+    "gen80": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen81",
+   "n": "Kraliyet Acı Biber",
+   "e": "🌶️",
+   "cost": 54263,
+   "sell": 217052,
+   "t": 170,
+   "lv": 51,
+   "pk": "art81",
+   "pn": "Kraliyet Acı Biber Reçeli",
+   "pe": "🫙",
+   "pv": 672883,
+   "need": {
+    "gen81": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen82",
+   "n": "Nadir Salatalık",
+   "e": "🥒",
+   "cost": 55506,
+   "sell": 222025,
+   "t": 214,
+   "lv": 51,
+   "pk": "art82",
+   "pn": "Nadir Salatalık Turtası",
+   "pe": "🥧",
+   "pv": 732696,
+   "need": {
+    "gen82": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen83",
+   "n": "Tatlı Salatalık",
+   "e": "🥒",
+   "cost": 48049,
+   "sell": 192196,
+   "t": 193,
+   "lv": 52,
+   "pk": "art83",
+   "pn": "Tatlı Salatalık Dondurması",
+   "pe": "🍨",
+   "pv": 653490,
+   "need": {
+    "gen83": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen84",
+   "n": "Ay Limon",
+   "e": "🍋",
+   "cost": 42720,
+   "sell": 170878,
+   "t": 191,
+   "lv": 52,
+   "pk": "art84",
+   "pn": "Ay Limon Reçeli",
+   "pe": "🫙",
+   "pv": 529744,
+   "need": {
+    "gen84": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen85",
+   "n": "Yıldız Avokado",
+   "e": "🥑",
+   "cost": 47611,
+   "sell": 190445,
+   "t": 210,
+   "lv": 53,
+   "pk": "art85",
+   "pn": "Yıldız Avokado Suyu",
+   "pe": "🧃",
+   "pv": 609459,
+   "need": {
+    "gen85": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen86",
+   "n": "Kristal Kiraz",
+   "e": "🍒",
+   "cost": 57632,
+   "sell": 230526,
+   "t": 177,
+   "lv": 53,
+   "pk": "art86",
+   "pn": "Kristal Kiraz Sosu",
+   "pe": "🫕",
+   "pv": 691590,
+   "need": {
+    "gen86": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen87",
+   "n": "Kuzey Kestane",
+   "e": "🌰",
+   "cost": 62948,
+   "sell": 251790,
+   "t": 170,
+   "lv": 54,
+   "pk": "art87",
+   "pn": "Kuzey Kestane Dondurması",
+   "pe": "🍨",
+   "pv": 856110,
+   "need": {
+    "gen87": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen88",
+   "n": "Nadir Şeftali",
+   "e": "🍑",
+   "cost": 46095,
+   "sell": 184378,
+   "t": 200,
+   "lv": 54,
+   "pk": "art88",
+   "pn": "Nadir Şeftali Şurubu",
+   "pe": "🍶",
+   "pv": 645362,
+   "need": {
+    "gen88": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen89",
+   "n": "Amber Acı Biber",
+   "e": "🌶️",
+   "cost": 54463,
+   "sell": 217850,
+   "t": 164,
+   "lv": 54,
+   "pk": "art89",
+   "pn": "Amber Acı Biber Turtası",
+   "pe": "🥧",
+   "pv": 718918,
+   "need": {
+    "gen89": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen90",
+   "n": "Vadi Şeftali",
+   "e": "🍑",
+   "cost": 62609,
+   "sell": 250436,
+   "t": 192,
+   "lv": 55,
+   "pk": "art90",
+   "pn": "Vadi Şeftali Sosu",
+   "pe": "🫕",
+   "pv": 751320,
+   "need": {
+    "gen90": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen91",
+   "n": "Amber Kiraz",
+   "e": "🍒",
+   "cost": 55977,
+   "sell": 223908,
+   "t": 179,
+   "lv": 55,
+   "pk": "art91",
+   "pn": "Amber Kiraz Turtası",
+   "pe": "🥧",
+   "pv": 738910,
+   "need": {
+    "gen91": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen92",
+   "n": "Yakut Şeftali",
+   "e": "🍑",
+   "cost": 56484,
+   "sell": 225937,
+   "t": 184,
+   "lv": 56,
+   "pk": "art92",
+   "pn": "Yakut Şeftali Çayı",
+   "pe": "🍵",
+   "pv": 655217,
+   "need": {
+    "gen92": 3
+   }
+  },
+  {
+   "k": "gen93",
+   "n": "Ay Kavun",
+   "e": "🍈",
+   "cost": 69680,
+   "sell": 278718,
+   "t": 195,
+   "lv": 57,
+   "pk": "art93",
+   "pn": "Ay Kavun Çayı",
+   "pe": "🍵",
+   "pv": 808282,
+   "need": {
+    "gen93": 3
+   }
+  },
+  {
+   "k": "gen94",
+   "n": "Gümüş Tatlı Patates",
+   "e": "🍠",
+   "cost": 69288,
+   "sell": 277152,
+   "t": 202,
+   "lv": 57,
+   "pk": "art94",
+   "pn": "Gümüş Tatlı Patates Dondurması",
+   "pe": "🍨",
+   "pv": 942341,
+   "need": {
+    "gen94": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen95",
+   "n": "Yakut Portakal",
+   "e": "🍊",
+   "cost": 52593,
+   "sell": 210373,
+   "t": 161,
+   "lv": 57,
+   "pk": "art95",
+   "pn": "Yakut Portakal Keki",
+   "pe": "🧁",
+   "pv": 694244,
+   "need": {
+    "gen95": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen96",
+   "n": "Altın Soğan",
+   "e": "🧅",
+   "cost": 57537,
+   "sell": 230149,
+   "t": 214,
+   "lv": 58,
+   "pk": "art96",
+   "pn": "Altın Soğan Reçeli",
+   "pe": "🫙",
+   "pv": 713484,
+   "need": {
+    "gen96": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen97",
+   "n": "Yıldız Zeytin",
+   "e": "🫒",
+   "cost": 56542,
+   "sell": 226169,
+   "t": 192,
+   "lv": 59,
+   "pk": "art97",
+   "pn": "Yıldız Zeytin Şurubu",
+   "pe": "🍶",
+   "pv": 791630,
+   "need": {
+    "gen97": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen98",
+   "n": "Nadir Yer Fıstığı",
+   "e": "🥜",
+   "cost": 74137,
+   "sell": 296547,
+   "t": 214,
+   "lv": 60,
+   "pk": "art98",
+   "pn": "Nadir Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 859986,
+   "need": {
+    "gen98": 3
+   }
+  },
+  {
+   "k": "gen99",
+   "n": "Ay Dolmalık Biber",
+   "e": "🫑",
+   "cost": 58125,
+   "sell": 232498,
+   "t": 167,
+   "lv": 60,
+   "pk": "art99",
+   "pn": "Ay Dolmalık Biber Çayı",
+   "pe": "🍵",
+   "pv": 674244,
+   "need": {
+    "gen99": 3
+   }
+  },
+  {
+   "k": "gen100",
+   "n": "Yabani Marul",
+   "e": "🥬",
+   "cost": 64561,
+   "sell": 258243,
+   "t": 166,
+   "lv": 60,
+   "pk": "art100",
+   "pn": "Yabani Marul Dondurması",
+   "pe": "🍨",
+   "pv": 878050,
+   "need": {
+    "gen100": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen101",
+   "n": "Kozmik Şeftali",
+   "e": "🍑",
+   "cost": 82431,
+   "sell": 329722,
+   "t": 218,
+   "lv": 61,
+   "pk": "art101",
+   "pn": "Kozmik Şeftali Dondurması",
+   "pe": "🍨",
+   "pv": 1121079,
+   "need": {
+    "gen101": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen102",
+   "n": "Kristal Muz",
+   "e": "🍌",
+   "cost": 80370,
+   "sell": 321478,
+   "t": 172,
+   "lv": 62,
+   "pk": "art102",
+   "pn": "Kristal Muz Turtası",
+   "pe": "🥧",
+   "pv": 1060891,
+   "need": {
+    "gen102": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen103",
+   "n": "Yıldız Yeşil Elma",
+   "e": "🍏",
+   "cost": 70202,
+   "sell": 280809,
+   "t": 186,
+   "lv": 63,
+   "pk": "art103",
+   "pn": "Yıldız Yeşil Elma Reçeli",
+   "pe": "🫙",
+   "pv": 870530,
+   "need": {
+    "gen103": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen104",
+   "n": "Kristal Armut",
+   "e": "🍐",
+   "cost": 80267,
+   "sell": 321069,
+   "t": 213,
+   "lv": 63,
+   "pk": "art104",
+   "pn": "Kristal Armut Dondurması",
+   "pe": "🍨",
+   "pv": 1091658,
+   "need": {
+    "gen104": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen105",
+   "n": "Zümrüt Armut",
+   "e": "🍐",
+   "cost": 79805,
+   "sell": 319219,
+   "t": 173,
+   "lv": 63,
+   "pk": "art105",
+   "pn": "Zümrüt Armut Sosu",
+   "pe": "🫕",
+   "pv": 957669,
+   "need": {
+    "gen105": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen106",
+   "n": "Yıldız Yaban Mersini",
+   "e": "🫐",
+   "cost": 83122,
+   "sell": 332487,
+   "t": 165,
+   "lv": 64,
+   "pk": "art106",
+   "pn": "Yıldız Yaban Mersini Sosu",
+   "pe": "🫕",
+   "pv": 997473,
+   "need": {
+    "gen106": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen107",
+   "n": "Zümrüt Salatalık",
+   "e": "🥒",
+   "cost": 68834,
+   "sell": 275334,
+   "t": 196,
+   "lv": 64,
+   "pk": "art107",
+   "pn": "Zümrüt Salatalık Reçeli",
+   "pe": "🫙",
+   "pv": 853557,
+   "need": {
+    "gen107": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen108",
+   "n": "Safir Zeytin",
+   "e": "🫒",
+   "cost": 94136,
+   "sell": 376545,
+   "t": 167,
+   "lv": 65,
+   "pk": "art108",
+   "pn": "Safir Zeytin Şurubu",
+   "pe": "🍶",
+   "pv": 1317946,
+   "need": {
+    "gen108": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen109",
+   "n": "Güneş Şeftali",
+   "e": "🍑",
+   "cost": 83739,
+   "sell": 334954,
+   "t": 218,
+   "lv": 66,
+   "pk": "art109",
+   "pn": "Güneş Şeftali Dondurması",
+   "pe": "🍨",
+   "pv": 1138867,
+   "need": {
+    "gen109": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen110",
+   "n": "Kristal Dolmalık Biber",
+   "e": "🫑",
+   "cost": 94994,
+   "sell": 379977,
+   "t": 202,
+   "lv": 66,
+   "pk": "art110",
+   "pn": "Kristal Dolmalık Biber Keki",
+   "pe": "🧁",
+   "pv": 1253937,
+   "need": {
+    "gen110": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen111",
+   "n": "Kraliyet Mantar",
+   "e": "🍄",
+   "cost": 76941,
+   "sell": 307762,
+   "t": 185,
+   "lv": 66,
+   "pk": "art111",
+   "pn": "Kraliyet Mantar Dondurması",
+   "pe": "🍨",
+   "pv": 1046415,
+   "need": {
+    "gen111": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen112",
+   "n": "Kuzey Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 71751,
+   "sell": 287002,
+   "t": 203,
+   "lv": 67,
+   "pk": "art112",
+   "pn": "Kuzey Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 975831,
+   "need": {
+    "gen112": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen113",
+   "n": "Mercan Marul",
+   "e": "🥬",
+   "cost": 89805,
+   "sell": 359221,
+   "t": 209,
+   "lv": 67,
+   "pk": "art113",
+   "pn": "Mercan Marul Şurubu",
+   "pe": "🍶",
+   "pv": 1257312,
+   "need": {
+    "gen113": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen114",
+   "n": "Mercan Patates",
+   "e": "🥔",
+   "cost": 90663,
+   "sell": 362652,
+   "t": 195,
+   "lv": 68,
+   "pk": "art114",
+   "pn": "Mercan Patates Keki",
+   "pe": "🧁",
+   "pv": 1196765,
+   "need": {
+    "gen114": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen115",
+   "n": "Yıldız Dolmalık Biber",
+   "e": "🫑",
+   "cost": 81049,
+   "sell": 324195,
+   "t": 171,
+   "lv": 68,
+   "pk": "art115",
+   "pn": "Yıldız Dolmalık Biber Sosu",
+   "pe": "🫕",
+   "pv": 972597,
+   "need": {
+    "gen115": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen116",
+   "n": "Kristal Şeftali",
+   "e": "🍑",
+   "cost": 105337,
+   "sell": 421348,
+   "t": 188,
+   "lv": 69,
+   "pk": "art116",
+   "pn": "Kristal Şeftali Sosu",
+   "pe": "🫕",
+   "pv": 1264056,
+   "need": {
+    "gen116": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen117",
+   "n": "Amber Limon",
+   "e": "🍋",
+   "cost": 85101,
+   "sell": 340403,
+   "t": 201,
+   "lv": 70,
+   "pk": "art117",
+   "pn": "Amber Limon Suyu",
+   "pe": "🧃",
+   "pv": 1089325,
+   "need": {
+    "gen117": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen118",
+   "n": "Amber Şeftali",
+   "e": "🍑",
+   "cost": 83344,
+   "sell": 333375,
+   "t": 172,
+   "lv": 70,
+   "pk": "art118",
+   "pn": "Amber Şeftali Keki",
+   "pe": "🧁",
+   "pv": 1100151,
+   "need": {
+    "gen118": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen119",
+   "n": "Yabani Kavun",
+   "e": "🍈",
+   "cost": 87182,
+   "sell": 348729,
+   "t": 187,
+   "lv": 71,
+   "pk": "art119",
+   "pn": "Yabani Kavun Sosu",
+   "pe": "🫕",
+   "pv": 1046199,
+   "need": {
+    "gen119": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen120",
+   "n": "Mercan Zeytin",
+   "e": "🫒",
+   "cost": 114423,
+   "sell": 457690,
+   "t": 215,
+   "lv": 71,
+   "pk": "art120",
+   "pn": "Mercan Zeytin Şurubu",
+   "pe": "🍶",
+   "pv": 1601954,
+   "need": {
+    "gen120": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen121",
+   "n": "Yıldız Armut",
+   "e": "🍐",
+   "cost": 101952,
+   "sell": 407806,
+   "t": 171,
+   "lv": 71,
+   "pk": "art121",
+   "pn": "Yıldız Armut Dondurması",
+   "pe": "🍨",
+   "pv": 1386564,
+   "need": {
+    "gen121": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen122",
+   "n": "Yakut Patates",
+   "e": "🥔",
+   "cost": 86671,
+   "sell": 346685,
+   "t": 175,
+   "lv": 72,
+   "pk": "art122",
+   "pn": "Yakut Patates Dondurması",
+   "pe": "🍨",
+   "pv": 1178753,
+   "need": {
+    "gen122": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen123",
+   "n": "Safir Şeftali",
+   "e": "🍑",
+   "cost": 102889,
+   "sell": 411556,
+   "t": 209,
+   "lv": 73,
+   "pk": "art123",
+   "pn": "Safir Şeftali Turtası",
+   "pe": "🥧",
+   "pv": 1358148,
+   "need": {
+    "gen123": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen124",
+   "n": "Kristal Kavun",
+   "e": "🍈",
+   "cost": 103817,
+   "sell": 415266,
+   "t": 193,
+   "lv": 73,
+   "pk": "art124",
+   "pn": "Kristal Kavun Çayı",
+   "pe": "🍵",
+   "pv": 1204271,
+   "need": {
+    "gen124": 3
+   }
+  },
+  {
+   "k": "gen125",
+   "n": "Ay Avokado",
+   "e": "🥑",
+   "cost": 111485,
+   "sell": 445939,
+   "t": 230,
+   "lv": 73,
+   "pk": "art125",
+   "pn": "Ay Avokado Sosu",
+   "pe": "🫕",
+   "pv": 1337829,
+   "need": {
+    "gen125": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen126",
+   "n": "Gölge Yer Fıstığı",
+   "e": "🥜",
+   "cost": 110225,
+   "sell": 440898,
+   "t": 186,
+   "lv": 74,
+   "pk": "art126",
+   "pn": "Gölge Yer Fıstığı Turtası",
+   "pe": "🥧",
+   "pv": 1454977,
+   "need": {
+    "gen126": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen127",
+   "n": "Safir Yaban Mersini",
+   "e": "🫐",
+   "cost": 118968,
+   "sell": 475873,
+   "t": 218,
+   "lv": 74,
+   "pk": "art127",
+   "pn": "Safir Yaban Mersini Sosu",
+   "pe": "🫕",
+   "pv": 1427631,
+   "need": {
+    "gen127": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen128",
+   "n": "Gümüş Acı Biber",
+   "e": "🌶️",
+   "cost": 124998,
+   "sell": 499992,
+   "t": 189,
+   "lv": 74,
+   "pk": "art128",
+   "pn": "Gümüş Acı Biber Dondurması",
+   "pe": "🍨",
+   "pv": 1699997,
+   "need": {
+    "gen128": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen129",
+   "n": "Altın Armut",
+   "e": "🍐",
+   "cost": 102912,
+   "sell": 411647,
+   "t": 213,
+   "lv": 75,
+   "pk": "art129",
+   "pn": "Altın Armut Reçeli",
+   "pe": "🫙",
+   "pv": 1276127,
+   "need": {
+    "gen129": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen130",
+   "n": "Gölge Salatalık",
+   "e": "🥒",
+   "cost": 115431,
+   "sell": 461722,
+   "t": 202,
+   "lv": 75,
+   "pk": "art130",
+   "pn": "Gölge Salatalık Şurubu",
+   "pe": "🍶",
+   "pv": 1616066,
+   "need": {
+    "gen130": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen131",
+   "n": "Kuzey Dolmalık Biber",
+   "e": "🫑",
+   "cost": 98766,
+   "sell": 395065,
+   "t": 205,
+   "lv": 76,
+   "pk": "art131",
+   "pn": "Kuzey Dolmalık Biber Reçeli",
+   "pe": "🫙",
+   "pv": 1224723,
+   "need": {
+    "gen131": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen132",
+   "n": "Kozmik Patates",
+   "e": "🥔",
+   "cost": 120923,
+   "sell": 483691,
+   "t": 220,
+   "lv": 76,
+   "pk": "art132",
+   "pn": "Kozmik Patates Çayı",
+   "pe": "🍵",
+   "pv": 1402704,
+   "need": {
+    "gen132": 3
+   }
+  },
+  {
+   "k": "gen133",
+   "n": "Güneş Brokoli",
+   "e": "🥦",
+   "cost": 99351,
+   "sell": 397405,
+   "t": 182,
+   "lv": 76,
+   "pk": "art133",
+   "pn": "Güneş Brokoli Sosu",
+   "pe": "🫕",
+   "pv": 1192227,
+   "need": {
+    "gen133": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen134",
+   "n": "Gölge Muz",
+   "e": "🍌",
+   "cost": 116135,
+   "sell": 464538,
+   "t": 199,
+   "lv": 77,
+   "pk": "art134",
+   "pn": "Gölge Muz Suyu",
+   "pe": "🧃",
+   "pv": 1486557,
+   "need": {
+    "gen134": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen135",
+   "n": "Nadir Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 139847,
+   "sell": 559389,
+   "t": 222,
+   "lv": 78,
+   "pk": "art135",
+   "pn": "Nadir Hindistan Cevizi Suyu",
+   "pe": "🧃",
+   "pv": 1790080,
+   "need": {
+    "gen135": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen136",
+   "n": "Kristal Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 141182,
+   "sell": 564727,
+   "t": 231,
+   "lv": 79,
+   "pk": "art136",
+   "pn": "Kristal Hindistan Cevizi Çayı",
+   "pe": "🍵",
+   "pv": 1637708,
+   "need": {
+    "gen136": 3
+   }
+  },
+  {
+   "k": "gen137",
+   "n": "Altın Yaban Mersini",
+   "e": "🫐",
+   "cost": 113284,
+   "sell": 453134,
+   "t": 222,
+   "lv": 79,
+   "pk": "art137",
+   "pn": "Altın Yaban Mersini Suyu",
+   "pe": "🧃",
+   "pv": 1450064,
+   "need": {
+    "gen137": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen138",
+   "n": "Kozmik Elma",
+   "e": "🍎",
+   "cost": 115406,
+   "sell": 461625,
+   "t": 228,
+   "lv": 80,
+   "pk": "art138",
+   "pn": "Kozmik Elma Reçeli",
+   "pe": "🫙",
+   "pv": 1431059,
+   "need": {
+    "gen138": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen139",
+   "n": "Yakut Kestane",
+   "e": "🌰",
+   "cost": 129076,
+   "sell": 516305,
+   "t": 235,
+   "lv": 80,
+   "pk": "art139",
+   "pn": "Yakut Kestane Reçeli",
+   "pe": "🫙",
+   "pv": 1600567,
+   "need": {
+    "gen139": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen140",
+   "n": "Gölge Tatlı Patates",
+   "e": "🍠",
+   "cost": 127806,
+   "sell": 511223,
+   "t": 185,
+   "lv": 80,
+   "pk": "art140",
+   "pn": "Gölge Tatlı Patates Keki",
+   "pe": "🧁",
+   "pv": 1687049,
+   "need": {
+    "gen140": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen141",
+   "n": "Tatlı Kestane",
+   "e": "🌰",
+   "cost": 139549,
+   "sell": 558194,
+   "t": 196,
+   "lv": 81,
+   "pk": "art141",
+   "pn": "Tatlı Kestane Keki",
+   "pe": "🧁",
+   "pv": 1842053,
+   "need": {
+    "gen141": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen142",
+   "n": "Zümrüt Avokado",
+   "e": "🥑",
+   "cost": 116462,
+   "sell": 465847,
+   "t": 228,
+   "lv": 81,
+   "pk": "art142",
+   "pn": "Zümrüt Avokado Turtası",
+   "pe": "🥧",
+   "pv": 1537308,
+   "need": {
+    "gen142": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen143",
+   "n": "Amber Armut",
+   "e": "🍐",
+   "cost": 120224,
+   "sell": 480895,
+   "t": 188,
+   "lv": 82,
+   "pk": "art143",
+   "pn": "Amber Armut Çayı",
+   "pe": "🍵",
+   "pv": 1394596,
+   "need": {
+    "gen143": 3
+   }
+  },
+  {
+   "k": "gen144",
+   "n": "Altın Şeftali",
+   "e": "🍑",
+   "cost": 127323,
+   "sell": 509293,
+   "t": 222,
+   "lv": 82,
+   "pk": "art144",
+   "pn": "Altın Şeftali Sosu",
+   "pe": "🫕",
+   "pv": 1527891,
+   "need": {
+    "gen144": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen145",
+   "n": "Zümrüt Soğan",
+   "e": "🧅",
+   "cost": 151864,
+   "sell": 607454,
+   "t": 205,
+   "lv": 82,
+   "pk": "art145",
+   "pn": "Zümrüt Soğan Suyu",
+   "pe": "🧃",
+   "pv": 1943888,
+   "need": {
+    "gen145": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen146",
+   "n": "Ay Tatlı Patates",
+   "e": "🍠",
+   "cost": 120485,
+   "sell": 481939,
+   "t": 221,
+   "lv": 83,
+   "pk": "art146",
+   "pn": "Ay Tatlı Patates Keki",
+   "pe": "🧁",
+   "pv": 1590412,
+   "need": {
+    "gen146": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen147",
+   "n": "Gümüş Muz",
+   "e": "🍌",
+   "cost": 151696,
+   "sell": 606784,
+   "t": 180,
+   "lv": 84,
+   "pk": "art147",
+   "pn": "Gümüş Muz Dondurması",
+   "pe": "🍨",
+   "pv": 2063089,
+   "need": {
+    "gen147": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen148",
+   "n": "Bulut Tatlı Patates",
+   "e": "🍠",
+   "cost": 147292,
+   "sell": 589167,
+   "t": 239,
+   "lv": 85,
+   "pk": "art148",
+   "pn": "Bulut Tatlı Patates Suyu",
+   "pe": "🧃",
+   "pv": 1885370,
+   "need": {
+    "gen148": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen149",
+   "n": "Kraliyet Dolmalık Biber",
+   "e": "🫑",
+   "cost": 135627,
+   "sell": 542508,
+   "t": 224,
+   "lv": 85,
+   "pk": "art149",
+   "pn": "Kraliyet Dolmalık Biber Keki",
+   "pe": "🧁",
+   "pv": 1790290,
+   "need": {
+    "gen149": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen150",
+   "n": "Kozmik Salatalık",
+   "e": "🥒",
+   "cost": 124583,
+   "sell": 498332,
+   "t": 223,
+   "lv": 85,
+   "pk": "art150",
+   "pn": "Kozmik Salatalık Suyu",
+   "pe": "🧃",
+   "pv": 1594698,
+   "need": {
+    "gen150": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen151",
+   "n": "Zümrüt Dolmalık Biber",
+   "e": "🫑",
+   "cost": 160595,
+   "sell": 642380,
+   "t": 220,
+   "lv": 86,
+   "pk": "art151",
+   "pn": "Zümrüt Dolmalık Biber Keki",
+   "pe": "🧁",
+   "pv": 2119867,
+   "need": {
+    "gen151": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen152",
+   "n": "Safir Portakal",
+   "e": "🍊",
+   "cost": 144760,
+   "sell": 579041,
+   "t": 191,
+   "lv": 87,
+   "pk": "art152",
+   "pn": "Safir Portakal Keki",
+   "pe": "🧁",
+   "pv": 1910849,
+   "need": {
+    "gen152": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen153",
+   "n": "Vadi Kiraz",
+   "e": "🍒",
+   "cost": 131465,
+   "sell": 525861,
+   "t": 191,
+   "lv": 88,
+   "pk": "art153",
+   "pn": "Vadi Kiraz Sosu",
+   "pe": "🫕",
+   "pv": 1577595,
+   "need": {
+    "gen153": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen154",
+   "n": "Efsane Muz",
+   "e": "🍌",
+   "cost": 144132,
+   "sell": 576528,
+   "t": 217,
+   "lv": 89,
+   "pk": "art154",
+   "pn": "Efsane Muz Reçeli",
+   "pe": "🫙",
+   "pv": 1787259,
+   "need": {
+    "gen154": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen155",
+   "n": "Yakut Mantar",
+   "e": "🍄",
+   "cost": 136536,
+   "sell": 546145,
+   "t": 200,
+   "lv": 90,
+   "pk": "art155",
+   "pn": "Yakut Mantar Çayı",
+   "pe": "🍵",
+   "pv": 1583821,
+   "need": {
+    "gen155": 3
+   }
+  },
+  {
+   "k": "gen156",
+   "n": "Yabani Şeftali",
+   "e": "🍑",
+   "cost": 139790,
+   "sell": 559160,
+   "t": 220,
+   "lv": 90,
+   "pk": "art156",
+   "pn": "Yabani Şeftali Suyu",
+   "pe": "🧃",
+   "pv": 1789347,
+   "need": {
+    "gen156": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen157",
+   "n": "Vadi Salatalık",
+   "e": "🥒",
+   "cost": 141150,
+   "sell": 564598,
+   "t": 222,
+   "lv": 90,
+   "pk": "art157",
+   "pn": "Vadi Salatalık Keki",
+   "pe": "🧁",
+   "pv": 1863187,
+   "need": {
+    "gen157": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen158",
+   "n": "Yakut Kivi",
+   "e": "🥝",
+   "cost": 165519,
+   "sell": 662076,
+   "t": 201,
+   "lv": 91,
+   "pk": "art158",
+   "pn": "Yakut Kivi Reçeli",
+   "pe": "🫙",
+   "pv": 2052457,
+   "need": {
+    "gen158": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen159",
+   "n": "Yıldız Brokoli",
+   "e": "🥦",
+   "cost": 194123,
+   "sell": 776492,
+   "t": 213,
+   "lv": 91,
+   "pk": "art159",
+   "pn": "Yıldız Brokoli Reçeli",
+   "pe": "🫙",
+   "pv": 2407147,
+   "need": {
+    "gen159": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen160",
+   "n": "Yabani Kestane",
+   "e": "🌰",
+   "cost": 159219,
+   "sell": 636874,
+   "t": 239,
+   "lv": 92,
+   "pk": "art160",
+   "pn": "Yabani Kestane Keki",
+   "pe": "🧁",
+   "pv": 2101697,
+   "need": {
+    "gen160": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen161",
+   "n": "Ay Marul",
+   "e": "🥬",
+   "cost": 156731,
+   "sell": 626925,
+   "t": 209,
+   "lv": 92,
+   "pk": "art161",
+   "pn": "Ay Marul Çayı",
+   "pe": "🍵",
+   "pv": 1818083,
+   "need": {
+    "gen161": 3
+   }
+  },
+  {
+   "k": "gen162",
+   "n": "Yabani Acı Biber",
+   "e": "🌶️",
+   "cost": 157449,
+   "sell": 629794,
+   "t": 243,
+   "lv": 92,
+   "pk": "art162",
+   "pn": "Yabani Acı Biber Şurubu",
+   "pe": "🍶",
+   "pv": 2204318,
+   "need": {
+    "gen162": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen163",
+   "n": "Altın Tatlı Patates",
+   "e": "🍠",
+   "cost": 204094,
+   "sell": 816375,
+   "t": 204,
+   "lv": 93,
+   "pk": "art163",
+   "pn": "Altın Tatlı Patates Çayı",
+   "pe": "🍵",
+   "pv": 2367488,
+   "need": {
+    "gen163": 3
+   }
+  },
+  {
+   "k": "gen164",
+   "n": "Ege Salatalık",
+   "e": "🥒",
+   "cost": 181234,
+   "sell": 724937,
+   "t": 219,
+   "lv": 93,
+   "pk": "art164",
+   "pn": "Ege Salatalık Çayı",
+   "pe": "🍵",
+   "pv": 2102317,
+   "need": {
+    "gen164": 3
+   }
+  },
+  {
+   "k": "gen165",
+   "n": "Safir Dolmalık Biber",
+   "e": "🫑",
+   "cost": 171803,
+   "sell": 687212,
+   "t": 245,
+   "lv": 94,
+   "pk": "art165",
+   "pn": "Safir Dolmalık Biber Dondurması",
+   "pe": "🍨",
+   "pv": 2336545,
+   "need": {
+    "gen165": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen166",
+   "n": "Ay Patates",
+   "e": "🥔",
+   "cost": 160997,
+   "sell": 643989,
+   "t": 219,
+   "lv": 94,
+   "pk": "art166",
+   "pn": "Ay Patates Suyu",
+   "pe": "🧃",
+   "pv": 2060800,
+   "need": {
+    "gen166": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen167",
+   "n": "Mercan Dolmalık Biber",
+   "e": "🫑",
+   "cost": 182240,
+   "sell": 728960,
+   "t": 201,
+   "lv": 94,
+   "pk": "art167",
+   "pn": "Mercan Dolmalık Biber Dondurması",
+   "pe": "🍨",
+   "pv": 2478488,
+   "need": {
+    "gen167": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen168",
+   "n": "Kozmik Zeytin",
+   "e": "🫒",
+   "cost": 161325,
+   "sell": 645299,
+   "t": 225,
+   "lv": 95,
+   "pk": "art168",
+   "pn": "Kozmik Zeytin Reçeli",
+   "pe": "🫙",
+   "pv": 2000449,
+   "need": {
+    "gen168": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen169",
+   "n": "Vadi Portakal",
+   "e": "🍊",
+   "cost": 173098,
+   "sell": 692391,
+   "t": 202,
+   "lv": 96,
+   "pk": "art169",
+   "pn": "Vadi Portakal Turtası",
+   "pe": "🥧",
+   "pv": 2284904,
+   "need": {
+    "gen169": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen170",
+   "n": "Kraliyet Soğan",
+   "e": "🧅",
+   "cost": 169431,
+   "sell": 677725,
+   "t": 235,
+   "lv": 97,
+   "pk": "art170",
+   "pn": "Kraliyet Soğan Suyu",
+   "pe": "🧃",
+   "pv": 2168755,
+   "need": {
+    "gen170": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen171",
+   "n": "Yıldız Soğan",
+   "e": "🧅",
+   "cost": 207793,
+   "sell": 831170,
+   "t": 206,
+   "lv": 97,
+   "pk": "art171",
+   "pn": "Yıldız Soğan Dondurması",
+   "pe": "🍨",
+   "pv": 2826002,
+   "need": {
+    "gen171": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen172",
+   "n": "Ay Yeşil Elma",
+   "e": "🍏",
+   "cost": 223167,
+   "sell": 892667,
+   "t": 226,
+   "lv": 97,
+   "pk": "art172",
+   "pn": "Ay Yeşil Elma Turtası",
+   "pe": "🥧",
+   "pv": 2945814,
+   "need": {
+    "gen172": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen173",
+   "n": "Vadi Avokado",
+   "e": "🥑",
+   "cost": 190290,
+   "sell": 761158,
+   "t": 225,
+   "lv": 98,
+   "pk": "art173",
+   "pn": "Vadi Avokado Keki",
+   "pe": "🧁",
+   "pv": 2511835,
+   "need": {
+    "gen173": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen174",
+   "n": "Amber Patates",
+   "e": "🥔",
+   "cost": 195882,
+   "sell": 783527,
+   "t": 199,
+   "lv": 98,
+   "pk": "art174",
+   "pn": "Amber Patates Keki",
+   "pe": "🧁",
+   "pv": 2585652,
+   "need": {
+    "gen174": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen175",
+   "n": "Ay Soğan",
+   "e": "🧅",
+   "cost": 206755,
+   "sell": 827018,
+   "t": 249,
+   "lv": 99,
+   "pk": "art175",
+   "pn": "Ay Soğan Keki",
+   "pe": "🧁",
+   "pv": 2729173,
+   "need": {
+    "gen175": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen176",
+   "n": "Tatlı Yeşil Elma",
+   "e": "🍏",
+   "cost": 200317,
+   "sell": 801266,
+   "t": 193,
+   "lv": 99,
+   "pk": "art176",
+   "pn": "Tatlı Yeşil Elma Dondurması",
+   "pe": "🍨",
+   "pv": 2724328,
+   "need": {
+    "gen176": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen177",
+   "n": "Tatlı Elma",
+   "e": "🍎",
+   "cost": 221967,
+   "sell": 887868,
+   "t": 218,
+   "lv": 99,
+   "pk": "art177",
+   "pn": "Tatlı Elma Reçeli",
+   "pe": "🫙",
+   "pv": 2752413,
+   "need": {
+    "gen177": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen178",
+   "n": "Gölge Yeşil Elma",
+   "e": "🍏",
+   "cost": 184534,
+   "sell": 738135,
+   "t": 194,
+   "lv": 100,
+   "pk": "art178",
+   "pn": "Gölge Yeşil Elma Şurubu",
+   "pe": "🍶",
+   "pv": 2583511,
+   "need": {
+    "gen178": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen179",
+   "n": "Kristal Zeytin",
+   "e": "🫒",
+   "cost": 222429,
+   "sell": 889715,
+   "t": 229,
+   "lv": 101,
+   "pk": "art179",
+   "pn": "Kristal Zeytin Çayı",
+   "pe": "🍵",
+   "pv": 2580174,
+   "need": {
+    "gen179": 3
+   }
+  },
+  {
+   "k": "gen180",
+   "n": "Altın Mantar",
+   "e": "🍄",
+   "cost": 185787,
+   "sell": 743146,
+   "t": 208,
+   "lv": 101,
+   "pk": "art180",
+   "pn": "Altın Mantar Suyu",
+   "pe": "🧃",
+   "pv": 2378102,
+   "need": {
+    "gen180": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen181",
+   "n": "Bulut Kiraz",
+   "e": "🍒",
+   "cost": 207597,
+   "sell": 830386,
+   "t": 220,
+   "lv": 101,
+   "pk": "art181",
+   "pn": "Bulut Kiraz Reçeli",
+   "pe": "🫙",
+   "pv": 2574218,
+   "need": {
+    "gen181": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen182",
+   "n": "Efsane Mantar",
+   "e": "🍄",
+   "cost": 236825,
+   "sell": 947300,
+   "t": 206,
+   "lv": 102,
+   "pk": "art182",
+   "pn": "Efsane Mantar Reçeli",
+   "pe": "🫙",
+   "pv": 2936652,
+   "need": {
+    "gen182": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen183",
+   "n": "Nadir Limon",
+   "e": "🍋",
+   "cost": 194227,
+   "sell": 776906,
+   "t": 248,
+   "lv": 102,
+   "pk": "art183",
+   "pn": "Nadir Limon Sosu",
+   "pe": "🫕",
+   "pv": 2330730,
+   "need": {
+    "gen183": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen184",
+   "n": "Altın Dolmalık Biber",
+   "e": "🫑",
+   "cost": 209146,
+   "sell": 836584,
+   "t": 225,
+   "lv": 103,
+   "pk": "art184",
+   "pn": "Altın Dolmalık Biber Şurubu",
+   "pe": "🍶",
+   "pv": 2928083,
+   "need": {
+    "gen184": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen185",
+   "n": "Bulut Mantar",
+   "e": "🍄",
+   "cost": 234789,
+   "sell": 939154,
+   "t": 219,
+   "lv": 103,
+   "pk": "art185",
+   "pn": "Bulut Mantar Dondurması",
+   "pe": "🍨",
+   "pv": 3193147,
+   "need": {
+    "gen185": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen186",
+   "n": "Bulut Soğan",
+   "e": "🧅",
+   "cost": 193693,
+   "sell": 774772,
+   "t": 220,
+   "lv": 104,
+   "pk": "art186",
+   "pn": "Bulut Soğan Şurubu",
+   "pe": "🍶",
+   "pv": 2711741,
+   "need": {
+    "gen186": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen187",
+   "n": "Yıldız Portakal",
+   "e": "🍊",
+   "cost": 187207,
+   "sell": 748827,
+   "t": 212,
+   "lv": 104,
+   "pk": "art187",
+   "pn": "Yıldız Portakal Keki",
+   "pe": "🧁",
+   "pv": 2471142,
+   "need": {
+    "gen187": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen188",
+   "n": "Dağ Şeftali",
+   "e": "🍑",
+   "cost": 191407,
+   "sell": 765628,
+   "t": 209,
+   "lv": 105,
+   "pk": "art188",
+   "pn": "Dağ Şeftali Reçeli",
+   "pe": "🫙",
+   "pv": 2373469,
+   "need": {
+    "gen188": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen189",
+   "n": "Yabani Patates",
+   "e": "🥔",
+   "cost": 238460,
+   "sell": 953839,
+   "t": 207,
+   "lv": 105,
+   "pk": "art189",
+   "pn": "Yabani Patates Turtası",
+   "pe": "🥧",
+   "pv": 3147682,
+   "need": {
+    "gen189": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen190",
+   "n": "Kozmik Kiraz",
+   "e": "🍒",
+   "cost": 252819,
+   "sell": 1011275,
+   "t": 206,
+   "lv": 105,
+   "pk": "art190",
+   "pn": "Kozmik Kiraz Turtası",
+   "pe": "🥧",
+   "pv": 3337221,
+   "need": {
+    "gen190": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen191",
+   "n": "Yabani Sarımsak",
+   "e": "🧄",
+   "cost": 212674,
+   "sell": 850697,
+   "t": 196,
+   "lv": 106,
+   "pk": "art191",
+   "pn": "Yabani Sarımsak Suyu",
+   "pe": "🧃",
+   "pv": 2722266,
+   "need": {
+    "gen191": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen192",
+   "n": "Dağ Dolmalık Biber",
+   "e": "🫑",
+   "cost": 230423,
+   "sell": 921691,
+   "t": 199,
+   "lv": 107,
+   "pk": "art192",
+   "pn": "Dağ Dolmalık Biber Suyu",
+   "pe": "🧃",
+   "pv": 2949446,
+   "need": {
+    "gen192": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen193",
+   "n": "Kuzey Yeşil Elma",
+   "e": "🍏",
+   "cost": 234694,
+   "sell": 938775,
+   "t": 217,
+   "lv": 108,
+   "pk": "art193",
+   "pn": "Kuzey Yeşil Elma Turtası",
+   "pe": "🥧",
+   "pv": 3097971,
+   "need": {
+    "gen193": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen194",
+   "n": "Dağ Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 275236,
+   "sell": 1100943,
+   "t": 209,
+   "lv": 108,
+   "pk": "art194",
+   "pn": "Dağ Hindistan Cevizi Sosu",
+   "pe": "🫕",
+   "pv": 3302841,
+   "need": {
+    "gen194": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen195",
+   "n": "Kozmik Kavun",
+   "e": "🍈",
+   "cost": 249717,
+   "sell": 998867,
+   "t": 228,
+   "lv": 108,
+   "pk": "art195",
+   "pn": "Kozmik Kavun Keki",
+   "pe": "🧁",
+   "pv": 3296274,
+   "need": {
+    "gen195": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen196",
+   "n": "Nadir Patates",
+   "e": "🥔",
+   "cost": 268728,
+   "sell": 1074913,
+   "t": 209,
+   "lv": 109,
+   "pk": "art196",
+   "pn": "Nadir Patates Şurubu",
+   "pe": "🍶",
+   "pv": 3762234,
+   "need": {
+    "gen196": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen197",
+   "n": "Kristal Limon",
+   "e": "🍋",
+   "cost": 270487,
+   "sell": 1081946,
+   "t": 231,
+   "lv": 109,
+   "pk": "art197",
+   "pn": "Kristal Limon Çayı",
+   "pe": "🍵",
+   "pv": 3137643,
+   "need": {
+    "gen197": 3
+   }
+  },
+  {
+   "k": "gen198",
+   "n": "Safir Armut",
+   "e": "🍐",
+   "cost": 268572,
+   "sell": 1074289,
+   "t": 226,
+   "lv": 110,
+   "pk": "art198",
+   "pn": "Safir Armut Suyu",
+   "pe": "🧃",
+   "pv": 3437760,
+   "need": {
+    "gen198": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen199",
+   "n": "Mercan Şeftali",
+   "e": "🍑",
+   "cost": 290132,
+   "sell": 1160529,
+   "t": 197,
+   "lv": 110,
+   "pk": "art199",
+   "pn": "Mercan Şeftali Reçeli",
+   "pe": "🫙",
+   "pv": 3597662,
+   "need": {
+    "gen199": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen200",
+   "n": "Yakut Avokado",
+   "e": "🥑",
+   "cost": 219843,
+   "sell": 879371,
+   "t": 219,
+   "lv": 111,
+   "pk": "art200",
+   "pn": "Yakut Avokado Keki",
+   "pe": "🧁",
+   "pv": 2901938,
+   "need": {
+    "gen200": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen201",
+   "n": "Efsane Armut",
+   "e": "🍐",
+   "cost": 285769,
+   "sell": 1143076,
+   "t": 217,
+   "lv": 111,
+   "pk": "art201",
+   "pn": "Efsane Armut Turtası",
+   "pe": "🥧",
+   "pv": 3772164,
+   "need": {
+    "gen201": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen202",
+   "n": "Zümrüt Acı Biber",
+   "e": "🌶️",
+   "cost": 251497,
+   "sell": 1005989,
+   "t": 199,
+   "lv": 112,
+   "pk": "art202",
+   "pn": "Zümrüt Acı Biber Dondurması",
+   "pe": "🍨",
+   "pv": 3420386,
+   "need": {
+    "gen202": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen203",
+   "n": "Nadir Sarımsak",
+   "e": "🧄",
+   "cost": 271833,
+   "sell": 1087330,
+   "t": 252,
+   "lv": 112,
+   "pk": "art203",
+   "pn": "Nadir Sarımsak Turtası",
+   "pe": "🥧",
+   "pv": 3588202,
+   "need": {
+    "gen203": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen204",
+   "n": "Kraliyet Salatalık",
+   "e": "🥒",
+   "cost": 271184,
+   "sell": 1084736,
+   "t": 229,
+   "lv": 113,
+   "pk": "art204",
+   "pn": "Kraliyet Salatalık Reçeli",
+   "pe": "🫙",
+   "pv": 3362703,
+   "need": {
+    "gen204": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen205",
+   "n": "Tatlı Yaban Mersini",
+   "e": "🫐",
+   "cost": 315137,
+   "sell": 1260549,
+   "t": 214,
+   "lv": 114,
+   "pk": "art205",
+   "pn": "Tatlı Yaban Mersini Sosu",
+   "pe": "🫕",
+   "pv": 3781659,
+   "need": {
+    "gen205": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen206",
+   "n": "Anadolu Muz",
+   "e": "🍌",
+   "cost": 224738,
+   "sell": 898950,
+   "t": 244,
+   "lv": 114,
+   "pk": "art206",
+   "pn": "Anadolu Muz Sosu",
+   "pe": "🫕",
+   "pv": 2696862,
+   "need": {
+    "gen206": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen207",
+   "n": "Kristal Acı Biber",
+   "e": "🌶️",
+   "cost": 315511,
+   "sell": 1262043,
+   "t": 233,
+   "lv": 114,
+   "pk": "art207",
+   "pn": "Kristal Acı Biber Reçeli",
+   "pe": "🫙",
+   "pv": 3912355,
+   "need": {
+    "gen207": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen208",
+   "n": "Kozmik Armut",
+   "e": "🍐",
+   "cost": 302868,
+   "sell": 1211470,
+   "t": 223,
+   "lv": 115,
+   "pk": "art208",
+   "pn": "Kozmik Armut Dondurması",
+   "pe": "🍨",
+   "pv": 4119022,
+   "need": {
+    "gen208": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen209",
+   "n": "Efsane Marul",
+   "e": "🥬",
+   "cost": 321024,
+   "sell": 1284094,
+   "t": 225,
+   "lv": 116,
+   "pk": "art209",
+   "pn": "Efsane Marul Turtası",
+   "pe": "🥧",
+   "pv": 4237523,
+   "need": {
+    "gen209": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen210",
+   "n": "Dağ Sarımsak",
+   "e": "🧄",
+   "cost": 248819,
+   "sell": 995276,
+   "t": 227,
+   "lv": 117,
+   "pk": "art210",
+   "pn": "Dağ Sarımsak Turtası",
+   "pe": "🥧",
+   "pv": 3284424,
+   "need": {
+    "gen210": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen211",
+   "n": "Anadolu Limon",
+   "e": "🍋",
+   "cost": 332875,
+   "sell": 1331499,
+   "t": 212,
+   "lv": 118,
+   "pk": "art211",
+   "pn": "Anadolu Limon Suyu",
+   "pe": "🧃",
+   "pv": 4260832,
+   "need": {
+    "gen211": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen212",
+   "n": "Yabani Mantar",
+   "e": "🍄",
+   "cost": 309024,
+   "sell": 1236097,
+   "t": 227,
+   "lv": 118,
+   "pk": "art212",
+   "pn": "Yabani Mantar Reçeli",
+   "pe": "🫙",
+   "pv": 3831922,
+   "need": {
+    "gen212": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen213",
+   "n": "Amber Elma",
+   "e": "🍎",
+   "cost": 329946,
+   "sell": 1319784,
+   "t": 260,
+   "lv": 119,
+   "pk": "art213",
+   "pn": "Amber Elma Dondurması",
+   "pe": "🍨",
+   "pv": 4487289,
+   "need": {
+    "gen213": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen214",
+   "n": "Ege Limon",
+   "e": "🍋",
+   "cost": 338960,
+   "sell": 1355839,
+   "t": 250,
+   "lv": 119,
+   "pk": "art214",
+   "pn": "Ege Limon Çayı",
+   "pe": "🍵",
+   "pv": 3931933,
+   "need": {
+    "gen214": 3
+   }
+  },
+  {
+   "k": "gen215",
+   "n": "Safir Yer Fıstığı",
+   "e": "🥜",
+   "cost": 255635,
+   "sell": 1022538,
+   "t": 238,
+   "lv": 120,
+   "pk": "art215",
+   "pn": "Safir Yer Fıstığı Reçeli",
+   "pe": "🫙",
+   "pv": 3169890,
+   "need": {
+    "gen215": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen216",
+   "n": "Nadir Acı Biber",
+   "e": "🌶️",
+   "cost": 291958,
+   "sell": 1167833,
+   "t": 219,
+   "lv": 120,
+   "pk": "art216",
+   "pn": "Nadir Acı Biber Çayı",
+   "pe": "🍵",
+   "pv": 3386716,
+   "need": {
+    "gen216": 3
+   }
+  },
+  {
+   "k": "gen217",
+   "n": "Anadolu Sarımsak",
+   "e": "🧄",
+   "cost": 290242,
+   "sell": 1160966,
+   "t": 230,
+   "lv": 121,
+   "pk": "art217",
+   "pn": "Anadolu Sarımsak Çayı",
+   "pe": "🍵",
+   "pv": 3366801,
+   "need": {
+    "gen217": 3
+   }
+  },
+  {
+   "k": "gen218",
+   "n": "Altın Limon",
+   "e": "🍋",
+   "cost": 275348,
+   "sell": 1101393,
+   "t": 206,
+   "lv": 121,
+   "pk": "art218",
+   "pn": "Altın Limon Reçeli",
+   "pe": "🫙",
+   "pv": 3414340,
+   "need": {
+    "gen218": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen219",
+   "n": "Mercan Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 264413,
+   "sell": 1057651,
+   "t": 231,
+   "lv": 121,
+   "pk": "art219",
+   "pn": "Mercan Hindistan Cevizi Sosu",
+   "pe": "🫕",
+   "pv": 3172965,
+   "need": {
+    "gen219": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen220",
+   "n": "Kraliyet Yaban Mersini",
+   "e": "🫐",
+   "cost": 275978,
+   "sell": 1103912,
+   "t": 215,
+   "lv": 122,
+   "pk": "art220",
+   "pn": "Kraliyet Yaban Mersini Sosu",
+   "pe": "🫕",
+   "pv": 3311748,
+   "need": {
+    "gen220": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen221",
+   "n": "Ay Kestane",
+   "e": "🌰",
+   "cost": 343645,
+   "sell": 1374581,
+   "t": 239,
+   "lv": 122,
+   "pk": "art221",
+   "pn": "Ay Kestane Suyu",
+   "pe": "🧃",
+   "pv": 4398694,
+   "need": {
+    "gen221": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen222",
+   "n": "Kuzey Kiraz",
+   "e": "🍒",
+   "cost": 292722,
+   "sell": 1170887,
+   "t": 220,
+   "lv": 123,
+   "pk": "art222",
+   "pn": "Kuzey Kiraz Suyu",
+   "pe": "🧃",
+   "pv": 3746874,
+   "need": {
+    "gen222": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen223",
+   "n": "Ege Tatlı Patates",
+   "e": "🍠",
+   "cost": 294489,
+   "sell": 1177954,
+   "t": 244,
+   "lv": 123,
+   "pk": "art223",
+   "pn": "Ege Tatlı Patates Turtası",
+   "pe": "🥧",
+   "pv": 3887261,
+   "need": {
+    "gen223": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen224",
+   "n": "Gümüş Avokado",
+   "e": "🥑",
+   "cost": 290709,
+   "sell": 1162834,
+   "t": 266,
+   "lv": 124,
+   "pk": "art224",
+   "pn": "Gümüş Avokado Suyu",
+   "pe": "🧃",
+   "pv": 3721104,
+   "need": {
+    "gen224": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen225",
+   "n": "Yakut Yer Fıstığı",
+   "e": "🥜",
+   "cost": 357215,
+   "sell": 1428860,
+   "t": 245,
+   "lv": 125,
+   "pk": "art225",
+   "pn": "Yakut Yer Fıstığı Keki",
+   "pe": "🧁",
+   "pv": 4715251,
+   "need": {
+    "gen225": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen226",
+   "n": "Kuzey Portakal",
+   "e": "🍊",
+   "cost": 320605,
+   "sell": 1282420,
+   "t": 261,
+   "lv": 126,
+   "pk": "art226",
+   "pn": "Kuzey Portakal Keki",
+   "pe": "🧁",
+   "pv": 4231999,
+   "need": {
+    "gen226": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen227",
+   "n": "Kristal Yaban Mersini",
+   "e": "🫐",
+   "cost": 279503,
+   "sell": 1118011,
+   "t": 265,
+   "lv": 126,
+   "pk": "art227",
+   "pn": "Kristal Yaban Mersini Çayı",
+   "pe": "🍵",
+   "pv": 3242232,
+   "need": {
+    "gen227": 3
+   }
+  },
+  {
+   "k": "gen228",
+   "n": "Amber Salatalık",
+   "e": "🥒",
+   "cost": 389170,
+   "sell": 1556681,
+   "t": 244,
+   "lv": 127,
+   "pk": "art228",
+   "pn": "Amber Salatalık Keki",
+   "pe": "🧁",
+   "pv": 5137061,
+   "need": {
+    "gen228": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen229",
+   "n": "Mercan Kestane",
+   "e": "🌰",
+   "cost": 323593,
+   "sell": 1294370,
+   "t": 249,
+   "lv": 127,
+   "pk": "art229",
+   "pn": "Mercan Kestane Çayı",
+   "pe": "🍵",
+   "pv": 3753673,
+   "need": {
+    "gen229": 3
+   }
+  },
+  {
+   "k": "gen230",
+   "n": "Efsane Limon",
+   "e": "🍋",
+   "cost": 352429,
+   "sell": 1409715,
+   "t": 222,
+   "lv": 127,
+   "pk": "art230",
+   "pn": "Efsane Limon Şurubu",
+   "pe": "🍶",
+   "pv": 4934041,
+   "need": {
+    "gen230": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen231",
+   "n": "Ay Portakal",
+   "e": "🍊",
+   "cost": 304650,
+   "sell": 1218599,
+   "t": 215,
+   "lv": 128,
+   "pk": "art231",
+   "pn": "Ay Portakal Sosu",
+   "pe": "🫕",
+   "pv": 3655809,
+   "need": {
+    "gen231": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen232",
+   "n": "Zümrüt Yeşil Elma",
+   "e": "🍏",
+   "cost": 355934,
+   "sell": 1423734,
+   "t": 240,
+   "lv": 129,
+   "pk": "art232",
+   "pn": "Zümrüt Yeşil Elma Şurubu",
+   "pe": "🍶",
+   "pv": 4983108,
+   "need": {
+    "gen232": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen233",
+   "n": "Kristal Yer Fıstığı",
+   "e": "🥜",
+   "cost": 319248,
+   "sell": 1276990,
+   "t": 263,
+   "lv": 129,
+   "pk": "art233",
+   "pn": "Kristal Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 3703271,
+   "need": {
+    "gen233": 3
+   }
+  },
+  {
+   "k": "gen234",
+   "n": "Kraliyet Kestane",
+   "e": "🌰",
+   "cost": 351472,
+   "sell": 1405886,
+   "t": 251,
+   "lv": 129,
+   "pk": "art234",
+   "pn": "Kraliyet Kestane Reçeli",
+   "pe": "🫙",
+   "pv": 4358268,
+   "need": {
+    "gen234": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen235",
+   "n": "Kristal Sarımsak",
+   "e": "🧄",
+   "cost": 330443,
+   "sell": 1321771,
+   "t": 221,
+   "lv": 130,
+   "pk": "art235",
+   "pn": "Kristal Sarımsak Turtası",
+   "pe": "🥧",
+   "pv": 4361858,
+   "need": {
+    "gen235": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen236",
+   "n": "Dağ Avokado",
+   "e": "🥑",
+   "cost": 318444,
+   "sell": 1273774,
+   "t": 233,
+   "lv": 130,
+   "pk": "art236",
+   "pn": "Dağ Avokado Keki",
+   "pe": "🧁",
+   "pv": 4203467,
+   "need": {
+    "gen236": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen237",
+   "n": "Efsane Portakal",
+   "e": "🍊",
+   "cost": 332485,
+   "sell": 1329939,
+   "t": 222,
+   "lv": 131,
+   "pk": "art237",
+   "pn": "Efsane Portakal Çayı",
+   "pe": "🍵",
+   "pv": 3856823,
+   "need": {
+    "gen237": 3
+   }
+  },
+  {
+   "k": "gen238",
+   "n": "Yabani Yeşil Elma",
+   "e": "🍏",
+   "cost": 406676,
+   "sell": 1626702,
+   "t": 228,
+   "lv": 132,
+   "pk": "art238",
+   "pn": "Yabani Yeşil Elma Şurubu",
+   "pe": "🍶",
+   "pv": 5693496,
+   "need": {
+    "gen238": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen239",
+   "n": "Anadolu Yaban Mersini",
+   "e": "🫐",
+   "cost": 342053,
+   "sell": 1368210,
+   "t": 264,
+   "lv": 132,
+   "pk": "art239",
+   "pn": "Anadolu Yaban Mersini Reçeli",
+   "pe": "🫙",
+   "pv": 4241473,
+   "need": {
+    "gen239": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen240",
+   "n": "Tatlı Patates",
+   "e": "🥔",
+   "cost": 333093,
+   "sell": 1332370,
+   "t": 225,
+   "lv": 133,
+   "pk": "art240",
+   "pn": "Tatlı Patates Şurubu",
+   "pe": "🍶",
+   "pv": 4663334,
+   "need": {
+    "gen240": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen241",
+   "n": "Tatlı Tatlı Patates",
+   "e": "🍠",
+   "cost": 423330,
+   "sell": 1693319,
+   "t": 227,
+   "lv": 134,
+   "pk": "art241",
+   "pn": "Tatlı Tatlı Patates Keki",
+   "pe": "🧁",
+   "pv": 5587966,
+   "need": {
+    "gen241": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen242",
+   "n": "Kozmik Yer Fıstığı",
+   "e": "🥜",
+   "cost": 340609,
+   "sell": 1362437,
+   "t": 219,
+   "lv": 134,
+   "pk": "art242",
+   "pn": "Kozmik Yer Fıstığı Suyu",
+   "pe": "🧃",
+   "pv": 4359834,
+   "need": {
+    "gen242": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen243",
+   "n": "Yıldız Şeftali",
+   "e": "🍑",
+   "cost": 326384,
+   "sell": 1305536,
+   "t": 233,
+   "lv": 134,
+   "pk": "art243",
+   "pn": "Yıldız Şeftali Şurubu",
+   "pe": "🍶",
+   "pv": 4569415,
+   "need": {
+    "gen243": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen244",
+   "n": "Vadi Muz",
+   "e": "🍌",
+   "cost": 369374,
+   "sell": 1477497,
+   "t": 235,
+   "lv": 135,
+   "pk": "art244",
+   "pn": "Vadi Muz Dondurması",
+   "pe": "🍨",
+   "pv": 5023514,
+   "need": {
+    "gen244": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen245",
+   "n": "Nadir Zeytin",
+   "e": "🫒",
+   "cost": 387168,
+   "sell": 1548671,
+   "t": 226,
+   "lv": 136,
+   "pk": "art245",
+   "pn": "Nadir Zeytin Keki",
+   "pe": "🧁",
+   "pv": 5110628,
+   "need": {
+    "gen245": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen246",
+   "n": "Zümrüt Kestane",
+   "e": "🌰",
+   "cost": 390325,
+   "sell": 1561301,
+   "t": 261,
+   "lv": 136,
+   "pk": "art246",
+   "pn": "Zümrüt Kestane Dondurması",
+   "pe": "🍨",
+   "pv": 5308447,
+   "need": {
+    "gen246": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen247",
+   "n": "Anadolu Zeytin",
+   "e": "🫒",
+   "cost": 383066,
+   "sell": 1532264,
+   "t": 217,
+   "lv": 137,
+   "pk": "art247",
+   "pn": "Anadolu Zeytin Keki",
+   "pe": "🧁",
+   "pv": 5056484,
+   "need": {
+    "gen247": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen248",
+   "n": "Dağ Armut",
+   "e": "🍐",
+   "cost": 440319,
+   "sell": 1761275,
+   "t": 244,
+   "lv": 137,
+   "pk": "art248",
+   "pn": "Dağ Armut Şurubu",
+   "pe": "🍶",
+   "pv": 6164501,
+   "need": {
+    "gen248": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen249",
+   "n": "Yabani Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 476259,
+   "sell": 1905036,
+   "t": 253,
+   "lv": 138,
+   "pk": "art249",
+   "pn": "Yabani Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 6477146,
+   "need": {
+    "gen249": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen250",
+   "n": "Mercan Sarımsak",
+   "e": "🧄",
+   "cost": 352016,
+   "sell": 1408064,
+   "t": 269,
+   "lv": 139,
+   "pk": "art250",
+   "pn": "Mercan Sarımsak Çayı",
+   "pe": "🍵",
+   "pv": 4083386,
+   "need": {
+    "gen250": 3
+   }
+  },
+  {
+   "k": "gen251",
+   "n": "Amber Marul",
+   "e": "🥬",
+   "cost": 408168,
+   "sell": 1632673,
+   "t": 254,
+   "lv": 140,
+   "pk": "art251",
+   "pn": "Amber Marul Sosu",
+   "pe": "🫕",
+   "pv": 4898031,
+   "need": {
+    "gen251": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen252",
+   "n": "Amber Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 408784,
+   "sell": 1635137,
+   "t": 248,
+   "lv": 140,
+   "pk": "art252",
+   "pn": "Amber Hindistan Cevizi Çayı",
+   "pe": "🍵",
+   "pv": 4741897,
+   "need": {
+    "gen252": 3
+   }
+  },
+  {
+   "k": "gen253",
+   "n": "Kuzey Yer Fıstığı",
+   "e": "🥜",
+   "cost": 379236,
+   "sell": 1516943,
+   "t": 264,
+   "lv": 140,
+   "pk": "art253",
+   "pn": "Kuzey Yer Fıstığı Sosu",
+   "pe": "🫕",
+   "pv": 4550841,
+   "need": {
+    "gen253": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen254",
+   "n": "Kuzey Salatalık",
+   "e": "🥒",
+   "cost": 430058,
+   "sell": 1720231,
+   "t": 240,
+   "lv": 141,
+   "pk": "art254",
+   "pn": "Kuzey Salatalık Şurubu",
+   "pe": "🍶",
+   "pv": 6020847,
+   "need": {
+    "gen254": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen255",
+   "n": "Efsane Salatalık",
+   "e": "🥒",
+   "cost": 492087,
+   "sell": 1968349,
+   "t": 265,
+   "lv": 141,
+   "pk": "art255",
+   "pn": "Efsane Salatalık Turtası",
+   "pe": "🥧",
+   "pv": 6495565,
+   "need": {
+    "gen255": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen256",
+   "n": "Nadir Muz",
+   "e": "🍌",
+   "cost": 394628,
+   "sell": 1578513,
+   "t": 251,
+   "lv": 141,
+   "pk": "art256",
+   "pn": "Nadir Muz Şurubu",
+   "pe": "🍶",
+   "pv": 5524834,
+   "need": {
+    "gen256": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen257",
+   "n": "Bulut Patates",
+   "e": "🥔",
+   "cost": 503642,
+   "sell": 2014568,
+   "t": 243,
+   "lv": 142,
+   "pk": "art257",
+   "pn": "Bulut Patates Çayı",
+   "pe": "🍵",
+   "pv": 5842247,
+   "need": {
+    "gen257": 3
+   }
+  },
+  {
+   "k": "gen258",
+   "n": "Efsane Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 374427,
+   "sell": 1497706,
+   "t": 240,
+   "lv": 142,
+   "pk": "art258",
+   "pn": "Efsane Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 5092224,
+   "need": {
+    "gen258": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen259",
+   "n": "Yabani Brokoli",
+   "e": "🥦",
+   "cost": 379582,
+   "sell": 1518326,
+   "t": 236,
+   "lv": 143,
+   "pk": "art259",
+   "pn": "Yabani Brokoli Reçeli",
+   "pe": "🫙",
+   "pv": 4706832,
+   "need": {
+    "gen259": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen260",
+   "n": "Ege Zeytin",
+   "e": "🫒",
+   "cost": 494306,
+   "sell": 1977225,
+   "t": 244,
+   "lv": 143,
+   "pk": "art260",
+   "pn": "Ege Zeytin Turtası",
+   "pe": "🥧",
+   "pv": 6524856,
+   "need": {
+    "gen260": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen261",
+   "n": "Kristal Avokado",
+   "e": "🥑",
+   "cost": 490580,
+   "sell": 1962318,
+   "t": 267,
+   "lv": 143,
+   "pk": "art261",
+   "pn": "Kristal Avokado Suyu",
+   "pe": "🧃",
+   "pv": 6279453,
+   "need": {
+    "gen261": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen262",
+   "n": "Efsane Dolmalık Biber",
+   "e": "🫑",
+   "cost": 409553,
+   "sell": 1638213,
+   "t": 270,
+   "lv": 144,
+   "pk": "art262",
+   "pn": "Efsane Dolmalık Biber Dondurması",
+   "pe": "🍨",
+   "pv": 5569948,
+   "need": {
+    "gen262": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen263",
+   "n": "Dağ Kavun",
+   "e": "🍈",
+   "cost": 515415,
+   "sell": 2061659,
+   "t": 221,
+   "lv": 144,
+   "pk": "art263",
+   "pn": "Dağ Kavun Reçeli",
+   "pe": "🫙",
+   "pv": 6391165,
+   "need": {
+    "gen263": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen264",
+   "n": "Amber Sarımsak",
+   "e": "🧄",
+   "cost": 489206,
+   "sell": 1956824,
+   "t": 261,
+   "lv": 144,
+   "pk": "art264",
+   "pn": "Amber Sarımsak Dondurması",
+   "pe": "🍨",
+   "pv": 6653225,
+   "need": {
+    "gen264": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen265",
+   "n": "Gümüş Yeşil Elma",
+   "e": "🍏",
+   "cost": 405316,
+   "sell": 1621262,
+   "t": 239,
+   "lv": 145,
+   "pk": "art265",
+   "pn": "Gümüş Yeşil Elma Çayı",
+   "pe": "🍵",
+   "pv": 4701660,
+   "need": {
+    "gen265": 3
+   }
+  },
+  {
+   "k": "gen266",
+   "n": "Gölge Armut",
+   "e": "🍐",
+   "cost": 511702,
+   "sell": 2046808,
+   "t": 248,
+   "lv": 145,
+   "pk": "art266",
+   "pn": "Gölge Armut Suyu",
+   "pe": "🧃",
+   "pv": 6549821,
+   "need": {
+    "gen266": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen267",
+   "n": "Kozmik Sarımsak",
+   "e": "🧄",
+   "cost": 532154,
+   "sell": 2128616,
+   "t": 224,
+   "lv": 146,
+   "pk": "art267",
+   "pn": "Kozmik Sarımsak Turtası",
+   "pe": "🥧",
+   "pv": 7024446,
+   "need": {
+    "gen267": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen268",
+   "n": "Kuzey Şeftali",
+   "e": "🍑",
+   "cost": 423252,
+   "sell": 1693009,
+   "t": 229,
+   "lv": 146,
+   "pk": "art268",
+   "pn": "Kuzey Şeftali Şurubu",
+   "pe": "🍶",
+   "pv": 5925570,
+   "need": {
+    "gen268": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen269",
+   "n": "Ege Soğan",
+   "e": "🧅",
+   "cost": 459155,
+   "sell": 1836620,
+   "t": 237,
+   "lv": 147,
+   "pk": "art269",
+   "pn": "Ege Soğan Şurubu",
+   "pe": "🍶",
+   "pv": 6428209,
+   "need": {
+    "gen269": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen270",
+   "n": "Dağ Kestane",
+   "e": "🌰",
+   "cost": 414457,
+   "sell": 1657828,
+   "t": 257,
+   "lv": 147,
+   "pk": "art270",
+   "pn": "Dağ Kestane Sosu",
+   "pe": "🫕",
+   "pv": 4973496,
+   "need": {
+    "gen270": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen271",
+   "n": "Gölge Portakal",
+   "e": "🍊",
+   "cost": 418091,
+   "sell": 1672365,
+   "t": 274,
+   "lv": 147,
+   "pk": "art271",
+   "pn": "Gölge Portakal Şurubu",
+   "pe": "🍶",
+   "pv": 5853316,
+   "need": {
+    "gen271": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen272",
+   "n": "Gümüş Brokoli",
+   "e": "🥦",
+   "cost": 417144,
+   "sell": 1668576,
+   "t": 280,
+   "lv": 148,
+   "pk": "art272",
+   "pn": "Gümüş Brokoli Suyu",
+   "pe": "🧃",
+   "pv": 5339478,
+   "need": {
+    "gen272": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen273",
+   "n": "Efsane Şeftali",
+   "e": "🍑",
+   "cost": 422658,
+   "sell": 1690632,
+   "t": 252,
+   "lv": 149,
+   "pk": "art273",
+   "pn": "Efsane Şeftali Turtası",
+   "pe": "🥧",
+   "pv": 5579099,
+   "need": {
+    "gen273": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen274",
+   "n": "Yakut Muz",
+   "e": "🍌",
+   "cost": 506628,
+   "sell": 2026512,
+   "t": 266,
+   "lv": 149,
+   "pk": "art274",
+   "pn": "Yakut Muz Suyu",
+   "pe": "🧃",
+   "pv": 6484874,
+   "need": {
+    "gen274": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen275",
+   "n": "Safir Kestane",
+   "e": "🌰",
+   "cost": 507027,
+   "sell": 2028109,
+   "t": 241,
+   "lv": 149,
+   "pk": "art275",
+   "pn": "Safir Kestane Çayı",
+   "pe": "🍵",
+   "pv": 5881516,
+   "need": {
+    "gen275": 3
+   }
+  },
+  {
+   "k": "gen276",
+   "n": "Gölge Kestane",
+   "e": "🌰",
+   "cost": 522446,
+   "sell": 2089785,
+   "t": 244,
+   "lv": 150,
+   "pk": "art276",
+   "pn": "Gölge Kestane Turtası",
+   "pe": "🥧",
+   "pv": 6896304,
+   "need": {
+    "gen276": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen277",
+   "n": "Ege Portakal",
+   "e": "🍊",
+   "cost": 504999,
+   "sell": 2019995,
+   "t": 233,
+   "lv": 150,
+   "pk": "art277",
+   "pn": "Ege Portakal Suyu",
+   "pe": "🧃",
+   "pv": 6464019,
+   "need": {
+    "gen277": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen278",
+   "n": "Altın Patates",
+   "e": "🥔",
+   "cost": 491571,
+   "sell": 1966282,
+   "t": 234,
+   "lv": 151,
+   "pk": "art278",
+   "pn": "Altın Patates Keki",
+   "pe": "🧁",
+   "pv": 6488744,
+   "need": {
+    "gen278": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen279",
+   "n": "Gümüş Armut",
+   "e": "🍐",
+   "cost": 582457,
+   "sell": 2329829,
+   "t": 274,
+   "lv": 152,
+   "pk": "art279",
+   "pn": "Gümüş Armut Sosu",
+   "pe": "🫕",
+   "pv": 6989499,
+   "need": {
+    "gen279": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen280",
+   "n": "Ege Brokoli",
+   "e": "🥦",
+   "cost": 465280,
+   "sell": 1861121,
+   "t": 252,
+   "lv": 152,
+   "pk": "art280",
+   "pn": "Ege Brokoli Reçeli",
+   "pe": "🫙",
+   "pv": 5769497,
+   "need": {
+    "gen280": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen281",
+   "n": "Kozmik Brokoli",
+   "e": "🥦",
+   "cost": 558571,
+   "sell": 2234283,
+   "t": 235,
+   "lv": 153,
+   "pk": "art281",
+   "pn": "Kozmik Brokoli Keki",
+   "pe": "🧁",
+   "pv": 7373147,
+   "need": {
+    "gen281": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen282",
+   "n": "Güneş Patates",
+   "e": "🥔",
+   "cost": 442457,
+   "sell": 1769829,
+   "t": 283,
+   "lv": 154,
+   "pk": "art282",
+   "pn": "Güneş Patates Sosu",
+   "pe": "🫕",
+   "pv": 5309499,
+   "need": {
+    "gen282": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen283",
+   "n": "Safir Limon",
+   "e": "🍋",
+   "cost": 486320,
+   "sell": 1945280,
+   "t": 281,
+   "lv": 154,
+   "pk": "art283",
+   "pn": "Safir Limon Çayı",
+   "pe": "🍵",
+   "pv": 5641312,
+   "need": {
+    "gen283": 3
+   }
+  },
+  {
+   "k": "gen284",
+   "n": "Tatlı Dolmalık Biber",
+   "e": "🫑",
+   "cost": 514271,
+   "sell": 2057084,
+   "t": 278,
+   "lv": 154,
+   "pk": "art284",
+   "pn": "Tatlı Dolmalık Biber Turtası",
+   "pe": "🥧",
+   "pv": 6788390,
+   "need": {
+    "gen284": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen285",
+   "n": "Güneş Yaban Mersini",
+   "e": "🫐",
+   "cost": 477056,
+   "sell": 1908222,
+   "t": 243,
+   "lv": 155,
+   "pk": "art285",
+   "pn": "Güneş Yaban Mersini Çayı",
+   "pe": "🍵",
+   "pv": 5533844,
+   "need": {
+    "gen285": 3
+   }
+  },
+  {
+   "k": "gen286",
+   "n": "Kraliyet Elma",
+   "e": "🍎",
+   "cost": 543429,
+   "sell": 2173716,
+   "t": 285,
+   "lv": 155,
+   "pk": "art286",
+   "pn": "Kraliyet Elma Reçeli",
+   "pe": "🫙",
+   "pv": 6738541,
+   "need": {
+    "gen286": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen287",
+   "n": "Yıldız Tatlı Patates",
+   "e": "🍠",
+   "cost": 510367,
+   "sell": 2041468,
+   "t": 230,
+   "lv": 155,
+   "pk": "art287",
+   "pn": "Yıldız Tatlı Patates Suyu",
+   "pe": "🧃",
+   "pv": 6532733,
+   "need": {
+    "gen287": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen288",
+   "n": "Amber Yaban Mersini",
+   "e": "🫐",
+   "cost": 510212,
+   "sell": 2040849,
+   "t": 284,
+   "lv": 156,
+   "pk": "art288",
+   "pn": "Amber Yaban Mersini Dondurması",
+   "pe": "🍨",
+   "pv": 6938910,
+   "need": {
+    "gen288": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen289",
+   "n": "Ege Yer Fıstığı",
+   "e": "🥜",
+   "cost": 496604,
+   "sell": 1986415,
+   "t": 265,
+   "lv": 157,
+   "pk": "art289",
+   "pn": "Ege Yer Fıstığı Şurubu",
+   "pe": "🍶",
+   "pv": 6952491,
+   "need": {
+    "gen289": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen290",
+   "n": "Vadi Armut",
+   "e": "🍐",
+   "cost": 586248,
+   "sell": 2344991,
+   "t": 259,
+   "lv": 158,
+   "pk": "art290",
+   "pn": "Vadi Armut Keki",
+   "pe": "🧁",
+   "pv": 7738484,
+   "need": {
+    "gen290": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen291",
+   "n": "Yakut Salatalık",
+   "e": "🥒",
+   "cost": 573847,
+   "sell": 2295389,
+   "t": 237,
+   "lv": 159,
+   "pk": "art291",
+   "pn": "Yakut Salatalık Dondurması",
+   "pe": "🍨",
+   "pv": 7804346,
+   "need": {
+    "gen291": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen292",
+   "n": "Safir Kiraz",
+   "e": "🍒",
+   "cost": 563421,
+   "sell": 2253682,
+   "t": 232,
+   "lv": 159,
+   "pk": "art292",
+   "pn": "Safir Kiraz Şurubu",
+   "pe": "🍶",
+   "pv": 7887926,
+   "need": {
+    "gen292": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen293",
+   "n": "Ege Armut",
+   "e": "🍐",
+   "cost": 615527,
+   "sell": 2462107,
+   "t": 283,
+   "lv": 159,
+   "pk": "art293",
+   "pn": "Ege Armut Şurubu",
+   "pe": "🍶",
+   "pv": 8617413,
+   "need": {
+    "gen293": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen294",
+   "n": "Gümüş Zeytin",
+   "e": "🫒",
+   "cost": 563313,
+   "sell": 2253251,
+   "t": 260,
+   "lv": 160,
+   "pk": "art294",
+   "pn": "Gümüş Zeytin Keki",
+   "pe": "🧁",
+   "pv": 7435742,
+   "need": {
+    "gen294": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen295",
+   "n": "Ege Kiraz",
+   "e": "🍒",
+   "cost": 637666,
+   "sell": 2550665,
+   "t": 271,
+   "lv": 160,
+   "pk": "art295",
+   "pn": "Ege Kiraz Dondurması",
+   "pe": "🍨",
+   "pv": 8672285,
+   "need": {
+    "gen295": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen296",
+   "n": "Bulut Avokado",
+   "e": "🥑",
+   "cost": 613377,
+   "sell": 2453507,
+   "t": 256,
+   "lv": 161,
+   "pk": "art296",
+   "pn": "Bulut Avokado Sosu",
+   "pe": "🫕",
+   "pv": 7360533,
+   "need": {
+    "gen296": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen297",
+   "n": "Yakut Marul",
+   "e": "🥬",
+   "cost": 517201,
+   "sell": 2068803,
+   "t": 241,
+   "lv": 161,
+   "pk": "art297",
+   "pn": "Yakut Marul Çayı",
+   "pe": "🍵",
+   "pv": 5999529,
+   "need": {
+    "gen297": 3
+   }
+  },
+  {
+   "k": "gen298",
+   "n": "Yakut Brokoli",
+   "e": "🥦",
+   "cost": 553890,
+   "sell": 2215558,
+   "t": 279,
+   "lv": 162,
+   "pk": "art298",
+   "pn": "Yakut Brokoli Suyu",
+   "pe": "🧃",
+   "pv": 7089821,
+   "need": {
+    "gen298": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen299",
+   "n": "Kristal Tatlı Patates",
+   "e": "🍠",
+   "cost": 535119,
+   "sell": 2140475,
+   "t": 275,
+   "lv": 163,
+   "pk": "art299",
+   "pn": "Kristal Tatlı Patates Dondurması",
+   "pe": "🍨",
+   "pv": 7277639,
+   "need": {
+    "gen299": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen300",
+   "n": "Dağ Zeytin",
+   "e": "🫒",
+   "cost": 628281,
+   "sell": 2513122,
+   "t": 292,
+   "lv": 164,
+   "pk": "art300",
+   "pn": "Dağ Zeytin Turtası",
+   "pe": "🥧",
+   "pv": 8293316,
+   "need": {
+    "gen300": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen301",
+   "n": "Yıldız Patates",
+   "e": "🥔",
+   "cost": 644790,
+   "sell": 2579161,
+   "t": 239,
+   "lv": 164,
+   "pk": "art301",
+   "pn": "Yıldız Patates Reçeli",
+   "pe": "🫙",
+   "pv": 7995421,
+   "need": {
+    "gen301": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen302",
+   "n": "Bulut Salatalık",
+   "e": "🥒",
+   "cost": 687528,
+   "sell": 2750113,
+   "t": 282,
+   "lv": 165,
+   "pk": "art302",
+   "pn": "Bulut Salatalık Reçeli",
+   "pe": "🫙",
+   "pv": 8525372,
+   "need": {
+    "gen302": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen303",
+   "n": "Tatlı Kivi",
+   "e": "🥝",
+   "cost": 536775,
+   "sell": 2147098,
+   "t": 236,
+   "lv": 165,
+   "pk": "art303",
+   "pn": "Tatlı Kivi Çayı",
+   "pe": "🍵",
+   "pv": 6226584,
+   "need": {
+    "gen303": 3
+   }
+  },
+  {
+   "k": "gen304",
+   "n": "Yakut Dolmalık Biber",
+   "e": "🫑",
+   "cost": 659062,
+   "sell": 2636247,
+   "t": 286,
+   "lv": 166,
+   "pk": "art304",
+   "pn": "Yakut Dolmalık Biber Keki",
+   "pe": "🧁",
+   "pv": 8699628,
+   "need": {
+    "gen304": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen305",
+   "n": "Ege Patates",
+   "e": "🥔",
+   "cost": 535136,
+   "sell": 2140542,
+   "t": 251,
+   "lv": 167,
+   "pk": "art305",
+   "pn": "Ege Patates Dondurması",
+   "pe": "🍨",
+   "pv": 7277867,
+   "need": {
+    "gen305": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen306",
+   "n": "Mercan Yer Fıstığı",
+   "e": "🥜",
+   "cost": 545515,
+   "sell": 2182058,
+   "t": 253,
+   "lv": 167,
+   "pk": "art306",
+   "pn": "Mercan Yer Fıstığı Keki",
+   "pe": "🧁",
+   "pv": 7200805,
+   "need": {
+    "gen306": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen307",
+   "n": "Ay Sarımsak",
+   "e": "🧄",
+   "cost": 710121,
+   "sell": 2840485,
+   "t": 292,
+   "lv": 168,
+   "pk": "art307",
+   "pn": "Ay Sarımsak Sosu",
+   "pe": "🫕",
+   "pv": 8521467,
+   "need": {
+    "gen307": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen308",
+   "n": "Safir Kivi",
+   "e": "🥝",
+   "cost": 679263,
+   "sell": 2717053,
+   "t": 257,
+   "lv": 169,
+   "pk": "art308",
+   "pn": "Safir Kivi Çayı",
+   "pe": "🍵",
+   "pv": 7879454,
+   "need": {
+    "gen308": 3
+   }
+  },
+  {
+   "k": "gen309",
+   "n": "Safir Marul",
+   "e": "🥬",
+   "cost": 698467,
+   "sell": 2793866,
+   "t": 296,
+   "lv": 169,
+   "pk": "art309",
+   "pn": "Safir Marul Suyu",
+   "pe": "🧃",
+   "pv": 8940406,
+   "need": {
+    "gen309": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen310",
+   "n": "Amber Muz",
+   "e": "🍌",
+   "cost": 595854,
+   "sell": 2383415,
+   "t": 249,
+   "lv": 170,
+   "pk": "art310",
+   "pn": "Amber Muz Keki",
+   "pe": "🧁",
+   "pv": 7865283,
+   "need": {
+    "gen310": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen311",
+   "n": "Kristal Kivi",
+   "e": "🥝",
+   "cost": 727958,
+   "sell": 2911833,
+   "t": 267,
+   "lv": 170,
+   "pk": "art311",
+   "pn": "Kristal Kivi Sosu",
+   "pe": "🫕",
+   "pv": 8735511,
+   "need": {
+    "gen311": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen312",
+   "n": "Vadi Kivi",
+   "e": "🥝",
+   "cost": 594692,
+   "sell": 2378768,
+   "t": 245,
+   "lv": 170,
+   "pk": "art312",
+   "pn": "Vadi Kivi Şurubu",
+   "pe": "🍶",
+   "pv": 8325727,
+   "need": {
+    "gen312": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen313",
+   "n": "Gölge Acı Biber",
+   "e": "🌶️",
+   "cost": 697702,
+   "sell": 2790808,
+   "t": 252,
+   "lv": 171,
+   "pk": "art313",
+   "pn": "Gölge Acı Biber Çayı",
+   "pe": "🍵",
+   "pv": 8093343,
+   "need": {
+    "gen313": 3
+   }
+  },
+  {
+   "k": "gen314",
+   "n": "Vadi Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 588677,
+   "sell": 2354709,
+   "t": 292,
+   "lv": 171,
+   "pk": "art314",
+   "pn": "Vadi Hindistan Cevizi Keki",
+   "pe": "🧁",
+   "pv": 7770553,
+   "need": {
+    "gen314": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen315",
+   "n": "Bulut Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 615207,
+   "sell": 2460828,
+   "t": 278,
+   "lv": 171,
+   "pk": "art315",
+   "pn": "Bulut Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 8366839,
+   "need": {
+    "gen315": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen316",
+   "n": "Gölge Kiraz",
+   "e": "🍒",
+   "cost": 565135,
+   "sell": 2260539,
+   "t": 244,
+   "lv": 172,
+   "pk": "art316",
+   "pn": "Gölge Kiraz Şurubu",
+   "pe": "🍶",
+   "pv": 7911925,
+   "need": {
+    "gen316": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen317",
+   "n": "Ay Kiraz",
+   "e": "🍒",
+   "cost": 694304,
+   "sell": 2777216,
+   "t": 274,
+   "lv": 172,
+   "pk": "art317",
+   "pn": "Ay Kiraz Sosu",
+   "pe": "🫕",
+   "pv": 8331660,
+   "need": {
+    "gen317": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen318",
+   "n": "Vadi Yer Fıstığı",
+   "e": "🥜",
+   "cost": 766202,
+   "sell": 3064809,
+   "t": 297,
+   "lv": 172,
+   "pk": "art318",
+   "pn": "Vadi Yer Fıstığı Suyu",
+   "pe": "🧃",
+   "pv": 9807424,
+   "need": {
+    "gen318": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen319",
+   "n": "Dağ Soğan",
+   "e": "🧅",
+   "cost": 725073,
+   "sell": 2900293,
+   "t": 247,
+   "lv": 173,
+   "pk": "art319",
+   "pn": "Dağ Soğan Reçeli",
+   "pe": "🫙",
+   "pv": 8990930,
+   "need": {
+    "gen319": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen320",
+   "n": "Efsane Yer Fıstığı",
+   "e": "🥜",
+   "cost": 634762,
+   "sell": 2539047,
+   "t": 290,
+   "lv": 173,
+   "pk": "art320",
+   "pn": "Efsane Yer Fıstığı Keki",
+   "pe": "🧁",
+   "pv": 8378868,
+   "need": {
+    "gen320": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen321",
+   "n": "Gümüş Mantar",
+   "e": "🍄",
+   "cost": 631961,
+   "sell": 2527845,
+   "t": 266,
+   "lv": 173,
+   "pk": "art321",
+   "pn": "Gümüş Mantar Suyu",
+   "pe": "🧃",
+   "pv": 8089139,
+   "need": {
+    "gen321": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen322",
+   "n": "Kraliyet Tatlı Patates",
+   "e": "🍠",
+   "cost": 642823,
+   "sell": 2571293,
+   "t": 270,
+   "lv": 174,
+   "pk": "art322",
+   "pn": "Kraliyet Tatlı Patates Keki",
+   "pe": "🧁",
+   "pv": 8485280,
+   "need": {
+    "gen322": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen323",
+   "n": "Ay Acı Biber",
+   "e": "🌶️",
+   "cost": 658014,
+   "sell": 2632056,
+   "t": 270,
+   "lv": 174,
+   "pk": "art323",
+   "pn": "Ay Acı Biber Turtası",
+   "pe": "🥧",
+   "pv": 8685798,
+   "need": {
+    "gen323": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen324",
+   "n": "Nadir Dolmalık Biber",
+   "e": "🫑",
+   "cost": 743150,
+   "sell": 2972598,
+   "t": 297,
+   "lv": 174,
+   "pk": "art324",
+   "pn": "Nadir Dolmalık Biber Suyu",
+   "pe": "🧃",
+   "pv": 9512349,
+   "need": {
+    "gen324": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen325",
+   "n": "Kraliyet Yeşil Elma",
+   "e": "🍏",
+   "cost": 728302,
+   "sell": 2913206,
+   "t": 301,
+   "lv": 175,
+   "pk": "art325",
+   "pn": "Kraliyet Yeşil Elma Turtası",
+   "pe": "🥧",
+   "pv": 9613593,
+   "need": {
+    "gen325": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen326",
+   "n": "Ay Salatalık",
+   "e": "🥒",
+   "cost": 732878,
+   "sell": 2931510,
+   "t": 282,
+   "lv": 175,
+   "pk": "art326",
+   "pn": "Ay Salatalık Reçeli",
+   "pe": "🫙",
+   "pv": 9087703,
+   "need": {
+    "gen326": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen327",
+   "n": "Zümrüt Marul",
+   "e": "🥬",
+   "cost": 717605,
+   "sell": 2870418,
+   "t": 290,
+   "lv": 176,
+   "pk": "art327",
+   "pn": "Zümrüt Marul Turtası",
+   "pe": "🥧",
+   "pv": 9472393,
+   "need": {
+    "gen327": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen328",
+   "n": "Tatlı Portakal",
+   "e": "🍊",
+   "cost": 729802,
+   "sell": 2919207,
+   "t": 251,
+   "lv": 176,
+   "pk": "art328",
+   "pn": "Tatlı Portakal Şurubu",
+   "pe": "🍶",
+   "pv": 10217263,
+   "need": {
+    "gen328": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen329",
+   "n": "Ay Muz",
+   "e": "🍌",
+   "cost": 652534,
+   "sell": 2610136,
+   "t": 286,
+   "lv": 176,
+   "pk": "art329",
+   "pn": "Ay Muz Turtası",
+   "pe": "🥧",
+   "pv": 8613462,
+   "need": {
+    "gen329": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen330",
+   "n": "Anadolu Armut",
+   "e": "🍐",
+   "cost": 700451,
+   "sell": 2801803,
+   "t": 269,
+   "lv": 177,
+   "pk": "art330",
+   "pn": "Anadolu Armut Keki",
+   "pe": "🧁",
+   "pv": 9245963,
+   "need": {
+    "gen330": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen331",
+   "n": "Altın Sarımsak",
+   "e": "🧄",
+   "cost": 725312,
+   "sell": 2901248,
+   "t": 259,
+   "lv": 178,
+   "pk": "art331",
+   "pn": "Altın Sarımsak Reçeli",
+   "pe": "🫙",
+   "pv": 8993891,
+   "need": {
+    "gen331": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen332",
+   "n": "Amber Tatlı Patates",
+   "e": "🍠",
+   "cost": 608073,
+   "sell": 2432292,
+   "t": 272,
+   "lv": 178,
+   "pk": "art332",
+   "pn": "Amber Tatlı Patates Turtası",
+   "pe": "🥧",
+   "pv": 8026577,
+   "need": {
+    "gen332": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen333",
+   "n": "Vadi Kavun",
+   "e": "🍈",
+   "cost": 601185,
+   "sell": 2404741,
+   "t": 302,
+   "lv": 178,
+   "pk": "art333",
+   "pn": "Vadi Kavun Şurubu",
+   "pe": "🍶",
+   "pv": 8416632,
+   "need": {
+    "gen333": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen334",
+   "n": "Gölge Dolmalık Biber",
+   "e": "🫑",
+   "cost": 718391,
+   "sell": 2873563,
+   "t": 286,
+   "lv": 179,
+   "pk": "art334",
+   "pn": "Gölge Dolmalık Biber Dondurması",
+   "pe": "🍨",
+   "pv": 9770138,
+   "need": {
+    "gen334": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen335",
+   "n": "Tatlı Şeftali",
+   "e": "🍑",
+   "cost": 676676,
+   "sell": 2706705,
+   "t": 273,
+   "lv": 179,
+   "pk": "art335",
+   "pn": "Tatlı Şeftali Reçeli",
+   "pe": "🫙",
+   "pv": 8390807,
+   "need": {
+    "gen335": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen336",
+   "n": "Yakut Soğan",
+   "e": "🧅",
+   "cost": 631194,
+   "sell": 2524774,
+   "t": 273,
+   "lv": 180,
+   "pk": "art336",
+   "pn": "Yakut Soğan Turtası",
+   "pe": "🥧",
+   "pv": 8331767,
+   "need": {
+    "gen336": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen337",
+   "n": "Zümrüt Kivi",
+   "e": "🥝",
+   "cost": 761159,
+   "sell": 3044635,
+   "t": 286,
+   "lv": 180,
+   "pk": "art337",
+   "pn": "Zümrüt Kivi Turtası",
+   "pe": "🥧",
+   "pv": 10047309,
+   "need": {
+    "gen337": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen338",
+   "n": "Nadir Yaban Mersini",
+   "e": "🫐",
+   "cost": 653314,
+   "sell": 2613255,
+   "t": 278,
+   "lv": 180,
+   "pk": "art338",
+   "pn": "Nadir Yaban Mersini Keki",
+   "pe": "🧁",
+   "pv": 8623755,
+   "need": {
+    "gen338": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen339",
+   "n": "Mercan Kiraz",
+   "e": "🍒",
+   "cost": 836999,
+   "sell": 3347996,
+   "t": 268,
+   "lv": 181,
+   "pk": "art339",
+   "pn": "Mercan Kiraz Şurubu",
+   "pe": "🍶",
+   "pv": 11718025,
+   "need": {
+    "gen339": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen340",
+   "n": "Bulut Yaban Mersini",
+   "e": "🫐",
+   "cost": 856769,
+   "sell": 3427075,
+   "t": 256,
+   "lv": 182,
+   "pk": "art340",
+   "pn": "Bulut Yaban Mersini Şurubu",
+   "pe": "🍶",
+   "pv": 11994801,
+   "need": {
+    "gen340": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen341",
+   "n": "Bulut Şeftali",
+   "e": "🍑",
+   "cost": 642641,
+   "sell": 2570563,
+   "t": 254,
+   "lv": 182,
+   "pk": "art341",
+   "pn": "Bulut Şeftali Suyu",
+   "pe": "🧃",
+   "pv": 8225837,
+   "need": {
+    "gen341": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen342",
+   "n": "Anadolu Kavun",
+   "e": "🍈",
+   "cost": 778229,
+   "sell": 3112914,
+   "t": 289,
+   "lv": 182,
+   "pk": "art342",
+   "pn": "Anadolu Kavun Sosu",
+   "pe": "🫕",
+   "pv": 9338754,
+   "need": {
+    "gen342": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen343",
+   "n": "Kraliyet Avokado",
+   "e": "🥑",
+   "cost": 659737,
+   "sell": 2638949,
+   "t": 305,
+   "lv": 183,
+   "pk": "art343",
+   "pn": "Kraliyet Avokado Turtası",
+   "pe": "🥧",
+   "pv": 8708545,
+   "need": {
+    "gen343": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen344",
+   "n": "Anadolu Şeftali",
+   "e": "🍑",
+   "cost": 876141,
+   "sell": 3504564,
+   "t": 257,
+   "lv": 183,
+   "pk": "art344",
+   "pn": "Anadolu Şeftali Keki",
+   "pe": "🧁",
+   "pv": 11565074,
+   "need": {
+    "gen344": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen345",
+   "n": "Altın Kivi",
+   "e": "🥝",
+   "cost": 821455,
+   "sell": 3285820,
+   "t": 271,
+   "lv": 183,
+   "pk": "art345",
+   "pn": "Altın Kivi Dondurması",
+   "pe": "🍨",
+   "pv": 11171812,
+   "need": {
+    "gen345": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen346",
+   "n": "Zümrüt Muz",
+   "e": "🍌",
+   "cost": 855641,
+   "sell": 3422562,
+   "t": 296,
+   "lv": 184,
+   "pk": "art346",
+   "pn": "Zümrüt Muz Şurubu",
+   "pe": "🍶",
+   "pv": 11979006,
+   "need": {
+    "gen346": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen347",
+   "n": "Kuzey Patates",
+   "e": "🥔",
+   "cost": 864867,
+   "sell": 3459469,
+   "t": 274,
+   "lv": 184,
+   "pk": "art347",
+   "pn": "Kuzey Patates Reçeli",
+   "pe": "🫙",
+   "pv": 10724376,
+   "need": {
+    "gen347": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen348",
+   "n": "Kozmik Mantar",
+   "e": "🍄",
+   "cost": 844682,
+   "sell": 3378726,
+   "t": 270,
+   "lv": 185,
+   "pk": "art348",
+   "pn": "Kozmik Mantar Dondurması",
+   "pe": "🍨",
+   "pv": 11487692,
+   "need": {
+    "gen348": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen349",
+   "n": "Dağ Yeşil Elma",
+   "e": "🍏",
+   "cost": 714247,
+   "sell": 2856988,
+   "t": 297,
+   "lv": 186,
+   "pk": "art349",
+   "pn": "Dağ Yeşil Elma Dondurması",
+   "pe": "🍨",
+   "pv": 9713783,
+   "need": {
+    "gen349": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen350",
+   "n": "Altın Acı Biber",
+   "e": "🌶️",
+   "cost": 752471,
+   "sell": 3009883,
+   "t": 308,
+   "lv": 186,
+   "pk": "art350",
+   "pn": "Altın Acı Biber Turtası",
+   "pe": "🥧",
+   "pv": 9932627,
+   "need": {
+    "gen350": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen351",
+   "n": "Dağ Portakal",
+   "e": "🍊",
+   "cost": 917669,
+   "sell": 3670676,
+   "t": 297,
+   "lv": 187,
+   "pk": "art351",
+   "pn": "Dağ Portakal Dondurması",
+   "pe": "🍨",
+   "pv": 12480322,
+   "need": {
+    "gen351": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen352",
+   "n": "Vadi Limon",
+   "e": "🍋",
+   "cost": 899587,
+   "sell": 3598347,
+   "t": 288,
+   "lv": 187,
+   "pk": "art352",
+   "pn": "Vadi Limon Keki",
+   "pe": "🧁",
+   "pv": 11874558,
+   "need": {
+    "gen352": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen353",
+   "n": "Ege Kavun",
+   "e": "🍈",
+   "cost": 734520,
+   "sell": 2938079,
+   "t": 275,
+   "lv": 187,
+   "pk": "art353",
+   "pn": "Ege Kavun Çayı",
+   "pe": "🍵",
+   "pv": 8520429,
+   "need": {
+    "gen353": 3
+   }
+  },
+  {
+   "k": "gen354",
+   "n": "Kuzey Limon",
+   "e": "🍋",
+   "cost": 923955,
+   "sell": 3695818,
+   "t": 269,
+   "lv": 188,
+   "pk": "art354",
+   "pn": "Kuzey Limon Keki",
+   "pe": "🧁",
+   "pv": 12196213,
+   "need": {
+    "gen354": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen355",
+   "n": "Güneş Armut",
+   "e": "🍐",
+   "cost": 866720,
+   "sell": 3466881,
+   "t": 310,
+   "lv": 188,
+   "pk": "art355",
+   "pn": "Güneş Armut Dondurması",
+   "pe": "🍨",
+   "pv": 11787419,
+   "need": {
+    "gen355": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen356",
+   "n": "Altın Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 660752,
+   "sell": 2643006,
+   "t": 292,
+   "lv": 188,
+   "pk": "art356",
+   "pn": "Altın Hindistan Cevizi Reçeli",
+   "pe": "🫙",
+   "pv": 8193340,
+   "need": {
+    "gen356": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen357",
+   "n": "Dağ Patates",
+   "e": "🥔",
+   "cost": 855085,
+   "sell": 3420341,
+   "t": 308,
+   "lv": 189,
+   "pk": "art357",
+   "pn": "Dağ Patates Dondurması",
+   "pe": "🍨",
+   "pv": 11629183,
+   "need": {
+    "gen357": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen358",
+   "n": "Dağ Yer Fıstığı",
+   "e": "🥜",
+   "cost": 845860,
+   "sell": 3383438,
+   "t": 286,
+   "lv": 189,
+   "pk": "art358",
+   "pn": "Dağ Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 9811970,
+   "need": {
+    "gen358": 3
+   }
+  },
+  {
+   "k": "gen359",
+   "n": "Anadolu Yeşil Elma",
+   "e": "🍏",
+   "cost": 799927,
+   "sell": 3199706,
+   "t": 256,
+   "lv": 189,
+   "pk": "art359",
+   "pn": "Anadolu Yeşil Elma Şurubu",
+   "pe": "🍶",
+   "pv": 11199010,
+   "need": {
+    "gen359": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen360",
+   "n": "Gümüş Kestane",
+   "e": "🌰",
+   "cost": 741612,
+   "sell": 2966448,
+   "t": 256,
+   "lv": 190,
+   "pk": "art360",
+   "pn": "Gümüş Kestane Şurubu",
+   "pe": "🍶",
+   "pv": 10382607,
+   "need": {
+    "gen360": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen361",
+   "n": "Amber Dolmalık Biber",
+   "e": "🫑",
+   "cost": 854753,
+   "sell": 3419010,
+   "t": 282,
+   "lv": 190,
+   "pk": "art361",
+   "pn": "Amber Dolmalık Biber Şurubu",
+   "pe": "🍶",
+   "pv": 11966574,
+   "need": {
+    "gen361": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen362",
+   "n": "Gümüş Limon",
+   "e": "🍋",
+   "cost": 732030,
+   "sell": 2928118,
+   "t": 303,
+   "lv": 191,
+   "pk": "art362",
+   "pn": "Gümüş Limon Sosu",
+   "pe": "🫕",
+   "pv": 8784366,
+   "need": {
+    "gen362": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen363",
+   "n": "Vadi Acı Biber",
+   "e": "🌶️",
+   "cost": 955767,
+   "sell": 3823066,
+   "t": 257,
+   "lv": 191,
+   "pk": "art363",
+   "pn": "Vadi Acı Biber Suyu",
+   "pe": "🧃",
+   "pv": 12233846,
+   "need": {
+    "gen363": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen364",
+   "n": "Dağ Marul",
+   "e": "🥬",
+   "cost": 779659,
+   "sell": 3118637,
+   "t": 283,
+   "lv": 191,
+   "pk": "art364",
+   "pn": "Dağ Marul Suyu",
+   "pe": "🧃",
+   "pv": 9979674,
+   "need": {
+    "gen364": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen365",
+   "n": "Kozmik Limon",
+   "e": "🍋",
+   "cost": 706904,
+   "sell": 2827614,
+   "t": 275,
+   "lv": 192,
+   "pk": "art365",
+   "pn": "Kozmik Limon Keki",
+   "pe": "🧁",
+   "pv": 9331139,
+   "need": {
+    "gen365": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen366",
+   "n": "Ay Armut",
+   "e": "🍐",
+   "cost": 906361,
+   "sell": 3625443,
+   "t": 297,
+   "lv": 192,
+   "pk": "art366",
+   "pn": "Ay Armut Şurubu",
+   "pe": "🍶",
+   "pv": 12689089,
+   "need": {
+    "gen366": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen367",
+   "n": "Nadir Avokado",
+   "e": "🥑",
+   "cost": 784568,
+   "sell": 3138273,
+   "t": 258,
+   "lv": 193,
+   "pk": "art367",
+   "pn": "Nadir Avokado Şurubu",
+   "pe": "🍶",
+   "pv": 10983994,
+   "need": {
+    "gen367": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen368",
+   "n": "Anadolu Patates",
+   "e": "🥔",
+   "cost": 852389,
+   "sell": 3409557,
+   "t": 279,
+   "lv": 193,
+   "pk": "art368",
+   "pn": "Anadolu Patates Keki",
+   "pe": "🧁",
+   "pv": 11251551,
+   "need": {
+    "gen368": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen369",
+   "n": "Ay Brokoli",
+   "e": "🥦",
+   "cost": 794728,
+   "sell": 3178913,
+   "t": 277,
+   "lv": 193,
+   "pk": "art369",
+   "pn": "Ay Brokoli Turtası",
+   "pe": "🥧",
+   "pv": 10490426,
+   "need": {
+    "gen369": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen370",
+   "n": "Kozmik Avokado",
+   "e": "🥑",
+   "cost": 767742,
+   "sell": 3070967,
+   "t": 287,
+   "lv": 194,
+   "pk": "art370",
+   "pn": "Kozmik Avokado Sosu",
+   "pe": "🫕",
+   "pv": 9212913,
+   "need": {
+    "gen370": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen371",
+   "n": "Ay Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 819869,
+   "sell": 3279477,
+   "t": 280,
+   "lv": 194,
+   "pk": "art371",
+   "pn": "Ay Hindistan Cevizi Reçeli",
+   "pe": "🫙",
+   "pv": 10166400,
+   "need": {
+    "gen371": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen372",
+   "n": "Zümrüt Şeftali",
+   "e": "🍑",
+   "cost": 963737,
+   "sell": 3854949,
+   "t": 272,
+   "lv": 195,
+   "pk": "art372",
+   "pn": "Zümrüt Şeftali Turtası",
+   "pe": "🥧",
+   "pv": 12721345,
+   "need": {
+    "gen372": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen373",
+   "n": "Kristal Soğan",
+   "e": "🧅",
+   "cost": 838040,
+   "sell": 3352158,
+   "t": 271,
+   "lv": 195,
+   "pk": "art373",
+   "pn": "Kristal Soğan Suyu",
+   "pe": "🧃",
+   "pv": 10726941,
+   "need": {
+    "gen373": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen374",
+   "n": "Bulut Elma",
+   "e": "🍎",
+   "cost": 770663,
+   "sell": 3082650,
+   "t": 301,
+   "lv": 196,
+   "pk": "art374",
+   "pn": "Bulut Elma Keki",
+   "pe": "🧁",
+   "pv": 10172758,
+   "need": {
+    "gen374": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen375",
+   "n": "Nadir Brokoli",
+   "e": "🥦",
+   "cost": 797993,
+   "sell": 3191971,
+   "t": 277,
+   "lv": 196,
+   "pk": "art375",
+   "pn": "Nadir Brokoli Turtası",
+   "pe": "🥧",
+   "pv": 10533518,
+   "need": {
+    "gen375": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen376",
+   "n": "Gölge Soğan",
+   "e": "🧅",
+   "cost": 906984,
+   "sell": 3627937,
+   "t": 270,
+   "lv": 196,
+   "pk": "art376",
+   "pn": "Gölge Soğan Suyu",
+   "pe": "🧃",
+   "pv": 11609434,
+   "need": {
+    "gen376": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen377",
+   "n": "Tatlı Acı Biber",
+   "e": "🌶️",
+   "cost": 929937,
+   "sell": 3719746,
+   "t": 283,
+   "lv": 197,
+   "pk": "art377",
+   "pn": "Tatlı Acı Biber Sosu",
+   "pe": "🫕",
+   "pv": 11159250,
+   "need": {
+    "gen377": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen378",
+   "n": "Bulut Marul",
+   "e": "🥬",
+   "cost": 879966,
+   "sell": 3519865,
+   "t": 298,
+   "lv": 197,
+   "pk": "art378",
+   "pn": "Bulut Marul Çayı",
+   "pe": "🍵",
+   "pv": 10207609,
+   "need": {
+    "gen378": 3
+   }
+  },
+  {
+   "k": "gen379",
+   "n": "Altın Elma",
+   "e": "🍎",
+   "cost": 819851,
+   "sell": 3279402,
+   "t": 258,
+   "lv": 197,
+   "pk": "art379",
+   "pn": "Altın Elma Şurubu",
+   "pe": "🍶",
+   "pv": 11477946,
+   "need": {
+    "gen379": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen380",
+   "n": "Kraliyet Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1015132,
+   "sell": 4060526,
+   "t": 279,
+   "lv": 198,
+   "pk": "art380",
+   "pn": "Kraliyet Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 11775525,
+   "need": {
+    "gen380": 3
+   }
+  },
+  {
+   "k": "gen381",
+   "n": "Efsane Brokoli",
+   "e": "🥦",
+   "cost": 1048885,
+   "sell": 4195540,
+   "t": 305,
+   "lv": 199,
+   "pk": "art381",
+   "pn": "Efsane Brokoli Şurubu",
+   "pe": "🍶",
+   "pv": 14684429,
+   "need": {
+    "gen381": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen382",
+   "n": "Yıldız Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1029788,
+   "sell": 4119153,
+   "t": 289,
+   "lv": 199,
+   "pk": "art382",
+   "pn": "Yıldız Hindistan Cevizi Şurubu",
+   "pe": "🍶",
+   "pv": 14417074,
+   "need": {
+    "gen382": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen383",
+   "n": "Efsane Acı Biber",
+   "e": "🌶️",
+   "cost": 1014601,
+   "sell": 4058403,
+   "t": 312,
+   "lv": 199,
+   "pk": "art383",
+   "pn": "Efsane Acı Biber Sosu",
+   "pe": "🫕",
+   "pv": 12175221,
+   "need": {
+    "gen383": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen384",
+   "n": "Zümrüt Mantar",
+   "e": "🍄",
+   "cost": 874326,
+   "sell": 3497305,
+   "t": 289,
+   "lv": 200,
+   "pk": "art384",
+   "pn": "Zümrüt Mantar Dondurması",
+   "pe": "🍨",
+   "pv": 11890861,
+   "need": {
+    "gen384": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen385",
+   "n": "Kozmik Muz",
+   "e": "🍌",
+   "cost": 943364,
+   "sell": 3773454,
+   "t": 305,
+   "lv": 201,
+   "pk": "art385",
+   "pn": "Kozmik Muz Suyu",
+   "pe": "🧃",
+   "pv": 12075088,
+   "need": {
+    "gen385": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen386",
+   "n": "Bulut Sarımsak",
+   "e": "🧄",
+   "cost": 797176,
+   "sell": 3188704,
+   "t": 280,
+   "lv": 201,
+   "pk": "art386",
+   "pn": "Bulut Sarımsak Suyu",
+   "pe": "🧃",
+   "pv": 10203888,
+   "need": {
+    "gen386": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen387",
+   "n": "Efsane Yeşil Elma",
+   "e": "🍏",
+   "cost": 930772,
+   "sell": 3723088,
+   "t": 305,
+   "lv": 202,
+   "pk": "art387",
+   "pn": "Efsane Yeşil Elma Sosu",
+   "pe": "🫕",
+   "pv": 11169276,
+   "need": {
+    "gen387": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen388",
+   "n": "Safir Patates",
+   "e": "🥔",
+   "cost": 832586,
+   "sell": 3330343,
+   "t": 271,
+   "lv": 202,
+   "pk": "art388",
+   "pn": "Safir Patates Reçeli",
+   "pe": "🫙",
+   "pv": 10324085,
+   "need": {
+    "gen388": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen389",
+   "n": "Güneş Kivi",
+   "e": "🥝",
+   "cost": 860038,
+   "sell": 3440150,
+   "t": 313,
+   "lv": 202,
+   "pk": "art389",
+   "pn": "Güneş Kivi Reçeli",
+   "pe": "🫙",
+   "pv": 10664487,
+   "need": {
+    "gen389": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen390",
+   "n": "Yabani Elma",
+   "e": "🍎",
+   "cost": 782240,
+   "sell": 3128960,
+   "t": 303,
+   "lv": 203,
+   "pk": "art390",
+   "pn": "Yabani Elma Reçeli",
+   "pe": "🫙",
+   "pv": 9699798,
+   "need": {
+    "gen390": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen391",
+   "n": "Nadir Kavun",
+   "e": "🍈",
+   "cost": 965247,
+   "sell": 3860986,
+   "t": 301,
+   "lv": 203,
+   "pk": "art391",
+   "pn": "Nadir Kavun Dondurması",
+   "pe": "🍨",
+   "pv": 13127376,
+   "need": {
+    "gen391": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen392",
+   "n": "Gümüş Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 816459,
+   "sell": 3265834,
+   "t": 286,
+   "lv": 203,
+   "pk": "art392",
+   "pn": "Gümüş Hindistan Cevizi Suyu",
+   "pe": "🧃",
+   "pv": 10450704,
+   "need": {
+    "gen392": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen393",
+   "n": "Safir Yeşil Elma",
+   "e": "🍏",
+   "cost": 856518,
+   "sell": 3426071,
+   "t": 265,
+   "lv": 204,
+   "pk": "art393",
+   "pn": "Safir Yeşil Elma Sosu",
+   "pe": "🫕",
+   "pv": 10278225,
+   "need": {
+    "gen393": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen394",
+   "n": "Altın Kiraz",
+   "e": "🍒",
+   "cost": 1023702,
+   "sell": 4094806,
+   "t": 286,
+   "lv": 204,
+   "pk": "art394",
+   "pn": "Altın Kiraz Turtası",
+   "pe": "🥧",
+   "pv": 13512873,
+   "need": {
+    "gen394": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen395",
+   "n": "Yabani Kivi",
+   "e": "🥝",
+   "cost": 1113913,
+   "sell": 4455653,
+   "t": 309,
+   "lv": 205,
+   "pk": "art395",
+   "pn": "Yabani Kivi Sosu",
+   "pe": "🫕",
+   "pv": 13366971,
+   "need": {
+    "gen395": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen396",
+   "n": "Güneş Muz",
+   "e": "🍌",
+   "cost": 916610,
+   "sell": 3666441,
+   "t": 295,
+   "lv": 206,
+   "pk": "art396",
+   "pn": "Güneş Muz Sosu",
+   "pe": "🫕",
+   "pv": 10999335,
+   "need": {
+    "gen396": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen397",
+   "n": "Anadolu Brokoli",
+   "e": "🥦",
+   "cost": 1123150,
+   "sell": 4492601,
+   "t": 282,
+   "lv": 207,
+   "pk": "art397",
+   "pn": "Anadolu Brokoli Turtası",
+   "pe": "🥧",
+   "pv": 14825597,
+   "need": {
+    "gen397": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen398",
+   "n": "Yakut Armut",
+   "e": "🍐",
+   "cost": 879067,
+   "sell": 3516266,
+   "t": 308,
+   "lv": 207,
+   "pk": "art398",
+   "pn": "Yakut Armut Dondurması",
+   "pe": "🍨",
+   "pv": 11955328,
+   "need": {
+    "gen398": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen399",
+   "n": "Kraliyet Limon",
+   "e": "🍋",
+   "cost": 817017,
+   "sell": 3268067,
+   "t": 284,
+   "lv": 207,
+   "pk": "art399",
+   "pn": "Kraliyet Limon Reçeli",
+   "pe": "🫙",
+   "pv": 10131029,
+   "need": {
+    "gen399": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen400",
+   "n": "Güneş Kestane",
+   "e": "🌰",
+   "cost": 1083865,
+   "sell": 4335459,
+   "t": 288,
+   "lv": 208,
+   "pk": "art400",
+   "pn": "Güneş Kestane Sosu",
+   "pe": "🫕",
+   "pv": 13006389,
+   "need": {
+    "gen400": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen401",
+   "n": "Anadolu Mantar",
+   "e": "🍄",
+   "cost": 1032562,
+   "sell": 4130247,
+   "t": 315,
+   "lv": 208,
+   "pk": "art401",
+   "pn": "Anadolu Mantar Sosu",
+   "pe": "🫕",
+   "pv": 12390753,
+   "need": {
+    "gen401": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen402",
+   "n": "Amber Zeytin",
+   "e": "🫒",
+   "cost": 820064,
+   "sell": 3280255,
+   "t": 314,
+   "lv": 208,
+   "pk": "art402",
+   "pn": "Amber Zeytin Reçeli",
+   "pe": "🫙",
+   "pv": 10168812,
+   "need": {
+    "gen402": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen403",
+   "n": "Tatlı Zeytin",
+   "e": "🫒",
+   "cost": 1101356,
+   "sell": 4405423,
+   "t": 283,
+   "lv": 209,
+   "pk": "art403",
+   "pn": "Tatlı Zeytin Turtası",
+   "pe": "🥧",
+   "pv": 14537909,
+   "need": {
+    "gen403": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen404",
+   "n": "Amber Avokado",
+   "e": "🥑",
+   "cost": 871350,
+   "sell": 3485399,
+   "t": 317,
+   "lv": 210,
+   "pk": "art404",
+   "pn": "Amber Avokado Suyu",
+   "pe": "🧃",
+   "pv": 11153312,
+   "need": {
+    "gen404": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen405",
+   "n": "Dağ Kivi",
+   "e": "🥝",
+   "cost": 1071451,
+   "sell": 4285804,
+   "t": 322,
+   "lv": 210,
+   "pk": "art405",
+   "pn": "Dağ Kivi Dondurması",
+   "pe": "🍨",
+   "pv": 14571757,
+   "need": {
+    "gen405": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen406",
+   "n": "Ege Dolmalık Biber",
+   "e": "🫑",
+   "cost": 953437,
+   "sell": 3813746,
+   "t": 296,
+   "lv": 211,
+   "pk": "art406",
+   "pn": "Ege Dolmalık Biber Reçeli",
+   "pe": "🫙",
+   "pv": 11822634,
+   "need": {
+    "gen406": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen407",
+   "n": "Anadolu Kestane",
+   "e": "🌰",
+   "cost": 1126577,
+   "sell": 4506308,
+   "t": 278,
+   "lv": 211,
+   "pk": "art407",
+   "pn": "Anadolu Kestane Suyu",
+   "pe": "🧃",
+   "pv": 14420221,
+   "need": {
+    "gen407": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen408",
+   "n": "Amber Portakal",
+   "e": "🍊",
+   "cost": 1033939,
+   "sell": 4135755,
+   "t": 288,
+   "lv": 211,
+   "pk": "art408",
+   "pn": "Amber Portakal Çayı",
+   "pe": "🍵",
+   "pv": 11993690,
+   "need": {
+    "gen408": 3
+   }
+  },
+  {
+   "k": "gen409",
+   "n": "Güneş Yeşil Elma",
+   "e": "🍏",
+   "cost": 951478,
+   "sell": 3805913,
+   "t": 311,
+   "lv": 212,
+   "pk": "art409",
+   "pn": "Güneş Yeşil Elma Keki",
+   "pe": "🧁",
+   "pv": 12559526,
+   "need": {
+    "gen409": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen410",
+   "n": "Yıldız Salatalık",
+   "e": "🥒",
+   "cost": 861927,
+   "sell": 3447709,
+   "t": 320,
+   "lv": 212,
+   "pk": "art410",
+   "pn": "Yıldız Salatalık Sosu",
+   "pe": "🫕",
+   "pv": 10343139,
+   "need": {
+    "gen410": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen411",
+   "n": "Efsane Tatlı Patates",
+   "e": "🍠",
+   "cost": 1116954,
+   "sell": 4467817,
+   "t": 284,
+   "lv": 212,
+   "pk": "art411",
+   "pn": "Efsane Tatlı Patates Reçeli",
+   "pe": "🫙",
+   "pv": 13850254,
+   "need": {
+    "gen411": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen412",
+   "n": "Safir Tatlı Patates",
+   "e": "🍠",
+   "cost": 1027351,
+   "sell": 4109403,
+   "t": 317,
+   "lv": 213,
+   "pk": "art412",
+   "pn": "Safir Tatlı Patates Çayı",
+   "pe": "🍵",
+   "pv": 11917269,
+   "need": {
+    "gen412": 3
+   }
+  },
+  {
+   "k": "gen413",
+   "n": "Gümüş Kiraz",
+   "e": "🍒",
+   "cost": 1214232,
+   "sell": 4856929,
+   "t": 270,
+   "lv": 213,
+   "pk": "art413",
+   "pn": "Gümüş Kiraz Reçeli",
+   "pe": "🫙",
+   "pv": 15056502,
+   "need": {
+    "gen413": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen414",
+   "n": "Tatlı Kavun",
+   "e": "🍈",
+   "cost": 1134903,
+   "sell": 4539612,
+   "t": 315,
+   "lv": 213,
+   "pk": "art414",
+   "pn": "Tatlı Kavun Keki",
+   "pe": "🧁",
+   "pv": 14980733,
+   "need": {
+    "gen414": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen415",
+   "n": "Mercan Tatlı Patates",
+   "e": "🍠",
+   "cost": 1205840,
+   "sell": 4823360,
+   "t": 302,
+   "lv": 214,
+   "pk": "art415",
+   "pn": "Mercan Tatlı Patates Turtası",
+   "pe": "🥧",
+   "pv": 15917101,
+   "need": {
+    "gen415": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen416",
+   "n": "Tatlı Muz",
+   "e": "🍌",
+   "cost": 1015288,
+   "sell": 4061151,
+   "t": 288,
+   "lv": 214,
+   "pk": "art416",
+   "pn": "Tatlı Muz Keki",
+   "pe": "🧁",
+   "pv": 13401812,
+   "need": {
+    "gen416": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen417",
+   "n": "Mercan Kivi",
+   "e": "🥝",
+   "cost": 1162767,
+   "sell": 4651069,
+   "t": 287,
+   "lv": 214,
+   "pk": "art417",
+   "pn": "Mercan Kivi Keki",
+   "pe": "🧁",
+   "pv": 15348541,
+   "need": {
+    "gen417": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen418",
+   "n": "Vadi Kestane",
+   "e": "🌰",
+   "cost": 972762,
+   "sell": 3891048,
+   "t": 293,
+   "lv": 215,
+   "pk": "art418",
+   "pn": "Vadi Kestane Keki",
+   "pe": "🧁",
+   "pv": 12840472,
+   "need": {
+    "gen418": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen419",
+   "n": "Tatlı Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1080139,
+   "sell": 4320555,
+   "t": 291,
+   "lv": 215,
+   "pk": "art419",
+   "pn": "Tatlı Hindistan Cevizi Sosu",
+   "pe": "🫕",
+   "pv": 12961677,
+   "need": {
+    "gen419": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen420",
+   "n": "Tatlı Soğan",
+   "e": "🧅",
+   "cost": 916464,
+   "sell": 3665855,
+   "t": 274,
+   "lv": 216,
+   "pk": "art420",
+   "pn": "Tatlı Soğan Sosu",
+   "pe": "🫕",
+   "pv": 10997577,
+   "need": {
+    "gen420": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen421",
+   "n": "Nadir Soğan",
+   "e": "🧅",
+   "cost": 1021853,
+   "sell": 4087410,
+   "t": 311,
+   "lv": 216,
+   "pk": "art421",
+   "pn": "Nadir Soğan Sosu",
+   "pe": "🫕",
+   "pv": 12262242,
+   "need": {
+    "gen421": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen422",
+   "n": "Altın Marul",
+   "e": "🥬",
+   "cost": 1068728,
+   "sell": 4274913,
+   "t": 293,
+   "lv": 216,
+   "pk": "art422",
+   "pn": "Altın Marul Sosu",
+   "pe": "🫕",
+   "pv": 12824751,
+   "need": {
+    "gen422": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen423",
+   "n": "Gölge Avokado",
+   "e": "🥑",
+   "cost": 1037119,
+   "sell": 4148475,
+   "t": 325,
+   "lv": 217,
+   "pk": "art423",
+   "pn": "Gölge Avokado Şurubu",
+   "pe": "🍶",
+   "pv": 14519701,
+   "need": {
+    "gen423": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen424",
+   "n": "Kuzey Tatlı Patates",
+   "e": "🍠",
+   "cost": 1058233,
+   "sell": 4232930,
+   "t": 281,
+   "lv": 217,
+   "pk": "art424",
+   "pn": "Kuzey Tatlı Patates Şurubu",
+   "pe": "🍶",
+   "pv": 14815294,
+   "need": {
+    "gen424": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen425",
+   "n": "Ege Acı Biber",
+   "e": "🌶️",
+   "cost": 1043824,
+   "sell": 4175294,
+   "t": 276,
+   "lv": 218,
+   "pk": "art425",
+   "pn": "Ege Acı Biber Sosu",
+   "pe": "🫕",
+   "pv": 12525894,
+   "need": {
+    "gen425": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen426",
+   "n": "Safir Avokado",
+   "e": "🥑",
+   "cost": 1023793,
+   "sell": 4095171,
+   "t": 309,
+   "lv": 219,
+   "pk": "art426",
+   "pn": "Safir Avokado Suyu",
+   "pe": "🧃",
+   "pv": 13104582,
+   "need": {
+    "gen426": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen427",
+   "n": "Bulut Kavun",
+   "e": "🍈",
+   "cost": 1053676,
+   "sell": 4214705,
+   "t": 327,
+   "lv": 219,
+   "pk": "art427",
+   "pn": "Bulut Kavun Çayı",
+   "pe": "🍵",
+   "pv": 12222645,
+   "need": {
+    "gen427": 3
+   }
+  },
+  {
+   "k": "gen428",
+   "n": "Bulut Dolmalık Biber",
+   "e": "🫑",
+   "cost": 1191876,
+   "sell": 4767504,
+   "t": 291,
+   "lv": 219,
+   "pk": "art428",
+   "pn": "Bulut Dolmalık Biber Keki",
+   "pe": "🧁",
+   "pv": 15732776,
+   "need": {
+    "gen428": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen429",
+   "n": "Efsane Kiraz",
+   "e": "🍒",
+   "cost": 1266450,
+   "sell": 5065801,
+   "t": 290,
+   "lv": 220,
+   "pk": "art429",
+   "pn": "Efsane Kiraz Sosu",
+   "pe": "🫕",
+   "pv": 15197415,
+   "need": {
+    "gen429": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen430",
+   "n": "Tatlı Avokado",
+   "e": "🥑",
+   "cost": 1184116,
+   "sell": 4736462,
+   "t": 295,
+   "lv": 220,
+   "pk": "art430",
+   "pn": "Tatlı Avokado Şurubu",
+   "pe": "🍶",
+   "pv": 16577656,
+   "need": {
+    "gen430": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen431",
+   "n": "Kraliyet Marul",
+   "e": "🥬",
+   "cost": 1315430,
+   "sell": 5261720,
+   "t": 299,
+   "lv": 221,
+   "pk": "art431",
+   "pn": "Kraliyet Marul Suyu",
+   "pe": "🧃",
+   "pv": 16837539,
+   "need": {
+    "gen431": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen432",
+   "n": "Bulut Yer Fıstığı",
+   "e": "🥜",
+   "cost": 950490,
+   "sell": 3801961,
+   "t": 333,
+   "lv": 221,
+   "pk": "art432",
+   "pn": "Bulut Yer Fıstığı Çayı",
+   "pe": "🍵",
+   "pv": 11025687,
+   "need": {
+    "gen432": 3
+   }
+  },
+  {
+   "k": "gen433",
+   "n": "Mercan Yeşil Elma",
+   "e": "🍏",
+   "cost": 1182419,
+   "sell": 4729674,
+   "t": 294,
+   "lv": 221,
+   "pk": "art433",
+   "pn": "Mercan Yeşil Elma Suyu",
+   "pe": "🧃",
+   "pv": 15134992,
+   "need": {
+    "gen433": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen434",
+   "n": "Kuzey Soğan",
+   "e": "🧅",
+   "cost": 992897,
+   "sell": 3971589,
+   "t": 297,
+   "lv": 222,
+   "pk": "art434",
+   "pn": "Kuzey Soğan Çayı",
+   "pe": "🍵",
+   "pv": 11517608,
+   "need": {
+    "gen434": 3
+   }
+  },
+  {
+   "k": "gen435",
+   "n": "Safir Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1206667,
+   "sell": 4826666,
+   "t": 278,
+   "lv": 223,
+   "pk": "art435",
+   "pn": "Safir Hindistan Cevizi Suyu",
+   "pe": "🧃",
+   "pv": 15445366,
+   "need": {
+    "gen435": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen436",
+   "n": "Amber Soğan",
+   "e": "🧅",
+   "cost": 1166413,
+   "sell": 4665651,
+   "t": 303,
+   "lv": 224,
+   "pk": "art436",
+   "pn": "Amber Soğan Turtası",
+   "pe": "🥧",
+   "pv": 15396662,
+   "need": {
+    "gen436": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen437",
+   "n": "Güneş Tatlı Patates",
+   "e": "🍠",
+   "cost": 1230752,
+   "sell": 4923007,
+   "t": 296,
+   "lv": 225,
+   "pk": "art437",
+   "pn": "Güneş Tatlı Patates Turtası",
+   "pe": "🥧",
+   "pv": 16245936,
+   "need": {
+    "gen437": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen438",
+   "n": "Nadir Kestane",
+   "e": "🌰",
+   "cost": 1281976,
+   "sell": 5127904,
+   "t": 285,
+   "lv": 226,
+   "pk": "art438",
+   "pn": "Nadir Kestane Suyu",
+   "pe": "🧃",
+   "pv": 16409328,
+   "need": {
+    "gen438": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen439",
+   "n": "Vadi Elma",
+   "e": "🍎",
+   "cost": 1334960,
+   "sell": 5339838,
+   "t": 300,
+   "lv": 227,
+   "pk": "art439",
+   "pn": "Vadi Elma Suyu",
+   "pe": "🧃",
+   "pv": 17087517,
+   "need": {
+    "gen439": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen440",
+   "n": "Tatlı Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1371246,
+   "sell": 5484983,
+   "t": 310,
+   "lv": 228,
+   "pk": "art440",
+   "pn": "Tatlı Yer Fıstığı Reçeli",
+   "pe": "🫙",
+   "pv": 17003469,
+   "need": {
+    "gen440": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen441",
+   "n": "Kraliyet Portakal",
+   "e": "🍊",
+   "cost": 1327668,
+   "sell": 5310673,
+   "t": 294,
+   "lv": 228,
+   "pk": "art441",
+   "pn": "Kraliyet Portakal Sosu",
+   "pe": "🫕",
+   "pv": 15932031,
+   "need": {
+    "gen441": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen442",
+   "n": "Mercan Portakal",
+   "e": "🍊",
+   "cost": 1291751,
+   "sell": 5167003,
+   "t": 316,
+   "lv": 229,
+   "pk": "art442",
+   "pn": "Mercan Portakal Keki",
+   "pe": "🧁",
+   "pv": 17051123,
+   "need": {
+    "gen442": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen443",
+   "n": "Altın Yeşil Elma",
+   "e": "🍏",
+   "cost": 1395942,
+   "sell": 5583768,
+   "t": 326,
+   "lv": 230,
+   "pk": "art443",
+   "pn": "Altın Yeşil Elma Dondurması",
+   "pe": "🍨",
+   "pv": 18984835,
+   "need": {
+    "gen443": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen444",
+   "n": "Kozmik Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1372978,
+   "sell": 5491913,
+   "t": 333,
+   "lv": 230,
+   "pk": "art444",
+   "pn": "Kozmik Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 18672528,
+   "need": {
+    "gen444": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen445",
+   "n": "Dağ Limon",
+   "e": "🍋",
+   "cost": 1032057,
+   "sell": 4128228,
+   "t": 293,
+   "lv": 231,
+   "pk": "art445",
+   "pn": "Dağ Limon Suyu",
+   "pe": "🧃",
+   "pv": 13210365,
+   "need": {
+    "gen445": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen446",
+   "n": "Safir Muz",
+   "e": "🍌",
+   "cost": 1245132,
+   "sell": 4980526,
+   "t": 332,
+   "lv": 232,
+   "pk": "art446",
+   "pn": "Safir Muz Turtası",
+   "pe": "🥧",
+   "pv": 16435749,
+   "need": {
+    "gen446": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen447",
+   "n": "Yıldız Limon",
+   "e": "🍋",
+   "cost": 1134080,
+   "sell": 4536319,
+   "t": 315,
+   "lv": 232,
+   "pk": "art447",
+   "pn": "Yıldız Limon Keki",
+   "pe": "🧁",
+   "pv": 14969866,
+   "need": {
+    "gen447": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen448",
+   "n": "Gümüş Marul",
+   "e": "🥬",
+   "cost": 1084569,
+   "sell": 4338276,
+   "t": 306,
+   "lv": 232,
+   "pk": "art448",
+   "pn": "Gümüş Marul Sosu",
+   "pe": "🫕",
+   "pv": 13014840,
+   "need": {
+    "gen448": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen449",
+   "n": "Zümrüt Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1214645,
+   "sell": 4858580,
+   "t": 309,
+   "lv": 233,
+   "pk": "art449",
+   "pn": "Zümrüt Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 16519196,
+   "need": {
+    "gen449": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen450",
+   "n": "Gölge Brokoli",
+   "e": "🥦",
+   "cost": 1259437,
+   "sell": 5037748,
+   "t": 298,
+   "lv": 233,
+   "pk": "art450",
+   "pn": "Gölge Brokoli Çayı",
+   "pe": "🍵",
+   "pv": 14609469,
+   "need": {
+    "gen450": 3
+   }
+  },
+  {
+   "k": "gen451",
+   "n": "Yıldız Kestane",
+   "e": "🌰",
+   "cost": 1336055,
+   "sell": 5344220,
+   "t": 311,
+   "lv": 234,
+   "pk": "art451",
+   "pn": "Yıldız Kestane Turtası",
+   "pe": "🥧",
+   "pv": 17635939,
+   "need": {
+    "gen451": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen452",
+   "n": "Bulut Acı Biber",
+   "e": "🌶️",
+   "cost": 1146055,
+   "sell": 4584219,
+   "t": 317,
+   "lv": 234,
+   "pk": "art452",
+   "pn": "Bulut Acı Biber Sosu",
+   "pe": "🫕",
+   "pv": 13752669,
+   "need": {
+    "gen452": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen453",
+   "n": "Kraliyet Patates",
+   "e": "🥔",
+   "cost": 1368144,
+   "sell": 5472574,
+   "t": 325,
+   "lv": 234,
+   "pk": "art453",
+   "pn": "Kraliyet Patates Reçeli",
+   "pe": "🫙",
+   "pv": 16965001,
+   "need": {
+    "gen453": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen454",
+   "n": "Yabani Salatalık",
+   "e": "🥒",
+   "cost": 1071163,
+   "sell": 4284650,
+   "t": 324,
+   "lv": 235,
+   "pk": "art454",
+   "pn": "Yabani Salatalık Turtası",
+   "pe": "🥧",
+   "pv": 14139358,
+   "need": {
+    "gen454": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen455",
+   "n": "Altın Brokoli",
+   "e": "🥦",
+   "cost": 1208280,
+   "sell": 4833120,
+   "t": 304,
+   "lv": 235,
+   "pk": "art455",
+   "pn": "Altın Brokoli Şurubu",
+   "pe": "🍶",
+   "pv": 16915959,
+   "need": {
+    "gen455": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen456",
+   "n": "Kuzey Muz",
+   "e": "🍌",
+   "cost": 1138768,
+   "sell": 4555070,
+   "t": 329,
+   "lv": 235,
+   "pk": "art456",
+   "pn": "Kuzey Muz Turtası",
+   "pe": "🥧",
+   "pv": 15031744,
+   "need": {
+    "gen456": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen457",
+   "n": "Kraliyet Zeytin",
+   "e": "🫒",
+   "cost": 1375094,
+   "sell": 5500375,
+   "t": 336,
+   "lv": 236,
+   "pk": "art457",
+   "pn": "Kraliyet Zeytin Keki",
+   "pe": "🧁",
+   "pv": 18151251,
+   "need": {
+    "gen457": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen458",
+   "n": "Vadi Zeytin",
+   "e": "🫒",
+   "cost": 1496339,
+   "sell": 5985356,
+   "t": 310,
+   "lv": 236,
+   "pk": "art458",
+   "pn": "Vadi Zeytin Dondurması",
+   "pe": "🍨",
+   "pv": 20350234,
+   "need": {
+    "gen458": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen459",
+   "n": "Nadir Elma",
+   "e": "🍎",
+   "cost": 1205344,
+   "sell": 4821376,
+   "t": 298,
+   "lv": 236,
+   "pk": "art459",
+   "pn": "Nadir Elma Turtası",
+   "pe": "🥧",
+   "pv": 15910554,
+   "need": {
+    "gen459": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen460",
+   "n": "Safir Mantar",
+   "e": "🍄",
+   "cost": 1128037,
+   "sell": 4512149,
+   "t": 324,
+   "lv": 237,
+   "pk": "art460",
+   "pn": "Safir Mantar Dondurması",
+   "pe": "🍨",
+   "pv": 15341330,
+   "need": {
+    "gen460": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen461",
+   "n": "Kristal Patates",
+   "e": "🥔",
+   "cost": 1263413,
+   "sell": 5053652,
+   "t": 320,
+   "lv": 237,
+   "pk": "art461",
+   "pn": "Kristal Patates Turtası",
+   "pe": "🥧",
+   "pv": 16677065,
+   "need": {
+    "gen461": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen462",
+   "n": "Mercan Acı Biber",
+   "e": "🌶️",
+   "cost": 1272973,
+   "sell": 5091891,
+   "t": 321,
+   "lv": 238,
+   "pk": "art462",
+   "pn": "Mercan Acı Biber Suyu",
+   "pe": "🧃",
+   "pv": 16294086,
+   "need": {
+    "gen462": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen463",
+   "n": "Bulut Kestane",
+   "e": "🌰",
+   "cost": 1491338,
+   "sell": 5965351,
+   "t": 294,
+   "lv": 238,
+   "pk": "art463",
+   "pn": "Bulut Kestane Dondurması",
+   "pe": "🍨",
+   "pv": 20282217,
+   "need": {
+    "gen463": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen464",
+   "n": "Yakut Yaban Mersini",
+   "e": "🫐",
+   "cost": 1293692,
+   "sell": 5174769,
+   "t": 325,
+   "lv": 239,
+   "pk": "art464",
+   "pn": "Yakut Yaban Mersini Çayı",
+   "pe": "🍵",
+   "pv": 15006830,
+   "need": {
+    "gen464": 3
+   }
+  },
+  {
+   "k": "gen465",
+   "n": "Mercan Avokado",
+   "e": "🥑",
+   "cost": 1457423,
+   "sell": 5829693,
+   "t": 340,
+   "lv": 240,
+   "pk": "art465",
+   "pn": "Mercan Avokado Şurubu",
+   "pe": "🍶",
+   "pv": 20403964,
+   "need": {
+    "gen465": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen466",
+   "n": "Yıldız Muz",
+   "e": "🍌",
+   "cost": 1539303,
+   "sell": 6157211,
+   "t": 331,
+   "lv": 241,
+   "pk": "art466",
+   "pn": "Yıldız Muz Keki",
+   "pe": "🧁",
+   "pv": 20318810,
+   "need": {
+    "gen466": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen467",
+   "n": "Yabani Limon",
+   "e": "🍋",
+   "cost": 1138831,
+   "sell": 4555323,
+   "t": 338,
+   "lv": 241,
+   "pk": "art467",
+   "pn": "Yabani Limon Keki",
+   "pe": "🧁",
+   "pv": 15032579,
+   "need": {
+    "gen467": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen468",
+   "n": "Güneş Marul",
+   "e": "🥬",
+   "cost": 1409140,
+   "sell": 5636561,
+   "t": 324,
+   "lv": 241,
+   "pk": "art468",
+   "pn": "Güneş Marul Turtası",
+   "pe": "🥧",
+   "pv": 18600665,
+   "need": {
+    "gen468": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen469",
+   "n": "Kozmik Tatlı Patates",
+   "e": "🍠",
+   "cost": 1275711,
+   "sell": 5102843,
+   "t": 303,
+   "lv": 242,
+   "pk": "art469",
+   "pn": "Kozmik Tatlı Patates Şurubu",
+   "pe": "🍶",
+   "pv": 17859989,
+   "need": {
+    "gen469": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen470",
+   "n": "Güneş Acı Biber",
+   "e": "🌶️",
+   "cost": 1553626,
+   "sell": 6214503,
+   "t": 328,
+   "lv": 242,
+   "pk": "art470",
+   "pn": "Güneş Acı Biber Keki",
+   "pe": "🧁",
+   "pv": 20507873,
+   "need": {
+    "gen470": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen471",
+   "n": "Kozmik Soğan",
+   "e": "🧅",
+   "cost": 1211973,
+   "sell": 4847893,
+   "t": 301,
+   "lv": 242,
+   "pk": "art471",
+   "pn": "Kozmik Soğan Reçeli",
+   "pe": "🫙",
+   "pv": 15028490,
+   "need": {
+    "gen471": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen472",
+   "n": "Vadi Soğan",
+   "e": "🧅",
+   "cost": 1299295,
+   "sell": 5197178,
+   "t": 340,
+   "lv": 243,
+   "pk": "art472",
+   "pn": "Vadi Soğan Suyu",
+   "pe": "🧃",
+   "pv": 16631005,
+   "need": {
+    "gen472": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen473",
+   "n": "Kristal Marul",
+   "e": "🥬",
+   "cost": 1229345,
+   "sell": 4917379,
+   "t": 328,
+   "lv": 243,
+   "pk": "art473",
+   "pn": "Kristal Marul Sosu",
+   "pe": "🫕",
+   "pv": 14752149,
+   "need": {
+    "gen473": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen474",
+   "n": "Anadolu Tatlı Patates",
+   "e": "🍠",
+   "cost": 1257554,
+   "sell": 5030217,
+   "t": 308,
+   "lv": 244,
+   "pk": "art474",
+   "pn": "Anadolu Tatlı Patates Sosu",
+   "pe": "🫕",
+   "pv": 15090663,
+   "need": {
+    "gen474": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen475",
+   "n": "Yakut Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1609613,
+   "sell": 6438450,
+   "t": 328,
+   "lv": 244,
+   "pk": "art475",
+   "pn": "Yakut Hindistan Cevizi Turtası",
+   "pe": "🥧",
+   "pv": 21246898,
+   "need": {
+    "gen475": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen476",
+   "n": "Mercan Soğan",
+   "e": "🧅",
+   "cost": 1563183,
+   "sell": 6252730,
+   "t": 327,
+   "lv": 245,
+   "pk": "art476",
+   "pn": "Mercan Soğan Sosu",
+   "pe": "🫕",
+   "pv": 18758202,
+   "need": {
+    "gen476": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen477",
+   "n": "Kozmik Portakal",
+   "e": "🍊",
+   "cost": 1556898,
+   "sell": 6227593,
+   "t": 340,
+   "lv": 245,
+   "pk": "art477",
+   "pn": "Kozmik Portakal Turtası",
+   "pe": "🥧",
+   "pv": 20551070,
+   "need": {
+    "gen477": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen478",
+   "n": "Efsane Yaban Mersini",
+   "e": "🫐",
+   "cost": 1617864,
+   "sell": 6471454,
+   "t": 343,
+   "lv": 246,
+   "pk": "art478",
+   "pn": "Efsane Yaban Mersini Suyu",
+   "pe": "🧃",
+   "pv": 20708688,
+   "need": {
+    "gen478": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen479",
+   "n": "Safir Kavun",
+   "e": "🍈",
+   "cost": 1276748,
+   "sell": 5106991,
+   "t": 300,
+   "lv": 247,
+   "pk": "art479",
+   "pn": "Safir Kavun Turtası",
+   "pe": "🥧",
+   "pv": 16853084,
+   "need": {
+    "gen479": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen480",
+   "n": "Nadir Kivi",
+   "e": "🥝",
+   "cost": 1644870,
+   "sell": 6579480,
+   "t": 315,
+   "lv": 248,
+   "pk": "art480",
+   "pn": "Nadir Kivi Turtası",
+   "pe": "🥧",
+   "pv": 21712297,
+   "need": {
+    "gen480": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen481",
+   "n": "Yabani Avokado",
+   "e": "🥑",
+   "cost": 1651177,
+   "sell": 6604709,
+   "t": 307,
+   "lv": 248,
+   "pk": "art481",
+   "pn": "Yabani Avokado Dondurması",
+   "pe": "🍨",
+   "pv": 22456034,
+   "need": {
+    "gen481": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen482",
+   "n": "Safir Elma",
+   "e": "🍎",
+   "cost": 1382741,
+   "sell": 5530965,
+   "t": 301,
+   "lv": 248,
+   "pk": "art482",
+   "pn": "Safir Elma Suyu",
+   "pe": "🧃",
+   "pv": 17699123,
+   "need": {
+    "gen482": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen483",
+   "n": "Kristal Portakal",
+   "e": "🍊",
+   "cost": 1508321,
+   "sell": 6033284,
+   "t": 312,
+   "lv": 249,
+   "pk": "art483",
+   "pn": "Kristal Portakal Sosu",
+   "pe": "🫕",
+   "pv": 18099864,
+   "need": {
+    "gen483": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen484",
+   "n": "Nadir Portakal",
+   "e": "🍊",
+   "cost": 1431400,
+   "sell": 5725598,
+   "t": 333,
+   "lv": 249,
+   "pk": "art484",
+   "pn": "Nadir Portakal Keki",
+   "pe": "🧁",
+   "pv": 18894487,
+   "need": {
+    "gen484": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen485",
+   "n": "Ege Kivi",
+   "e": "🥝",
+   "cost": 1421165,
+   "sell": 5684660,
+   "t": 325,
+   "lv": 250,
+   "pk": "art485",
+   "pn": "Ege Kivi Keki",
+   "pe": "🧁",
+   "pv": 18759391,
+   "need": {
+    "gen485": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen486",
+   "n": "Yabani Zeytin",
+   "e": "🫒",
+   "cost": 1322395,
+   "sell": 5289580,
+   "t": 295,
+   "lv": 250,
+   "pk": "art486",
+   "pn": "Yabani Zeytin Şurubu",
+   "pe": "🍶",
+   "pv": 18513569,
+   "need": {
+    "gen486": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen487",
+   "n": "Tatlı Mantar",
+   "e": "🍄",
+   "cost": 1504297,
+   "sell": 6017187,
+   "t": 346,
+   "lv": 250,
+   "pk": "art487",
+   "pn": "Tatlı Mantar Turtası",
+   "pe": "🥧",
+   "pv": 19856730,
+   "need": {
+    "gen487": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen488",
+   "n": "Kuzey Sarımsak",
+   "e": "🧄",
+   "cost": 1569539,
+   "sell": 6278157,
+   "t": 337,
+   "lv": 251,
+   "pk": "art488",
+   "pn": "Kuzey Sarımsak Reçeli",
+   "pe": "🫙",
+   "pv": 19462308,
+   "need": {
+    "gen488": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen489",
+   "n": "Ay Elma",
+   "e": "🍎",
+   "cost": 1315827,
+   "sell": 5263307,
+   "t": 331,
+   "lv": 251,
+   "pk": "art489",
+   "pn": "Ay Elma Şurubu",
+   "pe": "🍶",
+   "pv": 18421613,
+   "need": {
+    "gen489": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen490",
+   "n": "Kristal Kestane",
+   "e": "🌰",
+   "cost": 1549995,
+   "sell": 6199978,
+   "t": 320,
+   "lv": 252,
+   "pk": "art490",
+   "pn": "Kristal Kestane Sosu",
+   "pe": "🫕",
+   "pv": 18599946,
+   "need": {
+    "gen490": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen491",
+   "n": "Efsane Kivi",
+   "e": "🥝",
+   "cost": 1649487,
+   "sell": 6597948,
+   "t": 354,
+   "lv": 253,
+   "pk": "art491",
+   "pn": "Efsane Kivi Keki",
+   "pe": "🧁",
+   "pv": 21773242,
+   "need": {
+    "gen491": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen492",
+   "n": "Anadolu Kivi",
+   "e": "🥝",
+   "cost": 1287179,
+   "sell": 5148715,
+   "t": 316,
+   "lv": 253,
+   "pk": "art492",
+   "pn": "Anadolu Kivi Çayı",
+   "pe": "🍵",
+   "pv": 14931274,
+   "need": {
+    "gen492": 3
+   }
+  },
+  {
+   "k": "gen493",
+   "n": "Yakut Elma",
+   "e": "🍎",
+   "cost": 1328460,
+   "sell": 5313840,
+   "t": 339,
+   "lv": 253,
+   "pk": "art493",
+   "pn": "Yakut Elma Turtası",
+   "pe": "🥧",
+   "pv": 17535685,
+   "need": {
+    "gen493": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen494",
+   "n": "Mercan Mantar",
+   "e": "🍄",
+   "cost": 1379431,
+   "sell": 5517724,
+   "t": 308,
+   "lv": 254,
+   "pk": "art494",
+   "pn": "Mercan Mantar Turtası",
+   "pe": "🥧",
+   "pv": 18208502,
+   "need": {
+    "gen494": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen495",
+   "n": "Tatlı Sarımsak",
+   "e": "🧄",
+   "cost": 1545283,
+   "sell": 6181133,
+   "t": 305,
+   "lv": 254,
+   "pk": "art495",
+   "pn": "Tatlı Sarımsak Turtası",
+   "pe": "🥧",
+   "pv": 20397752,
+   "need": {
+    "gen495": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen496",
+   "n": "Dağ Muz",
+   "e": "🍌",
+   "cost": 1362229,
+   "sell": 5448915,
+   "t": 321,
+   "lv": 255,
+   "pk": "art496",
+   "pn": "Dağ Muz Şurubu",
+   "pe": "🍶",
+   "pv": 19071241,
+   "need": {
+    "gen496": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen497",
+   "n": "Yakut Zeytin",
+   "e": "🫒",
+   "cost": 1459280,
+   "sell": 5837121,
+   "t": 302,
+   "lv": 256,
+   "pk": "art497",
+   "pn": "Yakut Zeytin Reçeli",
+   "pe": "🫙",
+   "pv": 18095097,
+   "need": {
+    "gen497": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen498",
+   "n": "Gölge Yaban Mersini",
+   "e": "🫐",
+   "cost": 1426050,
+   "sell": 5704198,
+   "t": 353,
+   "lv": 257,
+   "pk": "art498",
+   "pn": "Gölge Yaban Mersini Dondurması",
+   "pe": "🍨",
+   "pv": 19394297,
+   "need": {
+    "gen498": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen499",
+   "n": "Efsane Avokado",
+   "e": "🥑",
+   "cost": 1709651,
+   "sell": 6838604,
+   "t": 349,
+   "lv": 257,
+   "pk": "art499",
+   "pn": "Efsane Avokado Dondurması",
+   "pe": "🍨",
+   "pv": 23251277,
+   "need": {
+    "gen499": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen500",
+   "n": "Gümüş Yaban Mersini",
+   "e": "🫐",
+   "cost": 1461240,
+   "sell": 5844958,
+   "t": 355,
+   "lv": 258,
+   "pk": "art500",
+   "pn": "Gümüş Yaban Mersini Reçeli",
+   "pe": "🫙",
+   "pv": 18119392,
+   "need": {
+    "gen500": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen501",
+   "n": "Mercan Limon",
+   "e": "🍋",
+   "cost": 1772370,
+   "sell": 7089478,
+   "t": 315,
+   "lv": 259,
+   "pk": "art501",
+   "pn": "Mercan Limon Turtası",
+   "pe": "🥧",
+   "pv": 23395291,
+   "need": {
+    "gen501": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen502",
+   "n": "Yabani Yaban Mersini",
+   "e": "🫐",
+   "cost": 1513508,
+   "sell": 6054032,
+   "t": 352,
+   "lv": 259,
+   "pk": "art502",
+   "pn": "Yabani Yaban Mersini Çayı",
+   "pe": "🍵",
+   "pv": 17556693,
+   "need": {
+    "gen502": 3
+   }
+  },
+  {
+   "k": "gen503",
+   "n": "Kuzey Brokoli",
+   "e": "🥦",
+   "cost": 1714556,
+   "sell": 6858222,
+   "t": 305,
+   "lv": 260,
+   "pk": "art503",
+   "pn": "Kuzey Brokoli Turtası",
+   "pe": "🥧",
+   "pv": 22632146,
+   "need": {
+    "gen503": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen504",
+   "n": "Efsane Soğan",
+   "e": "🧅",
+   "cost": 1547227,
+   "sell": 6188907,
+   "t": 313,
+   "lv": 261,
+   "pk": "art504",
+   "pn": "Efsane Soğan Dondurması",
+   "pe": "🍨",
+   "pv": 21042308,
+   "need": {
+    "gen504": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen505",
+   "n": "Güneş Limon",
+   "e": "🍋",
+   "cost": 1390983,
+   "sell": 5563930,
+   "t": 311,
+   "lv": 262,
+   "pk": "art505",
+   "pn": "Güneş Limon Çayı",
+   "pe": "🍵",
+   "pv": 16135397,
+   "need": {
+    "gen505": 3
+   }
+  },
+  {
+   "k": "gen506",
+   "n": "Tatlı Armut",
+   "e": "🍐",
+   "cost": 1765135,
+   "sell": 7060541,
+   "t": 320,
+   "lv": 262,
+   "pk": "art506",
+   "pn": "Tatlı Armut Şurubu",
+   "pe": "🍶",
+   "pv": 24711932,
+   "need": {
+    "gen506": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen507",
+   "n": "Amber Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1446579,
+   "sell": 5786317,
+   "t": 309,
+   "lv": 262,
+   "pk": "art507",
+   "pn": "Amber Yer Fıstığı Şurubu",
+   "pe": "🍶",
+   "pv": 20252148,
+   "need": {
+    "gen507": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen508",
+   "n": "Yakut Kiraz",
+   "e": "🍒",
+   "cost": 1568519,
+   "sell": 6274074,
+   "t": 341,
+   "lv": 263,
+   "pk": "art508",
+   "pn": "Yakut Kiraz Sosu",
+   "pe": "🫕",
+   "pv": 18822234,
+   "need": {
+    "gen508": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen509",
+   "n": "Yıldız Mantar",
+   "e": "🍄",
+   "cost": 1927949,
+   "sell": 7711794,
+   "t": 315,
+   "lv": 264,
+   "pk": "art509",
+   "pn": "Yıldız Mantar Sosu",
+   "pe": "🫕",
+   "pv": 23135394,
+   "need": {
+    "gen509": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen510",
+   "n": "Yabani Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1386968,
+   "sell": 5547871,
+   "t": 315,
+   "lv": 264,
+   "pk": "art510",
+   "pn": "Yabani Yer Fıstığı Reçeli",
+   "pe": "🫙",
+   "pv": 17198422,
+   "need": {
+    "gen510": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen511",
+   "n": "Ege Mantar",
+   "e": "🍄",
+   "cost": 1548269,
+   "sell": 6193076,
+   "t": 351,
+   "lv": 264,
+   "pk": "art511",
+   "pn": "Ege Mantar Çayı",
+   "pe": "🍵",
+   "pv": 17959920,
+   "need": {
+    "gen511": 3
+   }
+  },
+  {
+   "k": "gen512",
+   "n": "Gölge Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1776356,
+   "sell": 7105422,
+   "t": 331,
+   "lv": 265,
+   "pk": "art512",
+   "pn": "Gölge Hindistan Cevizi Dondurması",
+   "pe": "🍨",
+   "pv": 24158459,
+   "need": {
+    "gen512": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen513",
+   "n": "Zümrüt Patates",
+   "e": "🥔",
+   "cost": 1828934,
+   "sell": 7315736,
+   "t": 344,
+   "lv": 266,
+   "pk": "art513",
+   "pn": "Zümrüt Patates Keki",
+   "pe": "🧁",
+   "pv": 24141942,
+   "need": {
+    "gen513": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen514",
+   "n": "Tatlı Brokoli",
+   "e": "🥦",
+   "cost": 1898855,
+   "sell": 7595420,
+   "t": 309,
+   "lv": 266,
+   "pk": "art514",
+   "pn": "Tatlı Brokoli Şurubu",
+   "pe": "🍶",
+   "pv": 26584009,
+   "need": {
+    "gen514": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen515",
+   "n": "Kristal Soğan #516",
+   "e": "🧅",
+   "cost": 1833319,
+   "sell": 7333276,
+   "t": 345,
+   "lv": 266,
+   "pk": "art515",
+   "pn": "Kristal Soğan #516 Çayı",
+   "pe": "🍵",
+   "pv": 21266500,
+   "need": {
+    "gen515": 3
+   }
+  },
+  {
+   "k": "gen516",
+   "n": "Vadi Marul",
+   "e": "🥬",
+   "cost": 1642614,
+   "sell": 6570455,
+   "t": 321,
+   "lv": 267,
+   "pk": "art516",
+   "pn": "Vadi Marul Sosu",
+   "pe": "🫕",
+   "pv": 19711377,
+   "need": {
+    "gen516": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen517",
+   "n": "Gümüş Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1661640,
+   "sell": 6646559,
+   "t": 314,
+   "lv": 268,
+   "pk": "art517",
+   "pn": "Gümüş Yer Fıstığı Reçeli",
+   "pe": "🫙",
+   "pv": 20604355,
+   "need": {
+    "gen517": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen518",
+   "n": "Efsane Sarımsak",
+   "e": "🧄",
+   "cost": 1790157,
+   "sell": 7160628,
+   "t": 330,
+   "lv": 268,
+   "pk": "art518",
+   "pn": "Efsane Sarımsak Sosu",
+   "pe": "🫕",
+   "pv": 21481896,
+   "need": {
+    "gen518": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen519",
+   "n": "Mercan Hindistan Cevizi #520",
+   "e": "🥥",
+   "cost": 1596261,
+   "sell": 6385043,
+   "t": 360,
+   "lv": 269,
+   "pk": "art519",
+   "pn": "Mercan Hindistan Cevizi #520 Şurubu",
+   "pe": "🍶",
+   "pv": 22347689,
+   "need": {
+    "gen519": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen520",
+   "n": "Safir Soğan",
+   "e": "🧅",
+   "cost": 1704228,
+   "sell": 6816913,
+   "t": 324,
+   "lv": 270,
+   "pk": "art520",
+   "pn": "Safir Soğan Dondurması",
+   "pe": "🍨",
+   "pv": 23177528,
+   "need": {
+    "gen520": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen521",
+   "n": "Nadir Armut",
+   "e": "🍐",
+   "cost": 1505368,
+   "sell": 6021470,
+   "t": 317,
+   "lv": 271,
+   "pk": "art521",
+   "pn": "Nadir Armut Turtası",
+   "pe": "🥧",
+   "pv": 19870864,
+   "need": {
+    "gen521": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen522",
+   "n": "Kozmik Marul",
+   "e": "🥬",
+   "cost": 1644272,
+   "sell": 6577088,
+   "t": 344,
+   "lv": 271,
+   "pk": "art522",
+   "pn": "Kozmik Marul Dondurması",
+   "pe": "🍨",
+   "pv": 22362123,
+   "need": {
+    "gen522": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen523",
+   "n": "Güneş Elma",
+   "e": "🍎",
+   "cost": 2029145,
+   "sell": 8116579,
+   "t": 318,
+   "lv": 271,
+   "pk": "art523",
+   "pn": "Güneş Elma Keki",
+   "pe": "🧁",
+   "pv": 26784724,
+   "need": {
+    "gen523": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen524",
+   "n": "Anadolu Acı Biber",
+   "e": "🌶️",
+   "cost": 1952549,
+   "sell": 7810197,
+   "t": 321,
+   "lv": 272,
+   "pk": "art524",
+   "pn": "Anadolu Acı Biber Sosu",
+   "pe": "🫕",
+   "pv": 23430603,
+   "need": {
+    "gen524": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen525",
+   "n": "Kuzey Marul",
+   "e": "🥬",
+   "cost": 1629459,
+   "sell": 6517837,
+   "t": 369,
+   "lv": 272,
+   "pk": "art525",
+   "pn": "Kuzey Marul Dondurması",
+   "pe": "🍨",
+   "pv": 22160670,
+   "need": {
+    "gen525": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen526",
+   "n": "Kristal Mantar",
+   "e": "🍄",
+   "cost": 1649073,
+   "sell": 6596291,
+   "t": 332,
+   "lv": 273,
+   "pk": "art526",
+   "pn": "Kristal Mantar Çayı",
+   "pe": "🍵",
+   "pv": 19129244,
+   "need": {
+    "gen526": 3
+   }
+  },
+  {
+   "k": "gen527",
+   "n": "Kristal Salatalık",
+   "e": "🥒",
+   "cost": 1513756,
+   "sell": 6055023,
+   "t": 319,
+   "lv": 273,
+   "pk": "art527",
+   "pn": "Kristal Salatalık Keki",
+   "pe": "🧁",
+   "pv": 19981589,
+   "need": {
+    "gen527": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen528",
+   "n": "Kozmik Yaban Mersini",
+   "e": "🫐",
+   "cost": 1810045,
+   "sell": 7240178,
+   "t": 326,
+   "lv": 273,
+   "pk": "art528",
+   "pn": "Kozmik Yaban Mersini Sosu",
+   "pe": "🫕",
+   "pv": 21720546,
+   "need": {
+    "gen528": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen529",
+   "n": "Tatlı Marul",
+   "e": "🥬",
+   "cost": 1488149,
+   "sell": 5952595,
+   "t": 355,
+   "lv": 274,
+   "pk": "art529",
+   "pn": "Tatlı Marul Turtası",
+   "pe": "🥧",
+   "pv": 19643577,
+   "need": {
+    "gen529": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen530",
+   "n": "Zümrüt Yaban Mersini",
+   "e": "🫐",
+   "cost": 1904294,
+   "sell": 7617176,
+   "t": 365,
+   "lv": 275,
+   "pk": "art530",
+   "pn": "Zümrüt Yaban Mersini Keki",
+   "pe": "🧁",
+   "pv": 25136694,
+   "need": {
+    "gen530": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen531",
+   "n": "Ege Kavun #532",
+   "e": "🍈",
+   "cost": 1694081,
+   "sell": 6776325,
+   "t": 314,
+   "lv": 275,
+   "pk": "art531",
+   "pn": "Ege Kavun #532 Dondurması",
+   "pe": "🍨",
+   "pv": 23039529,
+   "need": {
+    "gen531": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen532",
+   "n": "Zümrüt Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1833840,
+   "sell": 7335360,
+   "t": 353,
+   "lv": 275,
+   "pk": "art532",
+   "pn": "Zümrüt Yer Fıstığı Turtası",
+   "pe": "🥧",
+   "pv": 24206701,
+   "need": {
+    "gen532": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen533",
+   "n": "Zümrüt Portakal",
+   "e": "🍊",
+   "cost": 1684684,
+   "sell": 6738735,
+   "t": 360,
+   "lv": 276,
+   "pk": "art533",
+   "pn": "Zümrüt Portakal Şurubu",
+   "pe": "🍶",
+   "pv": 23585611,
+   "need": {
+    "gen533": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen534",
+   "n": "Gümüş Soğan",
+   "e": "🧅",
+   "cost": 1587347,
+   "sell": 6349389,
+   "t": 330,
+   "lv": 276,
+   "pk": "art534",
+   "pn": "Gümüş Soğan Suyu",
+   "pe": "🧃",
+   "pv": 20318080,
+   "need": {
+    "gen534": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen535",
+   "n": "Dağ Salatalık",
+   "e": "🥒",
+   "cost": 1830726,
+   "sell": 7322905,
+   "t": 337,
+   "lv": 277,
+   "pk": "art535",
+   "pn": "Dağ Salatalık Reçeli",
+   "pe": "🫙",
+   "pv": 22701027,
+   "need": {
+    "gen535": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen536",
+   "n": "Bulut Kivi",
+   "e": "🥝",
+   "cost": 2052271,
+   "sell": 8209082,
+   "t": 360,
+   "lv": 278,
+   "pk": "art536",
+   "pn": "Bulut Kivi Çayı",
+   "pe": "🍵",
+   "pv": 23806338,
+   "need": {
+    "gen536": 3
+   }
+  },
+  {
+   "k": "gen537",
+   "n": "Safir Sarımsak",
+   "e": "🧄",
+   "cost": 2020014,
+   "sell": 8080057,
+   "t": 329,
+   "lv": 278,
+   "pk": "art537",
+   "pn": "Safir Sarımsak Turtası",
+   "pe": "🥧",
+   "pv": 26664201,
+   "need": {
+    "gen537": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen538",
+   "n": "Ege Yeşil Elma",
+   "e": "🍏",
+   "cost": 1800765,
+   "sell": 7203059,
+   "t": 337,
+   "lv": 278,
+   "pk": "art538",
+   "pn": "Ege Yeşil Elma Dondurması",
+   "pe": "🍨",
+   "pv": 24490424,
+   "need": {
+    "gen538": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen539",
+   "n": "Vadi Patates",
+   "e": "🥔",
+   "cost": 1956348,
+   "sell": 7825392,
+   "t": 360,
+   "lv": 279,
+   "pk": "art539",
+   "pn": "Vadi Patates Dondurması",
+   "pe": "🍨",
+   "pv": 26606357,
+   "need": {
+    "gen539": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen540",
+   "n": "Kozmik Kestane",
+   "e": "🌰",
+   "cost": 1912651,
+   "sell": 7650602,
+   "t": 330,
+   "lv": 280,
+   "pk": "art540",
+   "pn": "Kozmik Kestane Şurubu",
+   "pe": "🍶",
+   "pv": 26777146,
+   "need": {
+    "gen540": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen541",
+   "n": "Yakut Limon",
+   "e": "🍋",
+   "cost": 1637273,
+   "sell": 6549090,
+   "t": 368,
+   "lv": 280,
+   "pk": "art541",
+   "pn": "Yakut Limon Keki",
+   "pe": "🧁",
+   "pv": 21612010,
+   "need": {
+    "gen541": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen542",
+   "n": "Safir Brokoli",
+   "e": "🥦",
+   "cost": 2018151,
+   "sell": 8072605,
+   "t": 341,
+   "lv": 280,
+   "pk": "art542",
+   "pn": "Safir Brokoli Keki",
+   "pe": "🧁",
+   "pv": 26639610,
+   "need": {
+    "gen542": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen543",
+   "n": "Gölge Patates",
+   "e": "🥔",
+   "cost": 1883746,
+   "sell": 7534982,
+   "t": 360,
+   "lv": 281,
+   "pk": "art543",
+   "pn": "Gölge Patates Şurubu",
+   "pe": "🍶",
+   "pv": 26372476,
+   "need": {
+    "gen543": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen544",
+   "n": "Tatlı Kiraz",
+   "e": "🍒",
+   "cost": 2087981,
+   "sell": 8351924,
+   "t": 353,
+   "lv": 281,
+   "pk": "art544",
+   "pn": "Tatlı Kiraz Keki",
+   "pe": "🧁",
+   "pv": 27561362,
+   "need": {
+    "gen544": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen545",
+   "n": "Kristal Yeşil Elma",
+   "e": "🍏",
+   "cost": 1755233,
+   "sell": 7020930,
+   "t": 329,
+   "lv": 282,
+   "pk": "art545",
+   "pn": "Kristal Yeşil Elma Keki",
+   "pe": "🧁",
+   "pv": 23169082,
+   "need": {
+    "gen545": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen546",
+   "n": "Anadolu Kiraz",
+   "e": "🍒",
+   "cost": 2148528,
+   "sell": 8594111,
+   "t": 318,
+   "lv": 282,
+   "pk": "art546",
+   "pn": "Anadolu Kiraz Keki",
+   "pe": "🧁",
+   "pv": 28360580,
+   "need": {
+    "gen546": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen547",
+   "n": "Mercan Elma",
+   "e": "🍎",
+   "cost": 1902301,
+   "sell": 7609204,
+   "t": 347,
+   "lv": 283,
+   "pk": "art547",
+   "pn": "Mercan Elma Turtası",
+   "pe": "🥧",
+   "pv": 25110386,
+   "need": {
+    "gen547": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen548",
+   "n": "Ege Elma",
+   "e": "🍎",
+   "cost": 1735785,
+   "sell": 6943141,
+   "t": 325,
+   "lv": 284,
+   "pk": "art548",
+   "pn": "Ege Elma Şurubu",
+   "pe": "🍶",
+   "pv": 24301032,
+   "need": {
+    "gen548": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen549",
+   "n": "Kozmik Yeşil Elma",
+   "e": "🍏",
+   "cost": 2176965,
+   "sell": 8707860,
+   "t": 351,
+   "lv": 284,
+   "pk": "art549",
+   "pn": "Kozmik Yeşil Elma Turtası",
+   "pe": "🥧",
+   "pv": 28735951,
+   "need": {
+    "gen549": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen550",
+   "n": "Vadi Salatalık #551",
+   "e": "🥒",
+   "cost": 2053503,
+   "sell": 8214011,
+   "t": 320,
+   "lv": 284,
+   "pk": "art550",
+   "pn": "Vadi Salatalık #551 Şurubu",
+   "pe": "🍶",
+   "pv": 28749077,
+   "need": {
+    "gen550": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen551",
+   "n": "Kraliyet Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 1995325,
+   "sell": 7981300,
+   "t": 345,
+   "lv": 285,
+   "pk": "art551",
+   "pn": "Kraliyet Hindistan Cevizi Turtası",
+   "pe": "🥧",
+   "pv": 26338303,
+   "need": {
+    "gen551": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen552",
+   "n": "Ay Şeftali",
+   "e": "🍑",
+   "cost": 2252452,
+   "sell": 9009806,
+   "t": 346,
+   "lv": 286,
+   "pk": "art552",
+   "pn": "Ay Şeftali Keki",
+   "pe": "🧁",
+   "pv": 29732373,
+   "need": {
+    "gen552": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen553",
+   "n": "Ege Kivi #554",
+   "e": "🥝",
+   "cost": 2010446,
+   "sell": 8041782,
+   "t": 358,
+   "lv": 286,
+   "pk": "art553",
+   "pn": "Ege Kivi #554 Reçeli",
+   "pe": "🫙",
+   "pv": 24929546,
+   "need": {
+    "gen553": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen554",
+   "n": "Zümrüt Zeytin",
+   "e": "🫒",
+   "cost": 1792775,
+   "sell": 7171100,
+   "t": 321,
+   "lv": 286,
+   "pk": "art554",
+   "pn": "Zümrüt Zeytin Reçeli",
+   "pe": "🫙",
+   "pv": 22230432,
+   "need": {
+    "gen554": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen555",
+   "n": "Yabani Soğan",
+   "e": "🧅",
+   "cost": 2006767,
+   "sell": 8027067,
+   "t": 343,
+   "lv": 287,
+   "pk": "art555",
+   "pn": "Yabani Soğan Sosu",
+   "pe": "🫕",
+   "pv": 24081213,
+   "need": {
+    "gen555": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen556",
+   "n": "Dağ Acı Biber",
+   "e": "🌶️",
+   "cost": 2050413,
+   "sell": 8201653,
+   "t": 343,
+   "lv": 288,
+   "pk": "art556",
+   "pn": "Dağ Acı Biber Keki",
+   "pe": "🧁",
+   "pv": 27065468,
+   "need": {
+    "gen556": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen557",
+   "n": "Kraliyet Brokoli",
+   "e": "🥦",
+   "cost": 1765067,
+   "sell": 7060268,
+   "t": 340,
+   "lv": 288,
+   "pk": "art557",
+   "pn": "Kraliyet Brokoli Suyu",
+   "pe": "🧃",
+   "pv": 22592893,
+   "need": {
+    "gen557": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen558",
+   "n": "Ege Yaban Mersini",
+   "e": "🫐",
+   "cost": 1821233,
+   "sell": 7284933,
+   "t": 348,
+   "lv": 289,
+   "pk": "art558",
+   "pn": "Ege Yaban Mersini Dondurması",
+   "pe": "🍨",
+   "pv": 24768796,
+   "need": {
+    "gen558": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen559",
+   "n": "Gölge Kivi",
+   "e": "🥝",
+   "cost": 2042108,
+   "sell": 8168433,
+   "t": 365,
+   "lv": 290,
+   "pk": "art559",
+   "pn": "Gölge Kivi Şurubu",
+   "pe": "🍶",
+   "pv": 28589554,
+   "need": {
+    "gen559": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen560",
+   "n": "Güneş Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1903347,
+   "sell": 7613388,
+   "t": 368,
+   "lv": 291,
+   "pk": "art560",
+   "pn": "Güneş Yer Fıstığı Dondurması",
+   "pe": "🍨",
+   "pv": 25885543,
+   "need": {
+    "gen560": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen561",
+   "n": "Safir Salatalık",
+   "e": "🥒",
+   "cost": 2368102,
+   "sell": 9472406,
+   "t": 334,
+   "lv": 291,
+   "pk": "art561",
+   "pn": "Safir Salatalık Dondurması",
+   "pe": "🍨",
+   "pv": 32206204,
+   "need": {
+    "gen561": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen562",
+   "n": "Gölge Kavun",
+   "e": "🍈",
+   "cost": 2120743,
+   "sell": 8482973,
+   "t": 333,
+   "lv": 292,
+   "pk": "art562",
+   "pn": "Gölge Kavun Çayı",
+   "pe": "🍵",
+   "pv": 24600622,
+   "need": {
+    "gen562": 3
+   }
+  },
+  {
+   "k": "gen563",
+   "n": "Vadi Sarımsak",
+   "e": "🧄",
+   "cost": 2362275,
+   "sell": 9449101,
+   "t": 367,
+   "lv": 292,
+   "pk": "art563",
+   "pn": "Vadi Sarımsak Dondurması",
+   "pe": "🍨",
+   "pv": 32126967,
+   "need": {
+    "gen563": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen564",
+   "n": "Gölge Zeytin",
+   "e": "🫒",
+   "cost": 2140038,
+   "sell": 8560153,
+   "t": 383,
+   "lv": 292,
+   "pk": "art564",
+   "pn": "Gölge Zeytin Keki",
+   "pe": "🧁",
+   "pv": 28248518,
+   "need": {
+    "gen564": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen565",
+   "n": "Zümrüt Kavun",
+   "e": "🍈",
+   "cost": 2068993,
+   "sell": 8275973,
+   "t": 329,
+   "lv": 293,
+   "pk": "art565",
+   "pn": "Zümrüt Kavun Reçeli",
+   "pe": "🫙",
+   "pv": 25655538,
+   "need": {
+    "gen565": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen566",
+   "n": "Kuzey Zeytin",
+   "e": "🫒",
+   "cost": 1851915,
+   "sell": 7407659,
+   "t": 381,
+   "lv": 294,
+   "pk": "art566",
+   "pn": "Kuzey Zeytin Çayı",
+   "pe": "🍵",
+   "pv": 21482211,
+   "need": {
+    "gen566": 3
+   }
+  },
+  {
+   "k": "gen567",
+   "n": "Yıldız Marul",
+   "e": "🥬",
+   "cost": 1977804,
+   "sell": 7911215,
+   "t": 349,
+   "lv": 294,
+   "pk": "art567",
+   "pn": "Yıldız Marul Reçeli",
+   "pe": "🫙",
+   "pv": 24524788,
+   "need": {
+    "gen567": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen568",
+   "n": "Ay Yer Fıstığı",
+   "e": "🥜",
+   "cost": 2124999,
+   "sell": 8499994,
+   "t": 371,
+   "lv": 295,
+   "pk": "art568",
+   "pn": "Ay Yer Fıstığı Şurubu",
+   "pe": "🍶",
+   "pv": 29750018,
+   "need": {
+    "gen568": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen569",
+   "n": "Yabani Tatlı Patates",
+   "e": "🍠",
+   "cost": 2322538,
+   "sell": 9290153,
+   "t": 357,
+   "lv": 296,
+   "pk": "art569",
+   "pn": "Yabani Tatlı Patates Şurubu",
+   "pe": "🍶",
+   "pv": 32515574,
+   "need": {
+    "gen569": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen570",
+   "n": "Dağ Tatlı Patates",
+   "e": "🍠",
+   "cost": 2221556,
+   "sell": 8886225,
+   "t": 368,
+   "lv": 296,
+   "pk": "art570",
+   "pn": "Dağ Tatlı Patates Çayı",
+   "pe": "🍵",
+   "pv": 25770053,
+   "need": {
+    "gen570": 3
+   }
+  },
+  {
+   "k": "gen571",
+   "n": "Safir Kavun #572",
+   "e": "🍈",
+   "cost": 2298612,
+   "sell": 9194447,
+   "t": 357,
+   "lv": 297,
+   "pk": "art571",
+   "pn": "Safir Kavun #572 Çayı",
+   "pe": "🍵",
+   "pv": 26663896,
+   "need": {
+    "gen571": 3
+   }
+  },
+  {
+   "k": "gen572",
+   "n": "Kozmik Kivi",
+   "e": "🥝",
+   "cost": 1773973,
+   "sell": 7095891,
+   "t": 355,
+   "lv": 297,
+   "pk": "art572",
+   "pn": "Kozmik Kivi Suyu",
+   "pe": "🧃",
+   "pv": 22706886,
+   "need": {
+    "gen572": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen573",
+   "n": "Kristal Kestane #574",
+   "e": "🌰",
+   "cost": 2458398,
+   "sell": 9833591,
+   "t": 349,
+   "lv": 297,
+   "pk": "art573",
+   "pn": "Kristal Kestane #574 Suyu",
+   "pe": "🧃",
+   "pv": 31467526,
+   "need": {
+    "gen573": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen574",
+   "n": "Yıldız Kavun",
+   "e": "🍈",
+   "cost": 2254486,
+   "sell": 9017942,
+   "t": 333,
+   "lv": 298,
+   "pk": "art574",
+   "pn": "Yıldız Kavun Dondurması",
+   "pe": "🍨",
+   "pv": 30661027,
+   "need": {
+    "gen574": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen575",
+   "n": "Ay Kestane #576",
+   "e": "🌰",
+   "cost": 2179163,
+   "sell": 8716652,
+   "t": 386,
+   "lv": 299,
+   "pk": "art575",
+   "pn": "Ay Kestane #576 Reçeli",
+   "pe": "🫙",
+   "pv": 27021643,
+   "need": {
+    "gen575": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen576",
+   "n": "Zümrüt Elma",
+   "e": "🍎",
+   "cost": 1847422,
+   "sell": 7389686,
+   "t": 340,
+   "lv": 300,
+   "pk": "art576",
+   "pn": "Zümrüt Elma Çayı",
+   "pe": "🍵",
+   "pv": 21430089,
+   "need": {
+    "gen576": 3
+   }
+  },
+  {
+   "k": "gen577",
+   "n": "Zümrüt Sarımsak",
+   "e": "🧄",
+   "cost": 1957006,
+   "sell": 7828024,
+   "t": 345,
+   "lv": 300,
+   "pk": "art577",
+   "pn": "Zümrüt Sarımsak Şurubu",
+   "pe": "🍶",
+   "pv": 27398123,
+   "need": {
+    "gen577": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen578",
+   "n": "Anadolu Hindistan Cevizi",
+   "e": "🥥",
+   "cost": 2016209,
+   "sell": 8064834,
+   "t": 379,
+   "lv": 300,
+   "pk": "art578",
+   "pn": "Anadolu Hindistan Cevizi Suyu",
+   "pe": "🧃",
+   "pv": 25807504,
+   "need": {
+    "gen578": 2,
+    "honey": 1
+   }
+  }
+ ],
+ "inv": {
+  "wheat": 0,
+  "carrot": 0,
+  "pumpkin": 0,
+  "strawberry": 0,
+  "corn": 0,
+  "tomato": 0,
+  "eggplant": 0,
+  "grape": 0,
+  "pineapple": 0,
+  "mango": 0,
+  "melon": 0,
+  "gen0": 0,
+  "gen1": 0,
+  "gen2": 0,
+  "gen3": 0,
+  "gen4": 0,
+  "gen5": 0,
+  "gen6": 0,
+  "gen7": 0,
+  "gen8": 0,
+  "gen9": 0,
+  "gen10": 0,
+  "gen11": 0,
+  "gen12": 0,
+  "gen13": 0,
+  "gen14": 0,
+  "gen15": 0,
+  "gen16": 0,
+  "gen17": 0,
+  "gen18": 0,
+  "gen19": 0,
+  "gen20": 0,
+  "gen21": 0,
+  "gen22": 0,
+  "gen23": 0,
+  "gen24": 0,
+  "gen25": 0,
+  "gen26": 0,
+  "gen27": 0,
+  "gen28": 0,
+  "gen29": 0,
+  "gen30": 0,
+  "gen31": 0,
+  "gen32": 0,
+  "gen33": 0,
+  "gen34": 0,
+  "gen35": 0,
+  "gen36": 0,
+  "gen37": 0,
+  "gen38": 0,
+  "gen39": 0,
+  "gen40": 0,
+  "gen41": 0,
+  "gen42": 0,
+  "gen43": 0,
+  "gen44": 0,
+  "gen45": 0,
+  "gen46": 0,
+  "gen47": 0,
+  "gen48": 0,
+  "gen49": 0,
+  "gen50": 0,
+  "gen51": 0,
+  "gen52": 0,
+  "gen53": 0,
+  "gen54": 0,
+  "gen55": 0,
+  "gen56": 0,
+  "gen57": 0,
+  "gen58": 0,
+  "gen59": 0,
+  "gen60": 0,
+  "gen61": 0,
+  "gen62": 0,
+  "gen63": 0,
+  "gen64": 0,
+  "gen65": 0,
+  "gen66": 0,
+  "gen67": 0,
+  "gen68": 0,
+  "gen69": 0,
+  "gen70": 0,
+  "gen71": 0,
+  "gen72": 0,
+  "gen73": 0,
+  "gen74": 0,
+  "gen75": 0,
+  "gen76": 0,
+  "gen77": 0,
+  "gen78": 0,
+  "gen79": 0,
+  "gen80": 0,
+  "gen81": 0,
+  "gen82": 0,
+  "gen83": 0,
+  "gen84": 0,
+  "gen85": 0,
+  "gen86": 0,
+  "gen87": 0,
+  "gen88": 0,
+  "gen89": 0,
+  "gen90": 0,
+  "gen91": 0,
+  "gen92": 0,
+  "gen93": 0,
+  "gen94": 0,
+  "gen95": 0,
+  "gen96": 0,
+  "gen97": 0,
+  "gen98": 0,
+  "gen99": 0,
+  "gen100": 0,
+  "gen101": 0,
+  "gen102": 0,
+  "gen103": 0,
+  "gen104": 0,
+  "gen105": 0,
+  "gen106": 0,
+  "gen107": 0,
+  "gen108": 0,
+  "gen109": 0,
+  "gen110": 0,
+  "gen111": 0,
+  "gen112": 0,
+  "gen113": 0,
+  "gen114": 0,
+  "gen115": 0,
+  "gen116": 0,
+  "gen117": 0,
+  "gen118": 0,
+  "gen119": 0,
+  "gen120": 0,
+  "gen121": 0,
+  "gen122": 0,
+  "gen123": 0,
+  "gen124": 0,
+  "gen125": 0,
+  "gen126": 0,
+  "gen127": 0,
+  "gen128": 0,
+  "gen129": 0,
+  "gen130": 0,
+  "gen131": 0,
+  "gen132": 0,
+  "gen133": 0,
+  "gen134": 0,
+  "gen135": 0,
+  "gen136": 0,
+  "gen137": 0,
+  "gen138": 0,
+  "gen139": 0,
+  "gen140": 0,
+  "gen141": 0,
+  "gen142": 0,
+  "gen143": 0,
+  "gen144": 0,
+  "gen145": 0,
+  "gen146": 0,
+  "gen147": 0,
+  "gen148": 0,
+  "gen149": 0,
+  "gen150": 0,
+  "gen151": 0,
+  "gen152": 0,
+  "gen153": 0,
+  "gen154": 0,
+  "gen155": 0,
+  "gen156": 0,
+  "gen157": 0,
+  "gen158": 0,
+  "gen159": 0,
+  "gen160": 0,
+  "gen161": 0,
+  "gen162": 0,
+  "gen163": 0,
+  "gen164": 0,
+  "gen165": 0,
+  "gen166": 0,
+  "gen167": 0,
+  "gen168": 0,
+  "gen169": 0,
+  "gen170": 0,
+  "gen171": 0,
+  "gen172": 0,
+  "gen173": 0,
+  "gen174": 0,
+  "gen175": 0,
+  "gen176": 0,
+  "gen177": 0,
+  "gen178": 0,
+  "gen179": 0,
+  "gen180": 0,
+  "gen181": 0,
+  "gen182": 0,
+  "gen183": 0,
+  "gen184": 0,
+  "gen185": 0,
+  "gen186": 0,
+  "gen187": 0,
+  "gen188": 0,
+  "gen189": 0,
+  "gen190": 0,
+  "gen191": 0,
+  "gen192": 0,
+  "gen193": 0,
+  "gen194": 0,
+  "gen195": 0,
+  "gen196": 0,
+  "gen197": 0,
+  "gen198": 0,
+  "gen199": 0,
+  "gen200": 0,
+  "gen201": 0,
+  "gen202": 0,
+  "gen203": 0,
+  "gen204": 0,
+  "gen205": 0,
+  "gen206": 0,
+  "gen207": 0,
+  "gen208": 0,
+  "gen209": 0,
+  "gen210": 0,
+  "gen211": 0,
+  "gen212": 0,
+  "gen213": 0,
+  "gen214": 0,
+  "gen215": 0,
+  "gen216": 0,
+  "gen217": 0,
+  "gen218": 0,
+  "gen219": 0,
+  "gen220": 0,
+  "gen221": 0,
+  "gen222": 0,
+  "gen223": 0,
+  "gen224": 0,
+  "gen225": 0,
+  "gen226": 0,
+  "gen227": 0,
+  "gen228": 0,
+  "gen229": 0,
+  "gen230": 0,
+  "gen231": 0,
+  "gen232": 0,
+  "gen233": 0,
+  "gen234": 0,
+  "gen235": 0,
+  "gen236": 0,
+  "gen237": 0,
+  "gen238": 0,
+  "gen239": 0,
+  "gen240": 0,
+  "gen241": 0,
+  "gen242": 0,
+  "gen243": 0,
+  "gen244": 0,
+  "gen245": 0,
+  "gen246": 0,
+  "gen247": 0,
+  "gen248": 0,
+  "gen249": 0,
+  "gen250": 0,
+  "gen251": 0,
+  "gen252": 0,
+  "gen253": 0,
+  "gen254": 0,
+  "gen255": 0,
+  "gen256": 0,
+  "gen257": 0,
+  "gen258": 0,
+  "gen259": 0,
+  "gen260": 0,
+  "gen261": 0,
+  "gen262": 0,
+  "gen263": 0,
+  "gen264": 0,
+  "gen265": 0,
+  "gen266": 0,
+  "gen267": 0,
+  "gen268": 0,
+  "gen269": 0,
+  "gen270": 0,
+  "gen271": 0,
+  "gen272": 0,
+  "gen273": 0,
+  "gen274": 0,
+  "gen275": 0,
+  "gen276": 0,
+  "gen277": 0,
+  "gen278": 0,
+  "gen279": 0,
+  "gen280": 0,
+  "gen281": 0,
+  "gen282": 0,
+  "gen283": 0,
+  "gen284": 0,
+  "gen285": 0,
+  "gen286": 0,
+  "gen287": 0,
+  "gen288": 0,
+  "gen289": 0,
+  "gen290": 0,
+  "gen291": 0,
+  "gen292": 0,
+  "gen293": 0,
+  "gen294": 0,
+  "gen295": 0,
+  "gen296": 0,
+  "gen297": 0,
+  "gen298": 0,
+  "gen299": 0,
+  "gen300": 0,
+  "gen301": 0,
+  "gen302": 0,
+  "gen303": 0,
+  "gen304": 0,
+  "gen305": 0,
+  "gen306": 0,
+  "gen307": 0,
+  "gen308": 0,
+  "gen309": 0,
+  "gen310": 0,
+  "gen311": 0,
+  "gen312": 0,
+  "gen313": 0,
+  "gen314": 0,
+  "gen315": 0,
+  "gen316": 0,
+  "gen317": 0,
+  "gen318": 0,
+  "gen319": 0,
+  "gen320": 0,
+  "gen321": 0,
+  "gen322": 0,
+  "gen323": 0,
+  "gen324": 0,
+  "gen325": 0,
+  "gen326": 0,
+  "gen327": 0,
+  "gen328": 0,
+  "gen329": 0,
+  "gen330": 0,
+  "gen331": 0,
+  "gen332": 0,
+  "gen333": 0,
+  "gen334": 0,
+  "gen335": 0,
+  "gen336": 0,
+  "gen337": 0,
+  "gen338": 0,
+  "gen339": 0,
+  "gen340": 0,
+  "gen341": 0,
+  "gen342": 0,
+  "gen343": 0,
+  "gen344": 0,
+  "gen345": 0,
+  "gen346": 0,
+  "gen347": 0,
+  "gen348": 0,
+  "gen349": 0,
+  "gen350": 0,
+  "gen351": 0,
+  "gen352": 0,
+  "gen353": 0,
+  "gen354": 0,
+  "gen355": 0,
+  "gen356": 0,
+  "gen357": 0,
+  "gen358": 0,
+  "gen359": 0,
+  "gen360": 0,
+  "gen361": 0,
+  "gen362": 0,
+  "gen363": 0,
+  "gen364": 0,
+  "gen365": 0,
+  "gen366": 0,
+  "gen367": 0,
+  "gen368": 0,
+  "gen369": 0,
+  "gen370": 0,
+  "gen371": 0,
+  "gen372": 0,
+  "gen373": 0,
+  "gen374": 0,
+  "gen375": 0,
+  "gen376": 0,
+  "gen377": 0,
+  "gen378": 0,
+  "gen379": 0,
+  "gen380": 0,
+  "gen381": 0,
+  "gen382": 0,
+  "gen383": 0,
+  "gen384": 0,
+  "gen385": 0,
+  "gen386": 0,
+  "gen387": 0,
+  "gen388": 0,
+  "gen389": 0,
+  "gen390": 0,
+  "gen391": 0,
+  "gen392": 0,
+  "gen393": 0,
+  "gen394": 0,
+  "gen395": 0,
+  "gen396": 0,
+  "gen397": 0,
+  "gen398": 0,
+  "gen399": 0,
+  "gen400": 0,
+  "gen401": 0,
+  "gen402": 0,
+  "gen403": 0,
+  "gen404": 0,
+  "gen405": 0,
+  "gen406": 0,
+  "gen407": 0,
+  "gen408": 0,
+  "gen409": 0,
+  "gen410": 0,
+  "gen411": 0,
+  "gen412": 0,
+  "gen413": 0,
+  "gen414": 0,
+  "gen415": 0,
+  "gen416": 0,
+  "gen417": 0,
+  "gen418": 0,
+  "gen419": 0,
+  "gen420": 0,
+  "gen421": 0,
+  "gen422": 0,
+  "gen423": 0,
+  "gen424": 0,
+  "gen425": 0,
+  "gen426": 0,
+  "gen427": 0,
+  "gen428": 0,
+  "gen429": 0,
+  "gen430": 0,
+  "gen431": 0,
+  "gen432": 0,
+  "gen433": 0,
+  "gen434": 0,
+  "gen435": 0,
+  "gen436": 0,
+  "gen437": 0,
+  "gen438": 0,
+  "gen439": 0,
+  "gen440": 0,
+  "gen441": 0,
+  "gen442": 0,
+  "gen443": 0,
+  "gen444": 0,
+  "gen445": 0,
+  "gen446": 0,
+  "gen447": 0,
+  "gen448": 0,
+  "gen449": 0,
+  "gen450": 0,
+  "gen451": 0,
+  "gen452": 0,
+  "gen453": 0,
+  "gen454": 0,
+  "gen455": 0,
+  "gen456": 0,
+  "gen457": 0,
+  "gen458": 0,
+  "gen459": 0,
+  "gen460": 0,
+  "gen461": 0,
+  "gen462": 0,
+  "gen463": 0,
+  "gen464": 0,
+  "gen465": 0,
+  "gen466": 0,
+  "gen467": 0,
+  "gen468": 0,
+  "gen469": 0,
+  "gen470": 0,
+  "gen471": 0,
+  "gen472": 0,
+  "gen473": 0,
+  "gen474": 0,
+  "gen475": 0,
+  "gen476": 0,
+  "gen477": 0,
+  "gen478": 0,
+  "gen479": 0,
+  "gen480": 0,
+  "gen481": 0,
+  "gen482": 0,
+  "gen483": 0,
+  "gen484": 0,
+  "gen485": 0,
+  "gen486": 0,
+  "gen487": 0,
+  "gen488": 0,
+  "gen489": 0,
+  "gen490": 0,
+  "gen491": 0,
+  "gen492": 0,
+  "gen493": 0,
+  "gen494": 0,
+  "gen495": 0,
+  "gen496": 0,
+  "gen497": 0,
+  "gen498": 0,
+  "gen499": 0,
+  "gen500": 0,
+  "gen501": 0,
+  "gen502": 0,
+  "gen503": 0,
+  "gen504": 0,
+  "gen505": 0,
+  "gen506": 0,
+  "gen507": 0,
+  "gen508": 0,
+  "gen509": 0,
+  "gen510": 0,
+  "gen511": 0,
+  "gen512": 0,
+  "gen513": 0,
+  "gen514": 0,
+  "gen515": 0,
+  "gen516": 0,
+  "gen517": 0,
+  "gen518": 0,
+  "gen519": 0,
+  "gen520": 0,
+  "gen521": 0,
+  "gen522": 0,
+  "gen523": 0,
+  "gen524": 0,
+  "gen525": 0,
+  "gen526": 0,
+  "gen527": 0,
+  "gen528": 0,
+  "gen529": 0,
+  "gen530": 0,
+  "gen531": 0,
+  "gen532": 0,
+  "gen533": 0,
+  "gen534": 0,
+  "gen535": 0,
+  "gen536": 0,
+  "gen537": 0,
+  "gen538": 0,
+  "gen539": 0,
+  "gen540": 0,
+  "gen541": 0,
+  "gen542": 0,
+  "gen543": 0,
+  "gen544": 0,
+  "gen545": 0,
+  "gen546": 0,
+  "gen547": 0,
+  "gen548": 0,
+  "gen549": 0,
+  "gen550": 0,
+  "gen551": 0,
+  "gen552": 0,
+  "gen553": 0,
+  "gen554": 0,
+  "gen555": 0,
+  "gen556": 0,
+  "gen557": 0,
+  "gen558": 0,
+  "gen559": 0,
+  "gen560": 0,
+  "gen561": 0,
+  "gen562": 0,
+  "gen563": 0,
+  "gen564": 0,
+  "gen565": 0,
+  "gen566": 0,
+  "gen567": 0,
+  "gen568": 0,
+  "gen569": 0,
+  "gen570": 0,
+  "gen571": 0,
+  "gen572": 0,
+  "gen573": 0,
+  "gen574": 0,
+  "gen575": 0,
+  "gen576": 0,
+  "gen577": 0,
+  "gen578": 0
+ },
+ "farmers": [
+  {
+   "n": "Hasan Usta",
+   "e": "👨‍🌾",
+   "crop": "carrot",
+   "q": 1,
+   "pay": 45,
+   "dur": 120000,
+   "until": 1760000120000
+  }
+ ],
+ "next": 1760000013778.5364,
+ "xp": 34164120461,
+ "hen": {
+  "own": false,
+  "eggs": 0,
+  "last": 0
+ },
+ "cow": {
+  "own": false,
+  "milk": 0,
+  "last": 0
+ },
+ "bee": {
+  "own": false,
+  "honey": 0,
+  "last": 0
+ },
+ "nextEv": 1760000030000,
+ "up": {
+  "fert": 0,
+  "price": 0,
+  "call": 0,
+  "xp": 0,
+  "coop": 0,
+  "irrig": 0,
+  "barn": 0,
+  "auto": 0,
+  "stand": 0,
+  "care": 0,
+  "craft": 0,
+  "luck": 4,
+  "fund": 0
+ },
+ "quests": [
+  {
+   "t": "earn",
+   "n": 300,
+   "p": 0,
+   "r": 75
+  },
+  {
+   "t": "deal",
+   "n": 2,
+   "p": 0,
+   "r": 110
+  },
+  {
+   "t": "harvest",
+   "k": "carrot",
+   "n": 13,
+   "p": 0,
+   "r": 234
+  }
+ ],
+ "set": 1,
+ "nextBulk": 1760000060000,
+ "prod": {
+  "egg": 0,
+  "milk": 0,
+  "honey": 0,
+  "omelet": 0,
+  "butter": 0,
+  "cheese": 0,
+  "cake": 0,
+  "gozleme": 0,
+  "icecream": 0,
+  "honeycake": 0,
+  "parfait": 0,
+  "pie": 0,
+  "art0": 0,
+  "art1": 0,
+  "art2": 0,
+  "art3": 0,
+  "art4": 0,
+  "art5": 0,
+  "art6": 0,
+  "art7": 0,
+  "art8": 0,
+  "art9": 0,
+  "art10": 0,
+  "art11": 0,
+  "art12": 0,
+  "art13": 0,
+  "art14": 0,
+  "art15": 0,
+  "art16": 0,
+  "art17": 0,
+  "art18": 0,
+  "art19": 0,
+  "art20": 0,
+  "art21": 0,
+  "art22": 0,
+  "art23": 0,
+  "art24": 0,
+  "art25": 0,
+  "art26": 0,
+  "art27": 0,
+  "art28": 0,
+  "art29": 0,
+  "art30": 0,
+  "art31": 0,
+  "art32": 0,
+  "art33": 0,
+  "art34": 0,
+  "art35": 0,
+  "art36": 0,
+  "art37": 0,
+  "art38": 0,
+  "art39": 0,
+  "art40": 0,
+  "art41": 0,
+  "art42": 0,
+  "art43": 0,
+  "art44": 0,
+  "art45": 0,
+  "art46": 0,
+  "art47": 0,
+  "art48": 0,
+  "art49": 0,
+  "art50": 0,
+  "art51": 0,
+  "art52": 0,
+  "art53": 0,
+  "art54": 0,
+  "art55": 0,
+  "art56": 0,
+  "art57": 0,
+  "art58": 0,
+  "art59": 0,
+  "art60": 0,
+  "art61": 0,
+  "art62": 0,
+  "art63": 0,
+  "art64": 0,
+  "art65": 0,
+  "art66": 0,
+  "art67": 0,
+  "art68": 0,
+  "art69": 0,
+  "art70": 0,
+  "art71": 0,
+  "art72": 0,
+  "art73": 0,
+  "art74": 0,
+  "art75": 0,
+  "art76": 0,
+  "art77": 0,
+  "art78": 0,
+  "art79": 0,
+  "art80": 0,
+  "art81": 0,
+  "art82": 0,
+  "art83": 0,
+  "art84": 0,
+  "art85": 0,
+  "art86": 0,
+  "art87": 0,
+  "art88": 0,
+  "art89": 0,
+  "art90": 0,
+  "art91": 0,
+  "art92": 0,
+  "art93": 0,
+  "art94": 0,
+  "art95": 0,
+  "art96": 0,
+  "art97": 0,
+  "art98": 0,
+  "art99": 0,
+  "art100": 0,
+  "art101": 0,
+  "art102": 0,
+  "art103": 0,
+  "art104": 0,
+  "art105": 0,
+  "art106": 0,
+  "art107": 0,
+  "art108": 0,
+  "art109": 0,
+  "art110": 0,
+  "art111": 0,
+  "art112": 0,
+  "art113": 0,
+  "art114": 0,
+  "art115": 0,
+  "art116": 0,
+  "art117": 0,
+  "art118": 0,
+  "art119": 0,
+  "art120": 0,
+  "art121": 0,
+  "art122": 0,
+  "art123": 0,
+  "art124": 0,
+  "art125": 0,
+  "art126": 0,
+  "art127": 0,
+  "art128": 0,
+  "art129": 0,
+  "art130": 0,
+  "art131": 0,
+  "art132": 0,
+  "art133": 0,
+  "art134": 0,
+  "art135": 0,
+  "art136": 0,
+  "art137": 0,
+  "art138": 0,
+  "art139": 0,
+  "art140": 0,
+  "art141": 0,
+  "art142": 0,
+  "art143": 0,
+  "art144": 0,
+  "art145": 0,
+  "art146": 0,
+  "art147": 0,
+  "art148": 0,
+  "art149": 0,
+  "art150": 0,
+  "art151": 0,
+  "art152": 0,
+  "art153": 0,
+  "art154": 0,
+  "art155": 0,
+  "art156": 0,
+  "art157": 0,
+  "art158": 0,
+  "art159": 0,
+  "art160": 0,
+  "art161": 0,
+  "art162": 0,
+  "art163": 0,
+  "art164": 0,
+  "art165": 0,
+  "art166": 0,
+  "art167": 0,
+  "art168": 0,
+  "art169": 0,
+  "art170": 0,
+  "art171": 0,
+  "art172": 0,
+  "art173": 0,
+  "art174": 0,
+  "art175": 0,
+  "art176": 0,
+  "art177": 0,
+  "art178": 0,
+  "art179": 0,
+  "art180": 0,
+  "art181": 0,
+  "art182": 0,
+  "art183": 0,
+  "art184": 0,
+  "art185": 0,
+  "art186": 0,
+  "art187": 0,
+  "art188": 0,
+  "art189": 0,
+  "art190": 0,
+  "art191": 0,
+  "art192": 0,
+  "art193": 0,
+  "art194": 0,
+  "art195": 0,
+  "art196": 0,
+  "art197": 0,
+  "art198": 0,
+  "art199": 0,
+  "art200": 0,
+  "art201": 0,
+  "art202": 0,
+  "art203": 0,
+  "art204": 0,
+  "art205": 0,
+  "art206": 0,
+  "art207": 0,
+  "art208": 0,
+  "art209": 0,
+  "art210": 0,
+  "art211": 0,
+  "art212": 0,
+  "art213": 0,
+  "art214": 0,
+  "art215": 0,
+  "art216": 0,
+  "art217": 0,
+  "art218": 0,
+  "art219": 0,
+  "art220": 0,
+  "art221": 0,
+  "art222": 0,
+  "art223": 0,
+  "art224": 0,
+  "art225": 0,
+  "art226": 0,
+  "art227": 0,
+  "art228": 0,
+  "art229": 0,
+  "art230": 0,
+  "art231": 0,
+  "art232": 0,
+  "art233": 0,
+  "art234": 0,
+  "art235": 0,
+  "art236": 0,
+  "art237": 0,
+  "art238": 0,
+  "art239": 0,
+  "art240": 0,
+  "art241": 0,
+  "art242": 0,
+  "art243": 0,
+  "art244": 0,
+  "art245": 0,
+  "art246": 0,
+  "art247": 0,
+  "art248": 0,
+  "art249": 0,
+  "art250": 0,
+  "art251": 0,
+  "art252": 0,
+  "art253": 0,
+  "art254": 0,
+  "art255": 0,
+  "art256": 0,
+  "art257": 0,
+  "art258": 0,
+  "art259": 0,
+  "art260": 0,
+  "art261": 0,
+  "art262": 0,
+  "art263": 0,
+  "art264": 0,
+  "art265": 0,
+  "art266": 0,
+  "art267": 0,
+  "art268": 0,
+  "art269": 0,
+  "art270": 0,
+  "art271": 0,
+  "art272": 0,
+  "art273": 0,
+  "art274": 0,
+  "art275": 0,
+  "art276": 0,
+  "art277": 0,
+  "art278": 0,
+  "art279": 0,
+  "art280": 0,
+  "art281": 0,
+  "art282": 0,
+  "art283": 0,
+  "art284": 0,
+  "art285": 0,
+  "art286": 0,
+  "art287": 0,
+  "art288": 0,
+  "art289": 0,
+  "art290": 0,
+  "art291": 0,
+  "art292": 0,
+  "art293": 0,
+  "art294": 0,
+  "art295": 0,
+  "art296": 0,
+  "art297": 0,
+  "art298": 0,
+  "art299": 0,
+  "art300": 0,
+  "art301": 0,
+  "art302": 0,
+  "art303": 0,
+  "art304": 0,
+  "art305": 0,
+  "art306": 0,
+  "art307": 0,
+  "art308": 0,
+  "art309": 0,
+  "art310": 0,
+  "art311": 0,
+  "art312": 0,
+  "art313": 0,
+  "art314": 0,
+  "art315": 0,
+  "art316": 0,
+  "art317": 0,
+  "art318": 0,
+  "art319": 0,
+  "art320": 0,
+  "art321": 0,
+  "art322": 0,
+  "art323": 0,
+  "art324": 0,
+  "art325": 0,
+  "art326": 0,
+  "art327": 0,
+  "art328": 0,
+  "art329": 0,
+  "art330": 0,
+  "art331": 0,
+  "art332": 0,
+  "art333": 0,
+  "art334": 0,
+  "art335": 0,
+  "art336": 0,
+  "art337": 0,
+  "art338": 0,
+  "art339": 0,
+  "art340": 0,
+  "art341": 0,
+  "art342": 0,
+  "art343": 0,
+  "art344": 0,
+  "art345": 0,
+  "art346": 0,
+  "art347": 0,
+  "art348": 0,
+  "art349": 0,
+  "art350": 0,
+  "art351": 0,
+  "art352": 0,
+  "art353": 0,
+  "art354": 0,
+  "art355": 0,
+  "art356": 0,
+  "art357": 0,
+  "art358": 0,
+  "art359": 0,
+  "art360": 0,
+  "art361": 0,
+  "art362": 0,
+  "art363": 0,
+  "art364": 0,
+  "art365": 0,
+  "art366": 0,
+  "art367": 0,
+  "art368": 0,
+  "art369": 0,
+  "art370": 0,
+  "art371": 0,
+  "art372": 0,
+  "art373": 0,
+  "art374": 0,
+  "art375": 0,
+  "art376": 0,
+  "art377": 0,
+  "art378": 0,
+  "art379": 0,
+  "art380": 0,
+  "art381": 0,
+  "art382": 0,
+  "art383": 0,
+  "art384": 0,
+  "art385": 0,
+  "art386": 0,
+  "art387": 0,
+  "art388": 0,
+  "art389": 0,
+  "art390": 0,
+  "art391": 0,
+  "art392": 0,
+  "art393": 0,
+  "art394": 0,
+  "art395": 0,
+  "art396": 0,
+  "art397": 0,
+  "art398": 0,
+  "art399": 0,
+  "art400": 0,
+  "art401": 0,
+  "art402": 0,
+  "art403": 0,
+  "art404": 0,
+  "art405": 0,
+  "art406": 0,
+  "art407": 0,
+  "art408": 0,
+  "art409": 0,
+  "art410": 0,
+  "art411": 0,
+  "art412": 0,
+  "art413": 0,
+  "art414": 0,
+  "art415": 0,
+  "art416": 0,
+  "art417": 0,
+  "art418": 0,
+  "art419": 0,
+  "art420": 0,
+  "art421": 0,
+  "art422": 0,
+  "art423": 0,
+  "art424": 0,
+  "art425": 0,
+  "art426": 0,
+  "art427": 0,
+  "art428": 0,
+  "art429": 0,
+  "art430": 0,
+  "art431": 0,
+  "art432": 0,
+  "art433": 0,
+  "art434": 0,
+  "art435": 0,
+  "art436": 0,
+  "art437": 0,
+  "art438": 0,
+  "art439": 0,
+  "art440": 0,
+  "art441": 0,
+  "art442": 0,
+  "art443": 0,
+  "art444": 0,
+  "art445": 0,
+  "art446": 0,
+  "art447": 0,
+  "art448": 0,
+  "art449": 0,
+  "art450": 0,
+  "art451": 0,
+  "art452": 0,
+  "art453": 0,
+  "art454": 0,
+  "art455": 0,
+  "art456": 0,
+  "art457": 0,
+  "art458": 0,
+  "art459": 0,
+  "art460": 0,
+  "art461": 0,
+  "art462": 0,
+  "art463": 0,
+  "art464": 0,
+  "art465": 0,
+  "art466": 0,
+  "art467": 0,
+  "art468": 0,
+  "art469": 0,
+  "art470": 0,
+  "art471": 0,
+  "art472": 0,
+  "art473": 0,
+  "art474": 0,
+  "art475": 0,
+  "art476": 0,
+  "art477": 0,
+  "art478": 0,
+  "art479": 0,
+  "art480": 0,
+  "art481": 0,
+  "art482": 0,
+  "art483": 0,
+  "art484": 0,
+  "art485": 0,
+  "art486": 0,
+  "art487": 0,
+  "art488": 0,
+  "art489": 0,
+  "art490": 0,
+  "art491": 0,
+  "art492": 0,
+  "art493": 0,
+  "art494": 0,
+  "art495": 0,
+  "art496": 0,
+  "art497": 0,
+  "art498": 0,
+  "art499": 0,
+  "art500": 0,
+  "art501": 0,
+  "art502": 0,
+  "art503": 0,
+  "art504": 0,
+  "art505": 0,
+  "art506": 0,
+  "art507": 0,
+  "art508": 0,
+  "art509": 0,
+  "art510": 0,
+  "art511": 0,
+  "art512": 0,
+  "art513": 0,
+  "art514": 0,
+  "art515": 0,
+  "art516": 0,
+  "art517": 0,
+  "art518": 0,
+  "art519": 0,
+  "art520": 0,
+  "art521": 0,
+  "art522": 0,
+  "art523": 0,
+  "art524": 0,
+  "art525": 0,
+  "art526": 0,
+  "art527": 0,
+  "art528": 0,
+  "art529": 0,
+  "art530": 0,
+  "art531": 0,
+  "art532": 0,
+  "art533": 0,
+  "art534": 0,
+  "art535": 0,
+  "art536": 0,
+  "art537": 0,
+  "art538": 0,
+  "art539": 0,
+  "art540": 0,
+  "art541": 0,
+  "art542": 0,
+  "art543": 0,
+  "art544": 0,
+  "art545": 0,
+  "art546": 0,
+  "art547": 0,
+  "art548": 0,
+  "art549": 0,
+  "art550": 0,
+  "art551": 0,
+  "art552": 0,
+  "art553": 0,
+  "art554": 0,
+  "art555": 0,
+  "art556": 0,
+  "art557": 0,
+  "art558": 0,
+  "art559": 0,
+  "art560": 0,
+  "art561": 0,
+  "art562": 0,
+  "art563": 0,
+  "art564": 0,
+  "art565": 0,
+  "art566": 0,
+  "art567": 0,
+  "art568": 0,
+  "art569": 0,
+  "art570": 0,
+  "art571": 0,
+  "art572": 0,
+  "art573": 0,
+  "art574": 0,
+  "art575": 0,
+  "art576": 0,
+  "art577": 0,
+  "art578": 0
+ },
+ "season": 0,
+ "seasonUntil": 1760000180000,
+ "stats": {
+  "harvested": 0,
+  "earned": 902980,
+  "deals": 0,
+  "crows": 0,
+  "crafted": 0,
+  "maxSale": 0
+ },
+ "ach": {},
+ "achTier": {
+  "lvl": 0,
+  "harv": 0,
+  "craft": 0,
+  "deal": 0,
+  "earn": 0,
+  "evo": 0
+ },
+ "daily": {
+  "streak": 0,
+  "lastClaim": 0
+ },
+ "gh": {
+  "own": false,
+  "plots": [
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   }
+  ]
+ },
+ "hot": [
+  "carrot",
+  "wheat"
+ ],
+ "toolFilter": "all",
+ "recFilter": "all",
+ "autoOn": true,
+ "guideDone": false,
+ "welcomed": false,
+ "lastAuto": 1760000000000,
+ "sellMode": "all",
+ "tab": "market",
+ "muted": false,
+ "musicOn": true,
+ "theme": "auto",
+ "lastSeen": 1760000000000,
+ "lastPass": 1760000000000
+}

@@ -1,0 +1,450 @@
+{
+ "schemaVersion": 2,
+ "coins": 6540,
+ "tool": "wheat",
+ "plots": [
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  }
+ ],
+ "gen": [
+  {
+   "k": "gen0",
+   "n": "Efsane Avokado",
+   "e": "🥑",
+   "cost": 1260,
+   "sell": 5039,
+   "t": 156,
+   "lv": 10,
+   "pk": "art0",
+   "pn": "Efsane Avokado Keki",
+   "pe": "🧁",
+   "pv": 16642,
+   "need": {
+    "gen0": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen1",
+   "n": "Yabani Kavun",
+   "e": "🍈",
+   "cost": 1584,
+   "sell": 6335,
+   "t": 164,
+   "lv": 10,
+   "pk": "art1",
+   "pn": "Yabani Kavun Reçeli",
+   "pe": "🫙",
+   "pv": 19660,
+   "need": {
+    "gen1": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen2",
+   "n": "Ege Dolmalık Biber",
+   "e": "🫑",
+   "cost": 1608,
+   "sell": 6432,
+   "t": 132,
+   "lv": 11,
+   "pk": "art2",
+   "pn": "Ege Dolmalık Biber Keki",
+   "pe": "🧁",
+   "pv": 21239,
+   "need": {
+    "gen2": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen3",
+   "n": "Nadir Patates",
+   "e": "🥔",
+   "cost": 2061,
+   "sell": 8244,
+   "t": 151,
+   "lv": 11,
+   "pk": "art3",
+   "pn": "Nadir Patates Şurubu",
+   "pe": "🍶",
+   "pv": 28893,
+   "need": {
+    "gen3": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen4",
+   "n": "Anadolu Kavun",
+   "e": "🍈",
+   "cost": 2314,
+   "sell": 9255,
+   "t": 175,
+   "lv": 12,
+   "pk": "art4",
+   "pn": "Anadolu Kavun Dondurması",
+   "pe": "🍨",
+   "pv": 31491,
+   "need": {
+    "gen4": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen5",
+   "n": "Yıldız Muz",
+   "e": "🍌",
+   "cost": 2012,
+   "sell": 8046,
+   "t": 165,
+   "lv": 12,
+   "pk": "art5",
+   "pn": "Yıldız Muz Turtası",
+   "pe": "🥧",
+   "pv": 26565,
+   "need": {
+    "gen5": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen6",
+   "n": "Anadolu Salatalık",
+   "e": "🥒",
+   "cost": 1901,
+   "sell": 7603,
+   "t": 142,
+   "lv": 12,
+   "pk": "art6",
+   "pn": "Anadolu Salatalık Suyu",
+   "pe": "🧃",
+   "pv": 24365,
+   "need": {
+    "gen6": 2,
+    "honey": 1
+   }
+  }
+ ],
+ "inv": {
+  "wheat": 0,
+  "carrot": 0,
+  "pumpkin": 0,
+  "strawberry": 0,
+  "corn": 0,
+  "tomato": 0,
+  "eggplant": 0,
+  "grape": 0,
+  "pineapple": 0,
+  "mango": 0,
+  "melon": 0,
+  "gen0": 0,
+  "gen1": 0,
+  "gen2": 0,
+  "gen3": 0,
+  "gen4": 0,
+  "gen5": 0,
+  "gen6": 0
+ },
+ "farmers": [
+  {
+   "n": "Elif",
+   "e": "👩‍🍳",
+   "crop": "eggplant",
+   "q": 1,
+   "pay": 784,
+   "dur": 360000,
+   "until": 1760000374700
+  },
+  {
+   "n": "Ayşe Teyze",
+   "e": "👩‍🌾",
+   "crop": "pumpkin",
+   "q": 2,
+   "pay": 286,
+   "dur": 150000,
+   "until": 1760000204600
+  },
+  {
+   "n": "Tüccar Cemil",
+   "e": "🧳",
+   "crop": "butter",
+   "q": 7,
+   "pay": 1400,
+   "dur": 600000,
+   "until": 1760000660000,
+   "bulk": true
+  },
+  {
+   "n": "Zeynep",
+   "e": "🧑‍🌾",
+   "crop": "mango",
+   "q": 1,
+   "pay": 3240,
+   "dur": 900000,
+   "until": 1760001028100
+  }
+ ],
+ "next": 1760000192232.766,
+ "xp": 200656,
+ "hen": {
+  "own": true,
+  "eggs": 0,
+  "last": 1760000169500
+ },
+ "cow": {
+  "own": true,
+  "milk": 0,
+  "last": 1760000151500
+ },
+ "bee": {
+  "own": true,
+  "honey": 0,
+  "last": 1760000145500
+ },
+ "nextEv": 1760000209710.5706,
+ "up": {
+  "fert": 0,
+  "price": 0,
+  "call": 0,
+  "xp": 0,
+  "coop": 0,
+  "irrig": 0,
+  "barn": 0,
+  "auto": 3,
+  "stand": 0,
+  "care": 0,
+  "craft": 0,
+  "luck": 0,
+  "fund": 0
+ },
+ "quests": [
+  {
+   "t": "harvest",
+   "k": "wheat",
+   "n": 20,
+   "p": 0,
+   "r": 144
+  },
+  {
+   "t": "harvest",
+   "k": "pumpkin",
+   "n": 7,
+   "p": 0,
+   "r": 462
+  },
+  {
+   "t": "harvest",
+   "k": "pumpkin",
+   "n": 7,
+   "p": 0,
+   "r": 462
+  }
+ ],
+ "set": 0,
+ "nextBulk": 1760000259062.764,
+ "prod": {
+  "egg": 11,
+  "milk": 7,
+  "honey": 5,
+  "omelet": 0,
+  "butter": 0,
+  "cheese": 0,
+  "cake": 0,
+  "gozleme": 0,
+  "icecream": 0,
+  "honeycake": 0,
+  "parfait": 0,
+  "pie": 0,
+  "art0": 0,
+  "art1": 0,
+  "art2": 0,
+  "art3": 0,
+  "art4": 0,
+  "art5": 0,
+  "art6": 0
+ },
+ "season": 1,
+ "seasonUntil": 1760000360000,
+ "stats": {
+  "harvested": 0,
+  "earned": 1540,
+  "deals": 0,
+  "crows": 0,
+  "crafted": 0,
+  "maxSale": 0
+ },
+ "ach": {
+  "ani": 1760000001500
+ },
+ "achTier": {
+  "lvl": 1,
+  "harv": 0,
+  "craft": 0,
+  "deal": 0,
+  "earn": 0,
+  "evo": 1
+ },
+ "daily": {
+  "streak": 0,
+  "lastClaim": 0
+ },
+ "gh": {
+  "own": true,
+  "plots": [
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   }
+  ]
+ },
+ "hot": [
+  "gen0",
+  "tomato"
+ ],
+ "toolFilter": "all",
+ "recFilter": "all",
+ "autoOn": true,
+ "guideDone": false,
+ "welcomed": false,
+ "lastAuto": 1760000180000,
+ "sellMode": "all",
+ "tab": "market",
+ "muted": false,
+ "musicOn": true,
+ "theme": "auto",
+ "lastSeen": 1760000180000,
+ "lastPass": 1760000000000,
+ "ev": null
+}
