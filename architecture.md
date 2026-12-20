@@ -1,4 +1,4 @@
-# Küçük Çiftlik — Architecture through KF-03C.3
+# Küçük Çiftlik — Architecture through KF-03C.1
 
 [Current status](PROJECT_STATE.md) · [Design decisions](DECISIONS.md) · [Known limitations](BACKLOG.md)
 
@@ -10,9 +10,9 @@ Küçük Çiftlik is a zero-dependency browser application deployed as static as
 
 ---
 
-### Action chains (KF-03C.3: `src/core/game-flow.mjs`, `src/core/apply-changes.mjs`)
+### Action chains (KF-03C.3 and KF-03C.1: `src/core/game-flow.mjs`, `src/core/apply-changes.mjs`)
 
-The `*-actions.mjs` modules compute change sets without touching their input. `apply-changes.mjs` writes a change set into the live state and catalogs, and `game-flow.mjs` runs the ordered chains: XP, level up and evolution, quests, achievements, field and greenhouse harvest, sales, workshop, animals and the daily reward. Neither module uses the DOM, storage, `Date`, `Math.random` or timers.
+The `*-actions.mjs` modules compute change sets without touching their input. `apply-changes.mjs` writes a change set into the live state and catalogs, and `game-flow.mjs` runs the ordered chains: XP, level up and evolution, quests, achievements, field and greenhouse harvest, sales, workshop, animals and the daily reward, and (KF-03C.1) plot and greenhouse interaction, critter rewards, bulk harvest, planting and watering, greenhouse and upgrade purchases and the new land set. The page passes the selected tool and whether a plot was reached by dragging; pointer and keyboard binding, the two-click land confirmation and DOM rebuilding stay in `index.html`. Neither module uses the DOM, storage, `Date`, `Math.random` or timers.
 
 `index.html` supplies the ports:
 
@@ -24,7 +24,7 @@ The `*-actions.mjs` modules compute change sets without touching their input. `a
 | `emit(type, data)` | Synchronous, at the exact point of the effect. Handlers read state but do not change it, read the clock, draw gameplay RNG or call back into the flow. Text, sound and effects stay in the page. |
 | `commit()` | End of a player action: redraw, then save. |
 
-A failed step is not caught or rolled back, so an error or an invalid RNG sample leaves the chain where it stopped. Plot and greenhouse clicks, bulk actions, purchases, critter rewards, the tick, orders, offline progress and Steward settings are still orchestrated in `index.html` (planned as KF-03C.1 and KF-03C.2).
+A failed step is not caught or rolled back, so an error or an invalid RNG sample leaves the chain where it stopped. The tick, orders, offline progress and Steward settings are still orchestrated in `index.html` (planned as KF-03C.2).
 
 ## 2. KF-UX.5A Reliable Steward Automation (`src/core/scheduler-actions.mjs` & `src/core/save-state.mjs`)
 

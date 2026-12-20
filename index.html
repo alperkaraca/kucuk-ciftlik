@@ -1423,6 +1423,57 @@ const ANIMAL_TEXT={
 };
 // Text and effects for finished (or refused) player actions, chosen by result code.
 const GAME_OUTCOMES={
+  BUTTERFLY_CLAIMED:r=>{
+    const up=levelUpText(r.levelUp);
+    sfx.butterfly();pop(cells[r.index],"🦋 2× HIZ!");
+    say(`🦋 Altın Kelebek yakalandı! 30 sn boyunca 2× büyüme hızı +${r.xp} XP. ${up}`);
+  },
+  MOLE_CLAIMED:r=>{
+    const up=levelUpText(r.levelUp),c=CROPS[r.cropKey];
+    sfx.mole();pop(cells[r.index],`+${r.quantity} ${c.e}`);
+    say(`🦔 Köstebek kaçarken ${r.quantity}× ${c.e} ${c.n} bıraktı! +${r.xp} XP. ${up}`);
+  },
+  CROW_CLAIMED:r=>{
+    const up=levelUpText(r.levelUp);
+    sfx.crow();pop(cells[r.index],"+15 XP");say(`🐦 Kuzgunu kovaladın! +${r.xp} XP. ${up}`);
+  },
+  PLOT_UNLOCKED:r=>{sfx.unlock();fx.trigger("unlock",cells[r.index]);say("Yeni tarla açıldı! 🎉")},
+  UNLOCK_OUT_OF_ORDER:()=>{sfx.err();say("Tarlaları sırayla açman gerekiyor.")},
+  UNLOCK_SHORT:r=>{sfx.err();say(`Bu tarla ${r.cost} 🪙 — henüz yeterli paran yok.`)},
+  WATER_NOTHING:()=>say("Önce bir şey ek."),
+  PLOT_PLANTED:r=>{sfx.plant();fx.trigger("plant",cells[r.index]);if(!r.drag)say(`${CROPS[r.cropKey].n} ekildi.`)},
+  SEED_TIP:r=>say(`Paran bitti! Küçük bir bahşiş: +${r.coins} 🪙`),
+  SEED_SHORT:r=>{const c=CROPS[r.cropKey];sfx.err();say(`${c.n} tohumu ${c.cost} 🪙.`)},
+  PLOT_WATERED:r=>{sfx.water();fx.trigger("water",cells[r.index]);if(!r.drag)say("Sulandı, daha hızlı büyüyecek.")},
+  NOT_RIPE:()=>say("Henüz olgunlaşmadı."),
+  GH_SELF_WATERED:()=>say("Sera zaten otomatik sulanıyor; bir tohum seç."),
+  GH_PLANTED:r=>{sfx.plant();fx.trigger("plant",ghCells[r.index]);if(!r.drag)say(`🏡 Seraya ${CROPS[r.cropKey].n} ekildi.`)},
+  GH_SEED_SHORT:r=>{const c=CROPS[r.cropKey];sfx.err();say(`${c.n} tohumu ${fmtNum(c.cost)} 🪙.`)},
+  GH_NOT_RIPE:()=>say("Seradaki ekin hızla büyüyor."),
+  ALL_HARVESTED:r=>{sfx.harvest();fx.trigger("harvest",field);say(`🌾 ${r.count} tarladan ürün toplandı!`)},
+  NOTHING_RIPE:()=>say("Henüz olgunlaşmış ürün yok."),
+  PLANT_ALL_NO_SEED:()=>say("Toplu ekim için önce bir tohum seç."),
+  ALL_PLANTED:r=>{const c=CROPS[r.cropKey];sfx.plant();fx.trigger("plant",field);say(`${c.e} ${r.count} boş tarlaya ${c.n} ekildi.`)},
+  PLANT_ALL_SHORT:r=>say(`${CROPS[r.cropKey].n} için yeterli altın yok.`),
+  PLANT_ALL_FULL:()=>say("Boş açık tarla kalmadı."),
+  ALL_WATERED:r=>{sfx.water();fx.trigger("water",field);say(`💧 ${r.count} tarla sulandı!`)},
+  NOTHING_TO_WATER:()=>say("Sulanacak büyüyen ekin yok."),
+  GREENHOUSE_SHORT:()=>{sfx.err();say("Sera kurmak için 1.500 🪙 gerekiyor.")},
+  GREENHOUSE_BOUGHT:()=>{
+    sfx.levelup();confetti();
+    say("🏡 Sera kuruldu! Buradaki ekinler %40 daha hızlı büyür ve kuzgunlardan korunur.");
+    buildGreenhouse();
+  },
+  UPGRADE_BOUGHT:r=>{
+    if(r.upgradeKey==="auto"){stewardExpanded=true;stewardSig=""}
+    sfx.coin();say(`${UP[r.upgradeKey].e} ${UP[r.upgradeKey].n} yükseltildi: seviye ${r.level}.`);
+  },
+  PRESTIGED:r=>{
+    if(r.planClamped)stewardSig="";
+    landArm=false;
+    buildField();sfx.levelup();confetti();
+    say(`🌍 Yeni arazi: ${setInfo(S.set).n}! Bonusların kalıcı, yeni tarlalar seni bekliyor.`);
+  },
   ORDER_SHORT:r=>{sfx.err();say(`${r.farmerName} ${r.required}× ${nm(r.itemKey)} istiyor, stokta ${r.available} var.`)},
   ORDER_SOLD:r=>{
     const up=levelUpText(r.levelUp);
@@ -1457,7 +1508,7 @@ const GAME_OUTCOMES={
   }
 };
 const flow=gameFlow.createGameFlow(
-  {rules,actions,economyActions,progressionActions,saveState},
+  {rules,actions,economyActions,progressionActions,saveState,worldActions,schedulerActions},
   {
     getState:()=>S,
     getCatalogs:()=>({...getActionCatalogs(),validAchIds:VALID_ACH_IDS,validTrackKeys:VALID_TRACK_KEYS}),
@@ -1632,16 +1683,7 @@ function buildGreenhouse(){
   const wrap=$("ghWrap");ghCells=[];ghParts=[];ghSig=[];
   if(!S.gh.own){
     wrap.innerHTML=`<button class="gh-buy" id="btnBuyGh"><div><b>🏡 Sera Kur (4 Özel Tarla)</b><br><small>%40 daha hızlı büyüme, otomatik sulama, kuzgun koruması ve +%25 çift hasat</small></div><span class="sell">🪙 1.500</span></button>`;
-    $("btnBuyGh").onclick=()=>{
-      const res=actions.buyGreenhouse(S);
-      if(!res.ok){
-        if(res.code==="INSUFFICIENT_COINS"){sfx.err();say("Sera kurmak için 1.500 🪙 gerekiyor.");}
-        return;
-      }
-      applyActionChanges(res.changes);sfx.levelup();confetti();
-      say("🏡 Sera kuruldu! Buradaki ekinler %40 daha hızlı büyür ve kuzgunlardan korunur.");
-      buildGreenhouse();render();save();
-    };
+    $("btnBuyGh").onclick=()=>{flow.buyGreenhouse()};
     return;
   }
   wrap.innerHTML=`<div class="gh-conservatory"><div class="gh-canopy" aria-hidden="true"></div><div class="gh-label"><span>🏡 Sera (%40 hızlı · otomatik sulu · kuzgun korumalı)</span></div><div class="gh-field" id="ghField"></div></div>`;
@@ -1678,116 +1720,18 @@ window.addEventListener("pointermove",e=>{
     if(!dragUsed.has(key)){dragUsed.add(key);clickGh(+btn.dataset.gh,true)}
   }
 });
-function clickGh(i,fromDrag=false){
-  const p=S.gh.plots[i];
-  if(!p)return;
-  if(!p.crop){
-    if(S.tool==="water"){if(!fromDrag)say("Sera zaten otomatik sulanıyor; bir tohum seç.");return}
-    const res=actions.plantGreenhousePlot(S,getActionCatalogs(),{plotIndex:i,cropKey:S.tool,nowMs:clockNow()});
-    if(res.ok){
-      applyActionChanges(res.changes);
-      const c=CROPS[res.data.cropKey];
-      sfx.plant();fx.trigger("plant",ghCells[i]);if(!fromDrag)say(`🏡 Seraya ${c.n} ekildi.`);
-    }else if(res.code==="INSUFFICIENT_COINS"&&!fromDrag){
-      const c=CROPS[res.data.cropKey];
-      sfx.err();say(`${c.n} tohumu ${fmtNum(c.cost)} 🪙.`);
-    }
-  }else if(pct(p)>=1){
-    harvestGh(i,!fromDrag);
-  }else if(!fromDrag){
-    say("Seradaki ekin hızla büyüyor.");
-  }
-  checkAchs();render();save();
-}
+function clickGh(i,fromDrag=false){flow.interactGreenhouse(i,{tool:S.tool,drag:fromDrag})}
 function harvestGh(i,announce=true){return flow.harvest({greenhouse:true,index:i,announce})}
 window.addEventListener("pointerup",()=>{dragging=false;dragUsed.clear()});
 window.addEventListener("pointercancel",()=>{dragging=false;dragUsed.clear()});
 
-function clickPlot(i,fromDrag=false){
-  if(S.crow&&S.crow.i===i){
-    const kind=S.crow.kind||"crow";
-    S.crow=null;
-    if(kind==="butterfly"){
-      S.ev={k:"butterfly",until:clockNow()+30000};
-      const up=addXp(25);sfx.butterfly();pop(cells[i],"🦋 2× HIZ!");
-      say(`🦋 Altın Kelebek yakalandı! 30 sn boyunca 2× büyüme hızı +25 XP. ${up}`);
-    }else if(kind==="mole"){
-      const unlocked=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl());
-      const rk=unlocked[unlocked.length-1]||"wheat",qty=2+Math.floor(gameRandom()*3);
-      S.inv[rk]=(S.inv[rk]||0)+qty;const up=addXp(20);
-      sfx.mole();pop(cells[i],`+${qty} ${CROPS[rk].e}`);
-      say(`🦔 Köstebek kaçarken ${qty}× ${CROPS[rk].e} ${CROPS[rk].n} bıraktı! +20 XP. ${up}`);
-    }else{
-      S.stats.crows++;const xp=15,up=addXp(xp);
-      sfx.crow();pop(cells[i],"+15 XP");say(`🐦 Kuzgunu kovaladın! +${xp} XP. ${up}`);
-    }
-    checkAchs();render();save();return;
-  }
-  const p=S.plots[i];
-  if(!p)return;
-  if(!p.open){
-    if(fromDrag)return;
-    const res=actions.unlockFieldPlot(S,{plotIndex:i});
-    if(res.ok){
-      applyActionChanges(res.changes);
-      sfx.unlock();fx.trigger("unlock",cells[i]);say("Yeni tarla açıldı! 🎉");
-    }else if(res.code==="OUT_OF_ORDER_UNLOCK"){
-      sfx.err();say("Tarlaları sırayla açman gerekiyor.");return;
-    }else if(res.code==="INSUFFICIENT_COINS"){
-      sfx.err();say(`Bu tarla ${res.data.cost} 🪙 — henüz yeterli paran yok.`);
-    }
-  }else if(!p.crop){
-    if(S.tool==="water"){if(!fromDrag)say("Önce bir şey ek.");return}
-    const res=actions.plantFieldPlot(S,getActionCatalogs(),{plotIndex:i,cropKey:S.tool,nowMs:clockNow(),irrigationRoll:gameRandom});
-    if(res.ok){
-      applyActionChanges(res.changes);
-      const c=CROPS[res.data.cropKey];
-      sfx.plant();fx.trigger("plant",cells[i]);if(!fromDrag)say(`${c.n} ekildi.`);
-    }else if(res.code==="INSUFFICIENT_COINS"&&!fromDrag){
-      const c=CROPS[res.data.cropKey];
-      if(S.coins<5&&!S.plots.some(x=>x.crop)){S.coins+=10;say("Paran bitti! Küçük bir bahşiş: +10 🪙")}
-      else{sfx.err();say(`${c.n} tohumu ${c.cost} 🪙.`)}
-    }
-  }else if(pct(p)>=1){
-    harvestOne(i,!fromDrag);
-  }else if(S.tool==="water"&&!p.wet){
-    const res=actions.waterFieldPlot(S,{plotIndex:i,nowMs:clockNow()});
-    if(res.ok){
-      applyActionChanges(res.changes);
-      sfx.water();fx.trigger("water",cells[i]);if(!fromDrag)say("Sulandı, daha hızlı büyüyecek.");
-    }
-  }else if(!fromDrag){
-    say("Henüz olgunlaşmadı.");
-  }
-  checkAchs();render();save();
-}
+function clickPlot(i,fromDrag=false){flow.interactPlot(i,{tool:S.tool,drag:fromDrag})}
 
 function harvestOne(i,announce=true){return flow.harvest({greenhouse:false,index:i,announce})}
 
 // Bulk field actions
-$("qHarvest").onclick=()=>{
-  let cnt=0;
-  for(let i=0;i<S.plots.length;i++){if(harvestOne(i,false))cnt++}
-  if(S.gh.own)for(let i=0;i<S.gh.plots.length;i++){if(harvestGh(i,false))cnt++}
-  if(cnt){sfx.harvest();fx.trigger("harvest",field);say(`🌾 ${cnt} tarladan ürün toplandı!`);checkAchs();render();save()}
-  else say("Henüz olgunlaşmış ürün yok.");
-};
-$("qPlant").onclick=()=>{
-  if(S.tool==="water"){say("Toplu ekim için önce bir tohum seç.");return}
-  const c=CROPS[S.tool];if(!c)return;
-  const catalogs=getActionCatalogs();
-  let cnt=0;
-  for(let i=0;i<S.plots.length;i++){
-    const res=actions.plantFieldPlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:clockNow(),irrigationRoll:gameRandom});
-    if(res.ok){applyActionChanges(res.changes);cnt++}
-  }
-  if(S.gh.own)for(let i=0;i<S.gh.plots.length;i++){
-    const res=actions.plantGreenhousePlot(S,catalogs,{plotIndex:i,cropKey:S.tool,nowMs:clockNow()});
-    if(res.ok){applyActionChanges(res.changes);cnt++}
-  }
-  if(cnt){sfx.plant();fx.trigger("plant",field);say(`${c.e} ${cnt} boş tarlaya ${c.n} ekildi.`);render();save()}
-  else say(S.coins<c.cost?`${c.n} için yeterli altın yok.`:"Boş açık tarla kalmadı.");
-};
+$("qHarvest").onclick=()=>{flow.harvestAll()};
+$("qPlant").onclick=()=>{flow.plantAll(S.tool)};
 function toggleStewardOn(){lastStewardCycle=null;S.autoOn=!S.autoOn;stewardSig="";render();save()}
 $("qAuto").onclick=toggleStewardOn;
 if($("stewardToggle"))$("stewardToggle").onclick=toggleStewardOn;
@@ -1856,15 +1800,7 @@ if($("stewardWater"))$("stewardWater").onclick=()=>{
   const cur=schedulerActions.getStewardConfig(S).autoWater;
   updateStewardConfig({autoWater:!cur});
 };
-$("qWater").onclick=()=>{
-  const now=clockNow();let cnt=0;
-  for(let i=0;i<S.plots.length;i++){
-    const res=actions.waterFieldPlot(S,{plotIndex:i,nowMs:now});
-    if(res.ok){applyActionChanges(res.changes);cnt++}
-  }
-  if(cnt){sfx.water();fx.trigger("water",field);say(`💧 ${cnt} tarla sulandı!`);render();save()}
-  else say("Sulanacak büyüyen ekin yok.");
-};
+$("qWater").onclick=()=>{flow.waterAll()};
 
 function levelUpText(up){
   if(!up)return "";
@@ -2043,17 +1979,7 @@ function renderShop(){
   }).join("");
   $("shop").querySelectorAll(".sell").forEach(b=>b.onclick=()=>buyUp(b.dataset.k));
 }
-function buyUp(k){
-  const res=actions.buyUpgrade(S,getActionCatalogs(),{upgradeKey:k});
-  if(!res.ok)return;
-  applyActionChanges(res.changes);
-  if(k==="auto"){
-    if(!S.steward?.fieldPlan)S.steward={...S.steward,fieldPlan:[],plantGreenhouse:false};
-    stewardExpanded=true;
-    stewardSig="";
-  }
-  sfx.coin();say(`${UP[k].e} ${UP[k].n} yükseltildi: seviye ${S.up[k]}.`);render();save();
-}
+function buyUp(k){flow.buyUpgrade(k)}
 
 const setPrice=()=>rules.landSetPrice(S.set);
 const plotRefund=()=>progressionActions.landPlotRefund(S);
@@ -2079,18 +2005,7 @@ function renderLand(){
 }
 function landClick(){
   if(!landArm){landArm=true;setTimeout(()=>{landArm=false;render()},4000);render();return}
-  const res=progressionActions.prestigeLandSet(S);
-  if(!res.ok)return;
-  applyActionChanges(res.changes);
-  if(S.steward&&Array.isArray(S.steward.fieldPlan)&&S.steward.fieldPlan.length){
-    const openNow=S.plots.filter(p=>p.open).length;
-    S.steward={...S.steward,fieldPlan:schedulerActions.clampFieldPlanToOpenPlots(S.steward.fieldPlan,openNow)};
-    stewardSig="";
-  }
-  landArm=false;
-  buildField();sfx.levelup();confetti();
-  say(`🌍 Yeni arazi: ${setInfo(S.set).n}! Bonusların kalıcı, yeni tarlalar seni bekliyor.`);
-  checkAchs();render();save();
+  flow.prestige();
 }
 
 // Evolution (Lv 10 -> 1000+ continuous discovery: 1-3 new crops + artisan recipes every level)

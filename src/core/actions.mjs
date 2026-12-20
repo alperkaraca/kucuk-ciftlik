@@ -4,6 +4,9 @@ import * as rules from "./rules.mjs";
 
 export const GREENHOUSE_COST = 1500;
 
+// A broke player with nothing growing gets just enough for a first seed.
+export const SEED_TIP = Object.freeze({ below: 5, coins: 10 });
+
 export const ANIMAL_CONFIG = Object.freeze({
   hen: Object.freeze({ cost: 150, stockKey: "eggs", prodKey: "egg" }),
   cow: Object.freeze({ cost: 400, stockKey: "milk", prodKey: "milk" }),
@@ -175,6 +178,16 @@ export function waterFieldPlot(state, params) {
     },
     { plotIndex, cropKey: plot.crop, previousAt: plot.at, nextAt, reductionMs }
   );
+}
+
+export function claimSeedTip(state) {
+  if (!state || !Array.isArray(state.plots)) {
+    return rejectResult("INVALID_STATE");
+  }
+  if (!(state.coins < SEED_TIP.below) || state.plots.some(plot => plot.crop)) {
+    return rejectResult("TIP_NOT_DUE", { coins: state.coins });
+  }
+  return okResult("SEED_TIP", { coins: state.coins + SEED_TIP.coins }, { coins: SEED_TIP.coins });
 }
 
 export function unlockFieldPlot(state, params) {

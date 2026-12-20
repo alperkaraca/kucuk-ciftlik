@@ -1,4 +1,4 @@
-// Küçük Çiftlik — Ordered action chains over the pure core actions (KF-03C.3)
+// Küçük Çiftlik — Ordered action chains over the pure core actions (KF-03C.3, KF-03C.1)
 // Computes no game rules of its own. Zero DOM, window, localStorage, Web Audio, Date.now(),
 // Math.random() or timers: time, randomness, state and presentation all come through ports.
 import { applyActionChanges } from "./apply-changes.mjs";
@@ -7,7 +7,7 @@ import { applyActionChanges } from "./apply-changes.mjs";
 // Handlers may read state but must not change it, read the clock, draw gameplay RNG or call back
 // into the flow. Errors are not caught: a failing step leaves the chain exactly where it stopped.
 export function createGameFlow(modules, ports) {
-  const { rules, actions, economyActions, progressionActions, saveState } = modules;
+  const { rules, actions, economyActions, progressionActions, saveState, worldActions, schedulerActions } = modules;
   // getState/getCatalogs are asked on every use: import and reset replace the state object.
   const { getState, getCatalogs, onCatalogGrowth, now, random, emit, commit } = ports;
   const applyDeps = {
@@ -192,8 +192,197 @@ export function createGameFlow(modules, ports) {
     finishAction();
   }
 
+  // --- Field, greenhouse, purchases and land (KF-03C.1) ---
+  // `tool` is the player's selection in the page; `drag` marks a plot reached by dragging, which
+  // never unlocks, never tips and stays quiet about most things.
+
+  function claimCritter(index) {
+    const kind = getState().crow.kind || "crow";
+    apply({ clearCrow: true });
+    const res = worldActions.claimCritter(getState(), getCatalogs(), { kind, now, rng: random });
+    apply(res.changes);
+    const levelUp = grantXp(res.data.xp);
+    emit("outcome", { ...res.data, code: res.code, index, levelUp });
+    finishAction();
+  }
+
+  function interactPlot(index, { tool, drag = false }) {
+    if (getState().crow && getState().crow.i === index) {
+      claimCritter(index);
+      return;
+    }
+    const plot = getState().plots[index];
+    if (!plot) return;
+    if (!plot.open) {
+      if (drag) return;
+      const res = actions.unlockFieldPlot(getState(), { plotIndex: index });
+      if (res.ok) {
+        apply(res.changes);
+        emit("outcome", { code: "PLOT_UNLOCKED", index });
+      } else if (res.code === "OUT_OF_ORDER_UNLOCK") {
+        emit("outcome", { code: "UNLOCK_OUT_OF_ORDER", index });
+        return;
+      } else if (res.code === "INSUFFICIENT_COINS") {
+        emit("outcome", { code: "UNLOCK_SHORT", index, cost: res.data.cost });
+      }
+    } else if (!plot.crop) {
+      if (tool === "water") {
+        if (!drag) emit("outcome", { code: "WATER_NOTHING", index });
+        return;
+      }
+      const res = actions.plantFieldPlot(getState(), getCatalogs(), { plotIndex: index, cropKey: tool, nowMs: now(), irrigationRoll: random });
+      if (res.ok) {
+        apply(res.changes);
+        emit("outcome", { code: "PLOT_PLANTED", index, cropKey: res.data.cropKey, drag });
+      } else if (res.code === "INSUFFICIENT_COINS" && !drag) {
+        const tip = actions.claimSeedTip(getState());
+        if (tip.ok) {
+          apply(tip.changes);
+          emit("outcome", { code: "SEED_TIP", index, coins: tip.data.coins });
+        } else {
+          emit("outcome", { code: "SEED_SHORT", index, cropKey: res.data.cropKey });
+        }
+      }
+    } else if (rules.cropProgress(plot, now()) >= 1) {
+      harvest({ greenhouse: false, index, announce: !drag });
+    } else if (tool === "water" && !plot.wet) {
+      const res = actions.waterFieldPlot(getState(), { plotIndex: index, nowMs: now() });
+      if (res.ok) {
+        apply(res.changes);
+        emit("outcome", { code: "PLOT_WATERED", index, drag });
+      }
+    } else if (!drag) {
+      emit("outcome", { code: "NOT_RIPE", index });
+    }
+    finishAction();
+  }
+
+  function interactGreenhouse(index, { tool, drag = false }) {
+    const plot = getState().gh.plots[index];
+    if (!plot) return;
+    if (!plot.crop) {
+      if (tool === "water") {
+        if (!drag) emit("outcome", { code: "GH_SELF_WATERED", index });
+        return;
+      }
+      const res = actions.plantGreenhousePlot(getState(), getCatalogs(), { plotIndex: index, cropKey: tool, nowMs: now() });
+      if (res.ok) {
+        apply(res.changes);
+        emit("outcome", { code: "GH_PLANTED", index, cropKey: res.data.cropKey, drag });
+      } else if (res.code === "INSUFFICIENT_COINS" && !drag) {
+        emit("outcome", { code: "GH_SEED_SHORT", index, cropKey: res.data.cropKey });
+      }
+    } else if (rules.cropProgress(plot, now()) >= 1) {
+      harvest({ greenhouse: true, index, announce: !drag });
+    } else if (!drag) {
+      emit("outcome", { code: "GH_NOT_RIPE", index });
+    }
+    finishAction();
+  }
+
+  // Bulk actions: field first, then greenhouse. Unlike single clicks, planting and watering do not
+  // check achievements, and a bulk action that did nothing is not saved.
+  function harvestAll() {
+    let count = 0;
+    for (let i = 0; i < getState().plots.length; i++) {
+      if (harvest({ greenhouse: false, index: i, announce: false })) count++;
+    }
+    if (getState().gh.own) {
+      for (let i = 0; i < getState().gh.plots.length; i++) {
+        if (harvest({ greenhouse: true, index: i, announce: false })) count++;
+      }
+    }
+    if (!count) {
+      emit("outcome", { code: "NOTHING_RIPE" });
+      return;
+    }
+    emit("outcome", { code: "ALL_HARVESTED", count });
+    finishAction();
+  }
+
+  function plantAll(cropKey) {
+    if (cropKey === "water") {
+      emit("outcome", { code: "PLANT_ALL_NO_SEED" });
+      return;
+    }
+    const catalogs = getCatalogs();
+    const crop = catalogs.crops[cropKey];
+    if (!crop) return;
+    let count = 0;
+    for (let i = 0; i < getState().plots.length; i++) {
+      const res = actions.plantFieldPlot(getState(), catalogs, { plotIndex: i, cropKey, nowMs: now(), irrigationRoll: random });
+      if (res.ok) { apply(res.changes); count++; }
+    }
+    if (getState().gh.own) {
+      for (let i = 0; i < getState().gh.plots.length; i++) {
+        const res = actions.plantGreenhousePlot(getState(), catalogs, { plotIndex: i, cropKey, nowMs: now() });
+        if (res.ok) { apply(res.changes); count++; }
+      }
+    }
+    if (!count) {
+      emit("outcome", { code: getState().coins < crop.cost ? "PLANT_ALL_SHORT" : "PLANT_ALL_FULL", cropKey });
+      return;
+    }
+    emit("outcome", { code: "ALL_PLANTED", cropKey, count });
+    commit();
+  }
+
+  function waterAll() {
+    const nowMs = now();
+    let count = 0;
+    for (let i = 0; i < getState().plots.length; i++) {
+      const res = actions.waterFieldPlot(getState(), { plotIndex: i, nowMs });
+      if (res.ok) { apply(res.changes); count++; }
+    }
+    if (!count) {
+      emit("outcome", { code: "NOTHING_TO_WATER" });
+      return;
+    }
+    emit("outcome", { code: "ALL_WATERED", count });
+    commit();
+  }
+
+  function buyGreenhouse() {
+    const res = actions.buyGreenhouse(getState());
+    if (!res.ok) {
+      if (res.code === "INSUFFICIENT_COINS") emit("outcome", { code: "GREENHOUSE_SHORT", cost: res.data.cost });
+      return;
+    }
+    apply(res.changes);
+    emit("outcome", { code: "GREENHOUSE_BOUGHT" });
+    commit();
+  }
+
+  function buyUpgrade(upgradeKey) {
+    const res = actions.buyUpgrade(getState(), getCatalogs(), { upgradeKey });
+    if (!res.ok) return;
+    apply(res.changes);
+    // The first Steward purchase starts with no planting quota and the greenhouse off.
+    if (upgradeKey === "auto" && !getState().steward?.fieldPlan) {
+      apply({ steward: { ...getState().steward, fieldPlan: [], plantGreenhouse: false } });
+    }
+    emit("outcome", { code: "UPGRADE_BOUGHT", upgradeKey, level: res.data.level });
+    commit();
+  }
+
+  function prestige() {
+    const res = progressionActions.prestigeLandSet(getState());
+    if (!res.ok) return;
+    apply(res.changes);
+    // The new land opens fewer plots, so the Steward's field quotas are cut to fit.
+    const steward = getState().steward;
+    const planClamped = Boolean(steward && Array.isArray(steward.fieldPlan) && steward.fieldPlan.length);
+    if (planClamped) {
+      const openPlots = getState().plots.filter(plot => plot.open).length;
+      apply({ steward: { ...steward, fieldPlan: schedulerActions.clampFieldPlanToOpenPlots(steward.fieldPlan, openPlots) } });
+    }
+    emit("outcome", { code: "PRESTIGED", planClamped });
+    finishAction();
+  }
+
   return {
     apply, grantXp, evolve, checkAchievements, ensureQuests, advanceQuests, harvest,
-    sellToFarmer, sellCrop, sellProduct, craft, animal, claimDaily
+    sellToFarmer, sellCrop, sellProduct, craft, animal, claimDaily,
+    interactPlot, interactGreenhouse, harvestAll, plantAll, waterAll, buyGreenhouse, buyUpgrade, prestige
   };
 }
