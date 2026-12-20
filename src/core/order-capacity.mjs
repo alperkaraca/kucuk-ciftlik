@@ -7,6 +7,7 @@
 // Assumes an active player: harvests, replants, waters and collects at once.
 // Counts only what is certain: no double harvest, luck, events or future sales.
 import * as rules from "./rules.mjs";
+import { SEASON_DURATION_MS } from "./world-actions.mjs";
 
 export const ANIMAL_STEP_MS = Object.freeze({ egg: 20_000, milk: 30_000, honey: 35_000 });
 const ANIMALS = Object.freeze({
@@ -35,13 +36,20 @@ export function createOrderPlanner(state, catalogs, nowMs) {
   const careLevel = state.up && Number.isFinite(state.up.care) ? state.up.care : 0;
   const careMult = Math.max(0.2, 1 - 0.12 * careLevel);
   const steady = { ...state, ev: null, up: { ...state.up, fert: count(state.up && state.up.fert) } };
-  const later = { ...steady, season: count(state.season) + 1 };
+  // Every other season that can follow the current one.
+  const seasonCount = (catalogs.seasons && catalogs.seasons.length) || 4;
+  const upcoming = Array.from({ length: seasonCount - 1 }, (_, i) => ({ ...steady, season: count(state.season) + i + 1 }));
+  const seasonMs = catalogs.seasonDurationMs > 0 ? catalogs.seasonDurationMs : SEASON_DURATION_MS;
 
-  // Growth time for a new planting. A window that crosses a season change uses the slower one.
+  // Growth time for a new planting: the slowest of all seasons that can start before the due time.
+  // A plot may free late, and late ticks only push season changes back.
   function growMs(key, greenhouse, dueMs) {
     let speed = rules.cropGrowSpeedMultiplier(key, steady, crops, catalogs.seasons, greenhouse);
     if (Number.isFinite(state.seasonUntil) && state.seasonUntil < dueMs) {
-      speed = Math.max(speed, rules.cropGrowSpeedMultiplier(key, later, crops, catalogs.seasons, greenhouse));
+      const changes = 1 + Math.floor((dueMs - Math.max(state.seasonUntil, nowMs)) / seasonMs);
+      for (let i = 0; i < Math.min(changes, upcoming.length); i++) {
+        speed = Math.max(speed, rules.cropGrowSpeedMultiplier(key, upcoming[i], crops, catalogs.seasons, greenhouse));
+      }
     }
     return Math.max(1000, crops[key].t * 1000 * speed * (greenhouse ? 1 : WATERED));
   }

@@ -239,3 +239,23 @@ test("14. New game: the first order can be delivered, and filling a bulk order f
     }
   }
 });
+
+test("15. A plot that frees after several season changes may plant in a slower season", () => {
+  // Spring (×0.85) → summer (summer crop ×0.75) → autumn (×1). Effective growth: 59.5 s, 52.5 s, 70 s.
+  const catalogs = { ...CATALOGS, crops: { ...CROPS, melon: { cost: 10, sell: 50, t: 100, sea: "summer" } } };
+  const state = farm({ plots: 1, season: 0, seasonUntil: NOW + 10_000 });
+  // Busy until 200 s; the season changes at 10 s and 190 s, so the next planting is in autumn.
+  state.plots[0] = { open: true, crop: "wheat", at: NOW, dur: 200_000, wet: true };
+  const readyAt = seconds => createOrderPlanner(state, catalogs, NOW).finishTime(order("melon", 1, seconds));
+  assert.equal(readyAt(265), null, "200 s + 70 s does not fit");
+  assert.equal(readyAt(275), NOW + 270_000);
+
+  // A season that cannot start before the due time is not counted.
+  state.plots[0] = { open: true, crop: null, at: 0, dur: 0, wet: false };
+  assert.equal(readyAt(60), NOW + 59_500, "only spring and summer can start within 60 s");
+
+  // An overdue season change happens on the next tick, so later changes count from now.
+  state.seasonUntil = NOW - 500_000;
+  assert.equal(readyAt(60), NOW + 59_500);
+  assert.equal(readyAt(200), NOW + 70_000);
+});
