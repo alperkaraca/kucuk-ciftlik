@@ -1,0 +1,15 @@
+# Yayın izin listesi: burada açıkça izin verilmeyen hiçbir dosya siteye yüklenmez.
+# Oyuna yeni bir dosya türü eklenirse (ör. png, css) buraya da eklenmelidir.
+*
+
+# _headers bilerek listede yok: Wrangler kurallarını yine okur; izin verilirse
+# dosyanın kendisi de indirilebilir hale gelir.
+!/index.html
+
+!/src/
+!/src/**/
+!/src/**/*.mjs
+
+!/assets/
+!/assets/**/
+!/assets/**/*.svg
