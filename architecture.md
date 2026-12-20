@@ -1,4 +1,4 @@
-# Küçük Çiftlik — Architecture through KF-UX.5C
+# Küçük Çiftlik — Architecture through KF-UX.5E
 
 [Current status](PROJECT_STATE.md) · [Design decisions](DECISIONS.md) · [Known limitations](BACKLOG.md)
 
@@ -40,7 +40,7 @@ Every eligible Steward cycle executes in strict deterministic order:
 The statements in this section refer to the initial automation work only. Later changes to rules, quests, headers and orders supersede these file comparisons.
 
 - **Unchanged files in that comparison.** `rules.mjs`, `actions.mjs`, `economy-actions.mjs`, `progression-actions.mjs`, `world-actions.mjs`, `storage-adapter.mjs`, all 5 `src/ui/` modules, all 51 SVGs, all 6 historical comparison scripts, `scripts/check-syntax.mjs`, and `_headers` remain byte-identical to `2c361ee1f4c15dbc1a2600e80beb5a7930c042d2`.
-- **Outside that initial scope.** Customer order rebalancing (KF-UX.5B), quest variety & economy tuning (KF-UX.5C), deterministic simulation engine & seeded PRNG (KF-03), and future SADE Farm Adapter/Lab (KF-10/KF-11). SocraTest and SADE Core remain untouched.
+- **Outside that initial scope.** Customer order rebalancing (KF-UX.5B), quest variety & economy tuning (KF-UX.5C) and the deterministic simulation engine & seeded PRNG (KF-03).
 
 ### KF-UX.5A R1 verification notes
 
