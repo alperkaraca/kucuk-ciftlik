@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { runTouchChecks } from "./browser-touch.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const STARTUP_TIMEOUT_MS = 15_000;
@@ -858,6 +859,8 @@ async function main() {
     ) {
       throw new Error(`KF-UX.4 theme/keyboard/modal smoke check failed: ${JSON.stringify(uxCheck)}`);
     }
+
+    await runTouchChecks(cdp);
 
     if (cdp.exceptions.length > 0) {
       throw new Error(`Uncaught browser exceptions: ${cdp.exceptions.join("; ")}`);
