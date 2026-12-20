@@ -1,4 +1,4 @@
-// Küçük Çiftlik — Ordered action chains over the pure core actions (KF-03C.3, KF-03C.1)
+// Küçük Çiftlik — Ordered action chains over the pure core actions (KF-03C.3, KF-03C.1, KF-03C.2)
 // Computes no game rules of its own. Zero DOM, window, localStorage, Web Audio, Date.now(),
 // Math.random() or timers: time, randomness, state and presentation all come through ports.
 import { applyActionChanges } from "./apply-changes.mjs";
@@ -9,7 +9,7 @@ import { applyActionChanges } from "./apply-changes.mjs";
 export function createGameFlow(modules, ports) {
   const { rules, actions, economyActions, progressionActions, saveState, worldActions, schedulerActions } = modules;
   // getState/getCatalogs are asked on every use: import and reset replace the state object.
-  const { getState, getCatalogs, onCatalogGrowth, now, random, emit, commit } = ports;
+  const { getState, getCatalogs, onCatalogGrowth, now, random, emit, commit, persist } = ports;
   const applyDeps = {
     buildGeneratedCatalogEntry: saveState.buildGeneratedCatalogEntry,
     onCatalogGrowth
@@ -380,7 +380,167 @@ export function createGameFlow(modules, ports) {
     finishAction();
   }
 
+  // --- World, seasons, animals and passive income (KF-03C.2) ---
+  // `nowMs` is the single clock value of the tick that calls these.
+
+  function rollHot() {
+    const res = worldActions.rollHotCrops(getState(), getCatalogs(), { rng: random });
+    if (res.ok && res.changes) apply(res.changes);
+  }
+
+  function tickWorld(nowMs) {
+    const season = worldActions.advanceSeasonIfDue(getState(), getCatalogs(), {
+      nowMs, rng: random, seasonDurationMs: getCatalogs().seasonDurationMs
+    });
+    if (season.ok && season.changes) {
+      apply(season.changes);
+      emit("season-changed");
+      persist();
+    }
+
+    const animals = worldActions.produceAnimalsOnline(getState(), { nowMs });
+    if (animals.ok && animals.changes) apply(animals.changes);
+
+    const crow = worldActions.resolveExpiredCrow(getState(), { nowMs });
+    if (crow.ok && crow.changes) {
+      // Announced before the change is applied.
+      if (crow.data.ateCrop) emit("crow-ate");
+      apply(crow.changes);
+      persist();
+    }
+
+    const expired = worldActions.resolveExpiredEvent(getState(), { nowMs });
+    if (expired.ok && expired.changes) apply(expired.changes);
+
+    // A blocked event still reschedules, so it is saved too.
+    const spawn = worldActions.spawnWorldEventIfDue(getState(), { nowMs, rng: random });
+    if (spawn.ok && spawn.changes) {
+      apply(spawn.changes);
+      if (spawn.data.spawned) emit("event-spawned", { kind: spawn.data.eventKind });
+      persist();
+    }
+  }
+
+  function collectPassiveIncome(nowMs) {
+    const res = worldActions.collectOnlinePassiveIncome(getState(), { nowMs });
+    if (res.ok && res.changes) apply(res.changes);
+  }
+
+  // --- Steward (KF-03C.2) ---
+  // Harvest, water, replant, collect, then the collect quests. Each harvest candidate reads the
+  // clock itself, including empty and locked plots, until the cap is used up.
+  function runSteward(nowMs) {
+    const cycle = schedulerActions.beginAutoFarmCycle(getState(), { nowMs });
+    if (!cycle.ok || !cycle.changes) return;
+    apply(cycle.changes);
+    let cap = cycle.data.harvestCap, harvested = 0, did = false;
+    const targets = schedulerActions.listAutoHarvestCandidates(getState());
+    for (let i = 0; i < targets.length && cap > 0; i++) {
+      const target = targets[i];
+      if (harvest({ greenhouse: Boolean(target.isGreenhouse), index: target.index, announce: false })) {
+        cap--; harvested++; did = true;
+      }
+    }
+    const water = schedulerActions.runAutoWater(getState(), { nowMs });
+    let watered = 0;
+    if (water.ok && water.changes) {
+      apply(water.changes);
+      watered = water.data.wateredCount;
+      did = true;
+    }
+    const replant = schedulerActions.runAutoReplant(getState(), getCatalogs(), { nowMs, rng: random });
+    let planted = 0;
+    if (replant.ok && replant.changes) {
+      apply(replant.changes);
+      planted = replant.data.plantedCount;
+      did = true;
+    }
+    const collect = schedulerActions.runAutoCollectAnimals(getState(), { nowMs });
+    let animals = 0;
+    if (collect.ok && collect.changes) {
+      apply(collect.changes);
+      const { hen, cow, bee } = collect.data.byAnimal;
+      if (hen > 0) advanceQuests("collect", "egg", hen);
+      if (cow > 0) advanceQuests("collect", "milk", cow);
+      if (bee > 0) advanceQuests("collect", "honey", bee);
+      animals = collect.data.collectedTotal;
+      did = true;
+    }
+    emit("steward-cycle", { harvested, watered, planted, animals, replantCode: replant.ok ? replant.code : null });
+    if (did) {
+      checkAchievements();
+      persist();
+    }
+  }
+
+  function toggleSteward() {
+    getState().autoOn = !getState().autoOn;
+    emit("steward-changed");
+    commit();
+  }
+
+  function updateSteward(patch) {
+    const res = schedulerActions.updateStewardConfig(getState(), getCatalogs(), patch);
+    if (!res.ok) return res;
+    apply(res.changes);
+    emit("steward-changed");
+    commit();
+    return res;
+  }
+
+  // --- Orders and the tick (KF-03C.2) ---
+  // An order reads the clock after its draws, so it gets the reader rather than a value.
+  function spawnBulkOrder() {
+    const res = schedulerActions.createBulkOrder(getState(), getCatalogs(), { readNowMs: now, rng: random });
+    if (!res.ok) return;
+    apply(res.changes);
+    emit("bulk-order", { itemKey: res.data.itemKey, quantity: res.data.quantity });
+  }
+
+  function spawnFarmerOrder() {
+    const res = schedulerActions.createFarmerOrder(getState(), getCatalogs(), { readNowMs: now, rng: random });
+    if (res.ok) apply(res.changes);
+  }
+
+  // One step of the game loop. The order below is part of the behaviour: it fixes which clock
+  // reads, draws, messages and saves come first. A refused order is still rescheduled and saved.
+  function tick() {
+    const nowMs = now();
+    const pruned = schedulerActions.pruneExpiredOrders(getState(), { nowMs });
+    if (pruned.ok && pruned.changes) apply(pruned.changes);
+    tickWorld(nowMs);
+    ensureQuests();
+    collectPassiveIncome(nowMs);
+    runSteward(nowMs);
+    if (schedulerActions.isBulkOrderDue(getState(), { nowMs })) {
+      spawnBulkOrder();
+      const next = schedulerActions.scheduleNextBulkOrder(getState(), { nowMs, rng: random });
+      if (next.ok && next.changes) apply(next.changes);
+      persist();
+    }
+    if (schedulerActions.isFarmerOrderDue(getState(), { nowMs })) {
+      spawnFarmerOrder();
+      const next = schedulerActions.scheduleNextFarmerOrder(getState(), { nowMs, rng: random });
+      if (next.ok && next.changes) apply(next.changes);
+      persist();
+    }
+  }
+
+  // --- Offline return (KF-03C.2) ---
+  // Saved here, before the page shows the summary.
+  function processOffline() {
+    const res = worldActions.processOfflineProgress(getState(), { nowMs: now() });
+    if (!res.ok || !res.data.applied) return { applied: false, away: res.data ? res.data.away : 0 };
+    apply(res.changes);
+    persist("Çevrimdışı ilerleme kaydı");
+    return { ...res.data, applied: true };
+  }
+
   return {
+    processOffline,
+    tick, spawnBulkOrder, spawnFarmerOrder,
+    toggleSteward, updateSteward,
+    rollHot,
     apply, grantXp, evolve, checkAchievements, ensureQuests, advanceQuests, harvest,
     sellToFarmer, sellCrop, sellProduct, craft, animal, claimDaily,
     interactPlot, interactGreenhouse, harvestAll, plantAll, waterAll, buyGreenhouse, buyUpgrade, prestige
