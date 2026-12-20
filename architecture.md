@@ -1,4 +1,4 @@
-# Küçük Çiftlik — Architecture through KF-UX.5E
+# Küçük Çiftlik — Architecture through KF-03C.3
 
 [Current status](PROJECT_STATE.md) · [Design decisions](DECISIONS.md) · [Known limitations](BACKLOG.md)
 
@@ -6,9 +6,25 @@ This is the primary architecture reference. The deployed build and the repositor
 
 ## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 14 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 16 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
 
 ---
+
+### Action chains (KF-03C.3: `src/core/game-flow.mjs`, `src/core/apply-changes.mjs`)
+
+The `*-actions.mjs` modules compute change sets without touching their input. `apply-changes.mjs` writes a change set into the live state and catalogs, and `game-flow.mjs` runs the ordered chains: XP, level up and evolution, quests, achievements, field and greenhouse harvest, sales, workshop, animals and the daily reward. Neither module uses the DOM, storage, `Date`, `Math.random` or timers.
+
+`index.html` supplies the ports:
+
+| Port | Contract |
+| --- | --- |
+| `getState()`, `getCatalogs()` | Asked on every use, because import and reset replace the state object. |
+| `onCatalogGrowth()` | Rebuild the tool list while evolution is being applied. |
+| `now()`, `random()` | The only clock and gameplay RNG of the chains. |
+| `emit(type, data)` | Synchronous, at the exact point of the effect. Handlers read state but do not change it, read the clock, draw gameplay RNG or call back into the flow. Text, sound and effects stay in the page. |
+| `commit()` | End of a player action: redraw, then save. |
+
+A failed step is not caught or rolled back, so an error or an invalid RNG sample leaves the chain where it stopped. Plot and greenhouse clicks, bulk actions, purchases, critter rewards, the tick, orders, offline progress and Steward settings are still orchestrated in `index.html` (planned as KF-03C.1 and KF-03C.2).
 
 ## 2. KF-UX.5A Reliable Steward Automation (`src/core/scheduler-actions.mjs` & `src/core/save-state.mjs`)
 

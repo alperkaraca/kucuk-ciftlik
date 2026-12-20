@@ -1097,7 +1097,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 
 <script>
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,runtime={}){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,gameFlow,runtime={}){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -1112,6 +1112,7 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   if(!farmMusic||typeof farmMusic.getSeasonArrangement!=="function")throw new Error("KF-UX.2: Farm music module is required.");
   if(!farmWorldArt||typeof farmWorldArt.getAnimalHabitatVisual!=="function")throw new Error("KF-UX.3: Farm world art module is required.");
   if(!farmHud||typeof farmHud.createModalA11yController!=="function")throw new Error("KF-UX.4: Farm HUD module is required.");
+  if(!gameFlow||typeof gameFlow.createGameFlow!=="function")throw new Error("KF-03C.3: Core game-flow module is required.");
   // KF-03B: the only places game code reaches the wall clock and Math.random. Clock and gameplay
   // defaults resolve on every call. Confetti has its own generator, seeded without Math.random,
   // so visuals never draw from the gameplay stream.
@@ -1297,13 +1298,6 @@ let S=bootLoad.state;
 let storageBlocked=bootLoad.storageBlocked,storageLoadError=bootLoad.storageLoadError;
 rebuildCatalogs(bootLoad.genList);
 
-function applyGen(c){
-  const entry=saveState.buildGeneratedCatalogEntry(c);
-  PROD[entry.prodKey]=entry.prodEntry;
-  if(!RECIPES.some(r=>r.k===entry.prodKey))RECIPES.push(entry.recipe);
-  S.prod[entry.prodKey]=S.prod[entry.prodKey]||0;
-}
-
 // Modular Pastoral Audio Engine (KF-UX.2 — src/ui/farm-audio.mjs + src/ui/farm-music.mjs)
 const audio=farmAudio.createAudioController({
   getAudioContextCtor:()=>window.AudioContext||window.webkitAudioContext||null,
@@ -1396,80 +1390,85 @@ const ico=x=>PROD[x]?PROD[x].e:CROPS[x].e;
 const pm=()=>rules.productCraftMultiplier(S);
 const animalCap=()=>rules.animalCapacity(S);
 const getActionCatalogs=()=>({crops:CROPS,products:PROD,recipes:RECIPES,seasons:SEASONS,upgrades:UP,prefixes:GP,bases:GB,artisans:ARTISAN,farmers:FARMERS});
-function applyActionChanges(ch){
-  if(!ch)return;
-  if(Array.isArray(ch.appendGen)){
-    ch.appendGen.forEach(c=>{S.gen.push(c);CROPS[c.k]=c;applyGen(c)});
-    toolList=saveState.buildToolList(CROPS);
+// KF-03C: ordered game rules live in src/core/game-flow.mjs and reach the page only through these ports.
+const GAME_EVENTS={
+  "level-up":()=>{sfx.levelup();confetti()},
+  "catalog-changed":()=>buildTools(),
+  "quest-completed":({coins})=>{sfx.coin();pop($("lv"),"✅ +"+coins+" 🪙")},
+  "achievement":a=>{
+    sfx.achieve();pop($("lv"),`🏆 ${a.n}`);
+    say(`🏆 Başarım açıldı: ${a.e} ${a.n} (${a.bonus})`);
+  },
+  "achievement-tier":tr=>{
+    sfx.achieve();pop($("lv"),`🏆 ${tr.n} ${tr.tier}`);
+    say(`🏆 Yeni başarım kademesi: ${tr.e} ${tr.n} ${tr.tier} (+%2 kalıcı gelir)!`);
+  },
+  "achievements-changed":()=>{achSig=""},
+  "outcome":r=>GAME_OUTCOMES[r.code](r),
+  "harvest-yield":({greenhouse,index,crop,doubled})=>{
+    pop((greenhouse?ghCells:cells)[index],doubled?`+2 ${crop.e}✨`:`+1 ${crop.e}`);
+  },
+  "harvest-luck":({greenhouse,index,bonus})=>{
+    pop((greenhouse?ghCells:cells)[index],"🍀 +"+(greenhouse?fmtNum(bonus):bonus)+" 🪙");
+  },
+  "harvested":({greenhouse,index,crop})=>{
+    sfx.harvest();fx.trigger("harvest",(greenhouse?ghCells:cells)[index]);
+    say(greenhouse?`🏡 Seradan ${crop.e} ${crop.n} toplandı.`:`${crop.e} ${crop.n} toplandı. Çiftçilere ya da pazara sat.`);
   }
-  if(ch.coins!==undefined)S.coins=ch.coins;
-  if(ch.xp!==undefined)S.xp=ch.xp;
-  if(ch.set!==undefined)S.set=ch.set;
-  if(Array.isArray(ch.plots))S.plots=ch.plots;
-  if(Array.isArray(ch.farmers))S.farmers=ch.farmers;
-  if(ch.clearCrow)S.crow=null;
-  if(ch.clearEv)S.ev=null;
-  if(ch.daily)Object.assign(S.daily,ch.daily);
-  if(ch.plot)Object.assign(S.plots[ch.plot.index],ch.plot.patch);
-  if(ch.ghOwn!==undefined)S.gh.own=ch.ghOwn;
-  if(ch.ghPlot)Object.assign(S.gh.plots[ch.ghPlot.index],ch.ghPlot.patch);
-  if(ch.animal)Object.assign(S[ch.animal.key],ch.animal.patch);
-  if(ch.prod)S.prod[ch.prod.key]=ch.prod.value;
-  if(ch.upgrade)S.up[ch.upgrade.key]=ch.upgrade.level;
-  if(ch.invUpdates){
-    Object.keys(ch.invUpdates).forEach(k=>{if(Object.prototype.hasOwnProperty.call(CROPS,k))S.inv[k]=ch.invUpdates[k]});
+};
+const ANIMAL_TEXT={
+  hen:{needMsg:"Tavuk 150 🪙.",buyMsg:"🐔 Tavuk çiftliğe katıldı!",icon:"🥚",collectNoun:"yumurta"},
+  cow:{needMsg:"İnek 400 🪙.",buyMsg:"🐄 İnek çiftliğe katıldı!",icon:"🥛",collectNoun:"süt"},
+  bee:{needMsg:"Arı Kovanı 650 🪙.",buyMsg:"🐝 Arı kovanı kuruldu!",icon:"🍯",collectNoun:"bal"}
+};
+// Text and effects for finished (or refused) player actions, chosen by result code.
+const GAME_OUTCOMES={
+  ORDER_SHORT:r=>{sfx.err();say(`${r.farmerName} ${r.required}× ${nm(r.itemKey)} istiyor, stokta ${r.available} var.`)},
+  ORDER_SOLD:r=>{
+    const up=levelUpText(r.levelUp);
+    sfx.coin();fx.trigger("reward",$("coins"));say(`${r.farmerName} ile anlaştın: +${r.payment} 🪙, +${r.xp} XP. ${up}`);
+  },
+  CROP_SOLD:r=>{
+    const up=levelUpText(r.levelUp);
+    sfx.coin();fx.trigger("reward",$("coins"));say(`Pazarda ${r.quantity} ${CROPS[r.cropKey].n} satıldı: +${r.revenue} 🪙, +${r.xp} XP. ${up}`);
+  },
+  PRODUCT_SOLD:r=>{
+    const up=levelUpText(r.levelUp),p=PROD[r.productKey];
+    sfx.coin();fx.trigger("reward",$("coins"));say(`${p.e} ${r.quantity} ${p.n} satıldı: +${r.revenue} 🪙. ${up}`);
+  },
+  CRAFTED:r=>{
+    const up=levelUpText(r.levelUp),p=PROD[r.productKey];
+    sfx.craft();fx.trigger("craft",$("recipes"));pop($("recipes"),`+${r.quantity} ${p.e}`);
+    say(`${p.e} ${r.quantity}× ${p.n} üretildi. ${up}`);
+  },
+  ANIMAL_REJECTED:r=>{sfx.err();say(ANIMAL_TEXT[r.animalKey].needMsg)},
+  ANIMAL_BOUGHT:r=>{sfx.coin();say(ANIMAL_TEXT[r.animalKey].buyMsg)},
+  ANIMAL_COLLECTED:r=>{
+    const meta=ANIMAL_TEXT[r.animalKey],el=$(r.animalKey);
+    sfx.harvest();fx.trigger("collect",el);pop(el,`+${r.quantity} ${meta.icon}`);
+    say(`${meta.icon} ${r.quantity} ${meta.collectNoun} toplandı.`);
+  },
+  DAILY_CLAIMED:r=>{
+    const up=levelUpText(r.levelUp);
+    sfx.reward();fx.trigger("reward",$("btnGift"));confetti();
+    pop($("btnGift"),`+${r.coins} 🪙`);
+    say(`🎁 ${r.day}. gün bonusu alındı: +${r.coins.toLocaleString("tr-TR")} 🪙, +${r.xp} XP! ${up}`);
+    modalCtrl.closeModal("dailyModal");
   }
-  if(ch.prodUpdates){
-    Object.keys(ch.prodUpdates).forEach(k=>{if(Object.prototype.hasOwnProperty.call(PROD,k))S.prod[k]=ch.prodUpdates[k]});
+};
+const flow=gameFlow.createGameFlow(
+  {rules,actions,economyActions,progressionActions,saveState},
+  {
+    getState:()=>S,
+    getCatalogs:()=>({...getActionCatalogs(),validAchIds:VALID_ACH_IDS,validTrackKeys:VALID_TRACK_KEYS}),
+    onCatalogGrowth:()=>{toolList=saveState.buildToolList(CROPS)},
+    now:clockNow,
+    random:gameRandom,
+    emit:(type,data)=>GAME_EVENTS[type](data),
+    commit:()=>{render();save()}
   }
-  if(ch.stats){
-    if(ch.stats.harvested!==undefined)S.stats.harvested=ch.stats.harvested;
-    if(ch.stats.earned!==undefined)S.stats.earned=ch.stats.earned;
-    if(ch.stats.deals!==undefined)S.stats.deals=ch.stats.deals;
-    if(ch.stats.crafted!==undefined)S.stats.crafted=ch.stats.crafted;
-    if(ch.stats.maxSale!==undefined)S.stats.maxSale=ch.stats.maxSale;
-  }
-  if(Number.isInteger(ch.removeFarmerIndex)&&ch.removeFarmerIndex>=0&&ch.removeFarmerIndex<S.farmers.length){
-    S.farmers.splice(ch.removeFarmerIndex,1);
-  }
-  if(Array.isArray(ch.appendQuests)){
-    ch.appendQuests.forEach(q=>S.quests.push(q));
-  }
-  if(ch.questPatch&&S.quests[ch.questPatch.index]){
-    Object.assign(S.quests[ch.questPatch.index],ch.questPatch.patch);
-  }
-  if(ch.replaceQuest&&S.quests[ch.replaceQuest.index]){
-    S.quests[ch.replaceQuest.index]=ch.replaceQuest.quest;
-  }
-  if(ch.achUpdates){
-    Object.keys(ch.achUpdates).forEach(k=>{if(VALID_ACH_IDS.has(k))S.ach[k]=ch.achUpdates[k]});
-  }
-  if(ch.achTierUpdates){
-    Object.keys(ch.achTierUpdates).forEach(k=>{if(VALID_TRACK_KEYS.has(k))S.achTier[k]=ch.achTierUpdates[k]});
-  }
-  if(Array.isArray(ch.hot))S.hot=ch.hot;
-  if(ch.season!==undefined)S.season=ch.season;
-  if(ch.seasonUntil!==undefined)S.seasonUntil=ch.seasonUntil;
-  if(ch.animalUpdates){
-    Object.keys(ch.animalUpdates).forEach(k=>{if(k==="hen"||k==="cow"||k==="bee")Object.assign(S[k],ch.animalUpdates[k])});
-  }
-  if(Array.isArray(ch.plotPatches)){
-    ch.plotPatches.forEach(pp=>{if(S.plots[pp.index])Object.assign(S.plots[pp.index],pp.patch)});
-  }
-  if(ch.nextEv!==undefined)S.nextEv=ch.nextEv;
-  if(ch.ev!==undefined)S.ev=ch.ev;
-  if(ch.crow!==undefined)S.crow=ch.crow;
-  if(ch.lastPass!==undefined)S.lastPass=ch.lastPass;
-  if(ch.lastSeen!==undefined)S.lastSeen=ch.lastSeen;
-  if(ch.lastAuto!==undefined)S.lastAuto=ch.lastAuto;
-  if(Array.isArray(ch.ghPlotPatches)){
-    ch.ghPlotPatches.forEach(pp=>{if(S.gh.plots[pp.index])Object.assign(S.gh.plots[pp.index],pp.patch)});
-  }
-  if(ch.appendFarmer)S.farmers.push(ch.appendFarmer);
-  if(ch.nextBulk!==undefined)S.nextBulk=ch.nextBulk;
-  if(ch.next!==undefined)S.next=ch.next;
-  if(ch.steward)S.steward={...ch.steward};
-}
+);
+const applyActionChanges=ch=>flow.apply(ch);
 
 function fmtNum(n){
   const v=Math.round(n||0);
@@ -1700,22 +1699,7 @@ function clickGh(i,fromDrag=false){
   }
   checkAchs();render();save();
 }
-function harvestGh(i,announce=true){
-  const catalogs=getActionCatalogs();
-  const s1=economyActions.beginGreenhouseHarvest(S,catalogs,{plotIndex:i,nowMs:clockNow(),doubleRoll:gameRandom});
-  if(!s1.ok)return false;
-  applyActionChanges(s1.changes);
-  const cropKey=s1.data.cropKey,c=CROPS[cropKey];
-  pop(ghCells[i],s1.data.doubled?`+2 ${c.e}✨`:`+1 ${c.e}`);
-  questProg("harvest",cropKey,1);
-  const s2=economyActions.finishGreenhouseHarvest(S,getActionCatalogs(),{plotIndex:i,cropKey,harvestedCropSell:s1.data.harvestedCropSell,luckRoll:gameRandom});
-  if(s2.ok){
-    applyActionChanges(s2.changes);
-    if(s2.data.luckTriggered)pop(ghCells[i],"🍀 +"+fmtNum(s2.data.luckBonus)+" 🪙");
-  }
-  if(announce){sfx.harvest();fx.trigger("harvest",ghCells[i]);say(`🏡 Seradan ${c.e} ${c.n} toplandı.`)}
-  return true;
-}
+function harvestGh(i,announce=true){return flow.harvest({greenhouse:true,index:i,announce})}
 window.addEventListener("pointerup",()=>{dragging=false;dragUsed.clear()});
 window.addEventListener("pointercancel",()=>{dragging=false;dragUsed.clear()});
 
@@ -1778,22 +1762,7 @@ function clickPlot(i,fromDrag=false){
   checkAchs();render();save();
 }
 
-function harvestOne(i,announce=true){
-  const catalogs=getActionCatalogs();
-  const s1=economyActions.beginFieldHarvest(S,catalogs,{plotIndex:i,nowMs:clockNow(),doubleRoll:gameRandom});
-  if(!s1.ok)return false;
-  applyActionChanges(s1.changes);
-  const cropKey=s1.data.cropKey,c=CROPS[cropKey];
-  pop(cells[i],s1.data.doubled?`+2 ${c.e}✨`:`+1 ${c.e}`);
-  questProg("harvest",cropKey,1);
-  const s2=economyActions.finishFieldHarvest(S,getActionCatalogs(),{plotIndex:i,cropKey,harvestedCropSell:s1.data.harvestedCropSell,luckRoll:gameRandom});
-  if(s2.ok){
-    applyActionChanges(s2.changes);
-    if(s2.data.luckTriggered)pop(cells[i],"🍀 +"+s2.data.luckBonus+" 🪙");
-  }
-  if(announce){sfx.harvest();fx.trigger("harvest",cells[i]);say(`${c.e} ${c.n} toplandı. Çiftçilere ya da pazara sat.`)}
-  return true;
-}
+function harvestOne(i,announce=true){return flow.harvest({greenhouse:false,index:i,announce})}
 
 // Bulk field actions
 $("qHarvest").onclick=()=>{
@@ -1897,39 +1866,18 @@ $("qWater").onclick=()=>{
   else say("Sulanacak büyüyen ekin yok.");
 };
 
-function xpFor(k,q,f){return rules.xpForSale(k,q,f,S,CROPS,PROD)}
-function addXp(n){
-  const res=progressionActions.grantXp(S,getActionCatalogs(),{amount:n});
-  if(!res.ok)return "";
-  applyActionChanges(res.changes);
-  if(!res.data.leveledUp)return "";
-  const {beforeLevel:before,afterLevel:after,bonusCoins:bonus,evolutionLevels,unlockedUpgrades}=res.data;
-  sfx.levelup();confetti();
-  const evs=[];
-  for(let i=0;i<evolutionLevels.length;i++)evs.push(...evolve(evolutionLevels[i]));
-  const nw=Object.keys(CROPS).filter(k=>lvReq(k)>before&&lvReq(k)<=after).map(k=>CROPS[k].e+" "+CROPS[k].n);
-  const nu=unlockedUpgrades.map(k=>UP[k].e+" "+UP[k].n);
-  buildTools();
-  return `🎉 Seviye ${after}! +${bonus} 🪙`
+function levelUpText(up){
+  if(!up)return "";
+  const nw=up.newCrops.map(k=>CROPS[k].e+" "+CROPS[k].n);
+  const nu=up.upgrades.map(k=>UP[k].e+" "+UP[k].n);
+  return `🎉 Seviye ${up.level}! +${up.bonus} 🪙`
     +(nw.length?` Yeni ürün: ${nw.join(", ")}`:"")
-    +(evs.length?` ✨ Evrim: ${evs.join(", ")}`:"")
+    +(up.evolved.length?` ✨ Evrim: ${up.evolved.join(", ")}`:"")
     +(nu.length?` 🛒 Dükkânda yeni: ${nu.join(", ")}`:"");
 }
+function addXp(n){return levelUpText(flow.grantXp(n))}
 
-function checkAchs(){
-  const res=progressionActions.evaluateAchievements(S,{nowMs:clockNow()});
-  if(!res.ok||!res.changes)return;
-  applyActionChanges(res.changes);
-  res.data.unlockedStatic.forEach(a=>{
-    sfx.achieve();pop($("lv"),`🏆 ${a.n}`);
-    say(`🏆 Başarım açıldı: ${a.e} ${a.n} (${a.bonus})`);
-  });
-  res.data.unlockedDynamic.forEach(tr=>{
-    sfx.achieve();pop($("lv"),`🏆 ${tr.n} ${tr.tier}`);
-    say(`🏆 Yeni başarım kademesi: ${tr.e} ${tr.n} ${tr.tier} (+%2 kalıcı gelir)!`);
-  });
-  achSig="";
-}
+function checkAchs(){flow.checkAchievements()}
 
 function pop(el,t){
   if(!el)return;
@@ -2019,26 +1967,10 @@ function renderAnimals(){
   }
 }
 
-function handleAnimalClick(animalKey,meta){
-  const now=clockNow();
-  if(!S[animalKey].own){
-    const res=actions.buyAnimal(S,{animalKey,nowMs:now});
-    if(!res.ok){sfx.err();say(meta.needMsg);return}
-    applyActionChanges(res.changes);sfx.coin();say(meta.buyMsg);
-  }else{
-    const res=actions.collectAnimal(S,{animalKey,nowMs:now});
-    if(res.ok){
-      applyActionChanges(res.changes);
-      questProg("collect",res.data.productKey,res.data.quantity);
-      sfx.harvest();fx.trigger("collect",$(animalKey));pop($(animalKey),`+${res.data.quantity} ${meta.icon}`);
-      say(`${meta.icon} ${res.data.quantity} ${meta.collectNoun} toplandı.`);
-    }
-  }
-  checkAchs();render();save();
-}
-$("hen").onclick=()=>handleAnimalClick("hen",{needMsg:"Tavuk 150 🪙.",buyMsg:"🐔 Tavuk çiftliğe katıldı!",icon:"🥚",collectNoun:"yumurta"});
-$("cow").onclick=()=>handleAnimalClick("cow",{needMsg:"İnek 400 🪙.",buyMsg:"🐄 İnek çiftliğe katıldı!",icon:"🥛",collectNoun:"süt"});
-$("bee").onclick=()=>handleAnimalClick("bee",{needMsg:"Arı Kovanı 650 🪙.",buyMsg:"🐝 Arı kovanı kuruldu!",icon:"🍯",collectNoun:"bal"});
+function handleAnimalClick(animalKey){flow.animal(animalKey)}
+$("hen").onclick=()=>handleAnimalClick("hen");
+$("cow").onclick=()=>handleAnimalClick("cow");
+$("bee").onclick=()=>handleAnimalClick("bee");
 
 // Workshop
 let recSig="";
@@ -2056,39 +1988,15 @@ function renderRecipes(){
   $("recipes").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>craft(+b.dataset.i,1));
   $("recipes").querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>craft(+b.dataset.all,maxCraftable(RECIPES[+b.dataset.all])));
 }
-function craft(i,count=1){
-  const res=economyActions.craftRecipe(S,getActionCatalogs(),{recipeIndex:i,requestedCount:count});
-  if(!res.ok)return;
-  applyActionChanges(res.changes);
-  questProg("craft",res.data.productKey,res.data.craftedQuantity);
-  const p=PROD[res.data.productKey],mx=res.data.craftedQuantity,up=addXp(res.data.xp);
-  sfx.craft();fx.trigger("craft",$("recipes"));pop($("recipes"),`+${mx} ${p.e}`);
-  say(`${p.e} ${mx}× ${p.n} üretildi. ${up}`);
-  checkAchs();render();save();
-}
+function craft(i,count=1){flow.craft(i,count)}
 
 // Quests & Achievements & Stats
 function newQuest(){
   const res=progressionActions.generateQuest(S,getActionCatalogs(),{rng:gameRandom});
   return res.ok?res.data.quest:{t:"earn",n:300,p:0,r:75};
 }
-function ensureQuests(){
-  const res=progressionActions.ensureQuestSlots(S,getActionCatalogs(),{targetCount:progressionActions.DEFAULT_QUEST_COUNT,rng:gameRandom});
-  if(res.ok&&res.changes)applyActionChanges(res.changes);
-}
-function questProg(t,k,v){
-  for(let i=0;i<S.quests.length;i++){
-    const res=progressionActions.advanceQuestAtIndex(S,{questIndex:i,type:t,key:k,amount:v});
-    if(!res.ok)continue;
-    applyActionChanges(res.changes);
-    if(res.data.completed){
-      addXp(res.data.rewardXp);
-      sfx.coin();pop($("lv"),"✅ +"+res.data.rewardCoins+" 🪙");
-      const rep=progressionActions.replaceQuestAtIndex(S,getActionCatalogs(),{questIndex:i,rng:gameRandom});
-      if(rep.ok&&rep.changes)applyActionChanges(rep.changes);
-    }
-  }
-}
+function ensureQuests(){flow.ensureQuests()}
+function questProg(t,k,v){flow.advanceQuests(t,k,v)}
 const qText=q=>q.t==="harvest"?`${CROPS[q.k].e} ${q.n} ${CROPS[q.k].n} hasat et`:q.t==="collect"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} topla`:q.t==="craft"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} üret (Atölye)`:q.t==="deal"?`${q.n} çiftçiye satış yap`:`Satışlardan ${q.n.toLocaleString("tr-TR")} 🪙 kazan`;
 let qSig="",stSig="",achSig="";
 function renderQuests(){
@@ -2186,12 +2094,7 @@ function landClick(){
 }
 
 // Evolution (Lv 10 -> 1000+ continuous discovery: 1-3 new crops + artisan recipes every level)
-function evolve(l){
-  const res=progressionActions.evolveForLevel(S,getActionCatalogs(),{level:l,rng:gameRandom});
-  if(!res.ok)return [];
-  applyActionChanges(res.changes);
-  return res.data.addedLabels;
-}
+function evolve(l){return flow.evolve(l)}
 let evoSig="";
 function renderEvo(){
   const l=lvl(),nxt=l<10?10:l+1,k=l+"|"+S.gen.length;
@@ -2217,41 +2120,9 @@ function spawnFarmer(){
   if(!res.ok)return;
   applyActionChanges(res.changes);
 }
-function sellTo(i){
-  const res=economyActions.fulfillFarmerOrder(S,getActionCatalogs(),{orderIndex:i});
-  if(!res.ok){
-    if(res.code==="INSUFFICIENT_STOCK"){
-      sfx.err();say(`${res.data.farmerName} ${res.data.required}× ${nm(res.data.itemKey)} istiyor, stokta ${res.data.available} var.`);
-    }
-    return;
-  }
-  applyActionChanges(res.changes);
-  const pay=res.data.payment;
-  questProg("deal",null,1);questProg("earn",null,pay);
-  const xp=xpFor(res.data.itemKey,res.data.quantity,res.data.xpFactor),up=addXp(xp);
-  sfx.coin();fx.trigger("reward",$("coins"));say(`${res.data.farmerName} ile anlaştın: +${pay} 🪙, +${xp} XP. ${up}`);
-  checkAchs();render();save();
-}
-function sellMarket(k){
-  const res=economyActions.sellCropAtMarket(S,getActionCatalogs(),{cropKey:k,sellMode:S.sellMode});
-  if(!res.ok)return;
-  applyActionChanges(res.changes);
-  const n=res.data.quantity,g=res.data.revenue;
-  questProg("earn",null,g);
-  const xp=xpFor(k,n,res.data.xpFactor),up=addXp(xp);
-  sfx.coin();fx.trigger("reward",$("coins"));say(`Pazarda ${n} ${CROPS[k].n} satıldı: +${g} 🪙, +${xp} XP. ${up}`);
-  checkAchs();render();save();
-}
-function sellProd(k){
-  const res=economyActions.sellProductAtMarket(S,getActionCatalogs(),{productKey:k,sellMode:S.sellMode});
-  if(!res.ok)return;
-  applyActionChanges(res.changes);
-  const n=res.data.quantity,g=res.data.revenue;
-  questProg("earn",null,g);
-  const up=addXp(res.data.xp);
-  sfx.coin();fx.trigger("reward",$("coins"));say(`${PROD[k].e} ${n} ${PROD[k].n} satıldı: +${g} 🪙. ${up}`);
-  checkAchs();render();save();
-}
+function sellTo(i){flow.sellToFarmer(i)}
+function sellMarket(k){flow.sellCrop(k)}
+function sellProd(k){flow.sellProduct(k)}
 
 let sig="";
 function renderMarket(){
@@ -2906,17 +2777,7 @@ function openDailyModal(){
 $("btnGift").onclick=openDailyModal;
 $("closeDaily").onclick=()=>modalCtrl.closeModal("dailyModal");
 $("dailyModal").onclick=e=>{if(e.target===$("dailyModal"))modalCtrl.closeModal("dailyModal")};
-$("btnClaimDaily").onclick=()=>{
-  const res=progressionActions.claimDailyReward(S,{nowMs:clockNow()});
-  if(!res.ok)return;
-  applyActionChanges(res.changes);
-  const up=addXp(res.data.xp);
-  sfx.reward();fx.trigger("reward",$("btnGift"));confetti();
-  pop($("btnGift"),`+${res.data.coins} 🪙`);
-  say(`🎁 ${res.data.nextDay}. gün bonusu alındı: +${res.data.coins.toLocaleString("tr-TR")} 🪙, +${res.data.xp} XP! ${up}`);
-  modalCtrl.closeModal("dailyModal");
-  checkAchs();render();save();
-};
+$("btnClaimDaily").onclick=()=>{flow.claimDaily()};
 
 $("closeOffline").onclick=$("okOffline").onclick=()=>modalCtrl.closeModal("offlineModal");
 $("offlineModal").onclick=e=>{if(e.target===$("offlineModal"))modalCtrl.closeModal("offlineModal")};
@@ -2990,7 +2851,8 @@ import * as farmAudio from "./src/ui/farm-audio.mjs";
 import * as farmMusic from "./src/ui/farm-music.mjs";
 import * as farmWorldArt from "./src/ui/farm-world-art.mjs";
 import * as farmHud from "./src/ui/farm-hud.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud);
+import * as gameFlow from "./src/core/game-flow.mjs";
+window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow);
 </script>
 </body>
 </html>
