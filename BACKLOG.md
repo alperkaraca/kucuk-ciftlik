@@ -13,6 +13,8 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 
 ## KF-UX.5E
 
+**20 Aralık 2026:** İlk iki madde `kf-ux-5e` dalında uygulandı ve yerelde sınandı; birleştirme ve yayın yapılmadı. Üçüncü maddenin teklif bilgisi gösterimi kapsam dışı bırakıldı ve açık. [Durum özeti](PROJECT_STATE.md).
+
 **Öncelik 1 · Siparişin yetişebilmesi.** [Sipariş hesabı](src/core/scheduler-actions.mjs) kapasite sıfırken bile en az bir adet seçebiliyor. Aynı kaynağı kullanan diğer siparişler için miktar ayırmıyor.
 
 - [ ] Seviye 300, kış, sera ve gübre yok, ilgili stoklar sıfır. 343 saniyelik iki mahsul aynı anda ekilip hemen sulandığında ilk hasat 240,1 saniye sürer. 180 saniyelik atölye siparişini ele veya süreyi uygun hesapla.
@@ -20,6 +22,8 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 - [ ] İlk müşteri teklifini başlangıç bütçesiyle sına. Gerçek kalan süreyi, eksik malzemeyi, teklif ile pazar arasındaki farkı ve XP’yi kolay okunur göster.
 
 ## Sipariş performansı
+
+**20 Aralık 2026:** KF-UX.5E sırasında sipariş üretimindeki tarif araması anahtarlı hale getirildi ve 10, 100, 300, 1000. seviyelerde ölçüldü ([durum özeti](PROJECT_STATE.md), yayımlanmadı). Tarayıcı ölçümü ve kalabalık katalogda ağırlık etkisi açık.
 
 **Öncelik 1 · Büyük kataloglarda tekrar taramayı azalt.** Aynı kontrollü Node.js senaryosunda seviye 1000 ve 2.013 tarifle tek bir atölye siparişinin oluşturulması önceki sürümde yaklaşık 0,4 ms, yeni sürümde 56–60 ms sürdü. Bu, tarayıcı kare süresini ölçmez.
 

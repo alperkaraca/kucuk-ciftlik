@@ -1,6 +1,6 @@
 # 🚜 Küçük Çiftlik
 
-Harici bağımlılığı olmayan, 13 yerel ES modülü (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`) ve 51 özgün yerel vektör sanat varlığı (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
+Harici bağımlılığı olmayan, 14 yerel ES modülü (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`) ve 51 özgün yerel vektör sanat varlığı (`assets/farm/`) ile çalışan tarayıcı tabanlı çiftlik ve üretim oyunu.
 
 ## Proje rehberi
 
