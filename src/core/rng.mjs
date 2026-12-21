@@ -299,11 +299,12 @@ function utf8Length(text) {
   return utf8Bytes(text).length;
 }
 
-// countReset is optional: it marks an entry whose epoch does not continue the count before it.
+// countReset is optional: it marks an entry whose epoch does not continue the count before it, so
+// only an entry of epoch 1 can carry it.
 const isHistoryEntry = h =>
   isPlainObject(h) && isEpoch(h.epoch) && REASONS.has(h.reason) && typeof h.alg === "string" &&
   h.alg.length <= 64 && Number.isFinite(h.at) && h.at >= 0 && typeof h.ack === "boolean" &&
-  (h.countReset === undefined || typeof h.countReset === "boolean");
+  (h.countReset === undefined || typeof h.countReset === "boolean") && (!h.countReset || h.epoch === 1);
 
 const copyHistoryEntry = ({ epoch, reason, alg, at, ack, countReset }) =>
   countReset ? { epoch, reason, alg, at, ack, countReset } : { epoch, reason, alg, at, ack };

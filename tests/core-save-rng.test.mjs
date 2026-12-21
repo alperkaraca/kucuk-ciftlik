@@ -246,11 +246,30 @@ test("save rng: entries older than a count restart do not count", () => {
 
 test("save rng: the block epoch wins over older entries, and a restart is found anywhere in the list", () => {
   assert.deepEqual(count(resetOf(broken(b => { b.epoch = 7; b.history = [entry(2)]; }))), [7, 8, false, false, 1, false]);
-  const history = [entry(3), entry(2, { countReset: true }), entry(9)];
+  const history = [entry(3), entry(1, { countReset: true }), entry(9)];
   assert.deepEqual(count(resetOf(broken(b => { b.epoch = "x"; b.history = history; }))), [3, 4, false, false, 3, false]);
   const unmarked = [entry(2, { countReset: false }), entry(5)];
   assert.deepEqual(count(resetOf(broken(b => { b.epoch = "x"; b.history = unmarked; }))), [5, 6, false, false, 2, false]);
   assert.equal(resetOf(broken(b => { b.alg = "a".repeat(64); })).alg, "a".repeat(64));
+});
+
+test("save rng: countReset marks only an entry of epoch 1", () => {
+  for (const epoch of [0, 2, rng.MAX_EPOCH]) {
+    const history = [entry(3), entry(epoch, { countReset: true }), entry(9)];
+
+    // An otherwise valid block is refused, and the farm loads as it would without it.
+    const res = validate(withRng(block(b => { b.epoch = 3; b.history = history; })));
+    assertFarmIntact(res, `epoch ${epoch}`);
+    assert.equal(res.rngReset.detail, "history entry", `epoch ${epoch}`);
+    assert.deepEqual(count(res.rngReset), [3, 4, false, false, 0, true], `epoch ${epoch}: the list is lost whole`);
+
+    // With no block epoch, nothing is taken from such a list.
+    assert.deepEqual(count(resetOf(broken(b => { b.epoch = "x"; b.history = history; }))), [null, 1, true, false, 0, true], `epoch ${epoch}`);
+  }
+  const middle = [entry(3), entry(1, { countReset: true }), entry(9)];
+  const kept = validate(withRng(block(b => { b.epoch = 3; b.history = middle; })));
+  assert.equal(kept.rngReset, undefined);
+  assert.deepEqual(kept.state.rng.history, middle);
 });
 
 test("save rng: epoch and history are recovered from a block that is too large or too deep", () => {
