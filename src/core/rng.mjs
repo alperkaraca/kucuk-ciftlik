@@ -81,6 +81,8 @@ const IV1 = 0x3c6ef372;
 export const CANONICAL_MAX_DEPTH = 8;
 export const CANONICAL_MAX_NODES = 200_000;
 export const RNG_STATE_MAX_BYTES = 8192;
+/** The stored value is level 1; a well-formed state needs 4 (history, entry, field). */
+export const RNG_STATE_MAX_DEPTH = 8;
 export const RNG_MAX_STREAMS = 64;
 export const RNG_MAX_HISTORY = 8;
 
@@ -240,24 +242,58 @@ export function snapshotCounters(rng) {
   return { alg: rng.alg, epoch: rng.epoch, seedDigest: seedDigest(rng.seed), streams: { ...rng.streams } };
 }
 
+// The same rule for the counters of a stored state and of a snapshot.
+const hasValidCounters = streams => {
+  if (!isPlainObject(streams)) return false;
+  const entries = Object.entries(streams);
+  return entries.length <= RNG_MAX_STREAMS &&
+    entries.every(([name, n]) => !UNSAFE_KEYS.has(name) && STREAM_NAME.test(name) && isCounter(n)) &&
+    STREAM_NAMES.every(name => hasOwn(streams, name));
+};
+
+/** Shape only, no state needed: what snapshotCounters() could have written. */
+export function isWellFormedSnapshot(snapshot) {
+  return isPlainObject(snapshot) && typeof snapshot.alg === "string" && isEpoch(snapshot.epoch) &&
+    typeof snapshot.seedDigest === "string" && /^[0-9a-f]{16}$/.test(snapshot.seedDigest) &&
+    hasValidCounters(snapshot.streams);
+}
+
 /**
- * True only if the snapshot has the state's algorithm, epoch and seed digest; anything else,
- * including a malformed snapshot, is refused. Counters are not compared. The digest is 64 bits and
- * not cryptographic, so a different seed with the same digest is very unlikely but not impossible.
+ * Two separate checks: the snapshot must be well formed (isWellFormedSnapshot), and its identity
+ * (algorithm, epoch, seed digest) must be the state's. Counter values are validated but not
+ * compared. The digest is 64 bits and not cryptographic, so a different seed with the same digest
+ * is very unlikely but not impossible.
  */
 export function snapshotBelongsTo(snapshot, rng) {
-  return isPlainObject(snapshot) && snapshot.alg === rng.alg && snapshot.epoch === rng.epoch &&
+  return isWellFormedSnapshot(snapshot) && snapshot.alg === rng.alg && snapshot.epoch === rng.epoch &&
     snapshot.seedDigest === seedDigest(rng.seed);
 }
 
 // --- Stored state -----------------------------------------------------------------------------
 
-function containsUnsafeKey(value) {
-  if (value === null || typeof value !== "object") return false;
-  return Object.getOwnPropertyNames(value).some(
-    key => (!Array.isArray(value) && UNSAFE_KEYS.has(key)) || containsUnsafeKey(value[key])
-  );
+// Walks without recursion and stops at the depth or node limit, so hostile nesting, huge arrays and
+// cycles cannot exhaust the stack. Returns why the value is refused, or null.
+function shapeProblem(value) {
+  const stack = [[value, 1]];
+  let nodes = 0;
+  while (stack.length) {
+    const [v, depth] = stack.pop();
+    if (depth > RNG_STATE_MAX_DEPTH) return "too deep";
+    if (++nodes > RNG_STATE_MAX_BYTES) return "too large";
+    if (v === null || typeof v !== "object") continue;
+    const isList = Array.isArray(v);
+    if (isList && v.length > RNG_STATE_MAX_BYTES) return "too large";
+    for (const key of Object.getOwnPropertyNames(v)) {
+      if (isList && key === "length") continue;
+      if (!isList && UNSAFE_KEYS.has(key)) return "unsafe key";
+      stack.push([v[key], depth + 1]);
+    }
+  }
+  return null;
 }
+
+// Every index present: every() and map() would skip the holes of a sparse array.
+const isDense = list => Array.from({ length: list.length }, (_, i) => i).every(i => hasOwn(list, i));
 
 function utf8Length(text) {
   return utf8Bytes(text).length;
@@ -274,18 +310,19 @@ export function normalizeRngState(raw) {
   const corrupt = detail => ({ status: "corrupt", detail });
   let json;
   try {
-    json = JSON.stringify(raw); // also rejects cycles and big integers before anything walks the value
+    const problem = shapeProblem(raw); // first: JSON.stringify recurses as deep as the value goes
+    if (problem) return corrupt(problem);
+    json = JSON.stringify(raw); // also rejects big integers
   } catch {
     return corrupt("unserializable");
   }
   if (!isPlainObject(raw) || typeof json !== "string") return corrupt("not an object");
   if (json.length > RNG_STATE_MAX_BYTES || utf8Length(json) > RNG_STATE_MAX_BYTES) return corrupt("too large");
-  if (containsUnsafeKey(raw)) return corrupt("unsafe key");
   if (!Number.isInteger(raw.v) || typeof raw.alg !== "string") return corrupt("version");
   if (raw.v !== RNG_VERSION || raw.alg !== ALG_ID) return { status: "unsupported", alg: raw.alg };
   if (!ORIGINS.has(raw.origin)) return corrupt("origin");
   if (!isEpoch(raw.epoch)) return corrupt("epoch");
-  if (!Array.isArray(raw.seed) || raw.seed.length !== 2 || !raw.seed.every(isUint32)) return corrupt("seed");
+  if (!Array.isArray(raw.seed) || raw.seed.length !== 2 || !isDense(raw.seed) || !raw.seed.every(isUint32)) return corrupt("seed");
 
   if (!isPlainObject(raw.streams)) return corrupt("streams");
   const streams = Object.entries(raw.streams);
@@ -294,7 +331,7 @@ export function normalizeRngState(raw) {
   // A missing counter is not read as zero: that would silently replay draws.
   if (!STREAM_NAMES.every(name => hasOwn(raw.streams, name))) return corrupt("missing stream");
 
-  if (!Array.isArray(raw.history) || raw.history.length > RNG_MAX_HISTORY) return corrupt("history");
+  if (!Array.isArray(raw.history) || raw.history.length > RNG_MAX_HISTORY || !isDense(raw.history)) return corrupt("history");
   const validEntry = h =>
     isPlainObject(h) && isEpoch(h.epoch) && REASONS.has(h.reason) && typeof h.alg === "string" &&
     h.alg.length <= 64 && Number.isFinite(h.at) && h.at >= 0 && typeof h.ack === "boolean";

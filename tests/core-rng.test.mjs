@@ -229,7 +229,43 @@ test("rng: a snapshot from another seed, epoch or algorithm is refused", () => {
     assert.equal(rng.snapshotBelongsTo(bad, state), false, JSON.stringify(bad));
   }
   state.streams.world = 99;
-  assert.equal(rng.snapshotBelongsTo(snap, state), true, "counters are not part of the identity");
+  assert.equal(rng.snapshotBelongsTo(snap, state), true, "counter values are not part of the identity");
+});
+
+test("rng: a snapshot with the right identity but malformed counters is refused", () => {
+  const state = rng.createRngState({ seed: [3, 4] });
+  state.streams["future:stream"] = 5;
+  const snap = rng.snapshotCounters(state);
+  assert.equal(rng.isWellFormedSnapshot(snap), true);
+  const counters = change => ({ ...snap, streams: { ...snap.streams, ...change } });
+  const without = name => {
+    const streams = { ...snap.streams };
+    delete streams[name];
+    return { ...snap, streams };
+  };
+  const bad = {
+    "no streams": { ...snap, streams: undefined },
+    "null streams": { ...snap, streams: null },
+    "array streams": { ...snap, streams: [] },
+    "empty streams": { ...snap, streams: {} },
+    "negative": counters({ world: -1 }),
+    "fraction": counters({ world: 0.5 }),
+    "over the limit": counters({ world: LIMIT + 2 }),
+    "text": counters({ world: "1" }),
+    "missing stream": without("plant"),
+    "bad name": counters({ "Bad Name": 0 }),
+    "unsafe name": counters({ constructor: 0 }),
+    "too many": counters(Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`x${i}`, 0])))
+  };
+  for (const [label, snapshot] of Object.entries(bad)) {
+    assert.equal(rng.isWellFormedSnapshot(snapshot), false, label);
+    assert.equal(rng.snapshotBelongsTo(snapshot, state), false, label);
+  }
+  // Well formed but someone else's: the shape check passes and the identity check refuses.
+  const other = rng.snapshotCounters(rng.createRngState({ seed: [4, 3] }));
+  assert.equal(rng.isWellFormedSnapshot(other), true);
+  assert.equal(rng.snapshotBelongsTo(other, state), false);
+  assert.equal(rng.snapshotBelongsTo(counters({ world: LIMIT }), state), true, "an exhausted counter is well formed");
 });
 
 test("rng: burning one stream does not move another, and seeds and streams differ", () => {
@@ -343,6 +379,59 @@ test("rng: every stored variant of KF-03D.0 is judged, and the input is left alo
   assert.equal(rng.normalizeRngState(fixture("rng-unknown-stream.json").rng).rng.streams["future:stream"], 5);
   const extra = rng.normalizeRngState(fixture("rng-extra-keys.json").rng).rng;
   assert.deepEqual(Object.keys(extra), ["v", "alg", "origin", "epoch", "seed", "streams", "history"]);
+});
+
+test("rng: a sparse seed or history is corrupt", () => {
+  const base = () => rng.createRngState({ seed: [1, 2] });
+  const entry = { epoch: 1, reason: "corrupt", alg: "a", at: 0, ack: false };
+  const holeAt = (i, list) => { delete list[i]; return list; };
+  for (const [label, change] of [
+    ["both seed words", { seed: Array(2) }],
+    ["first seed word", { seed: holeAt(0, [1, 2]) }],
+    ["second seed word", { seed: holeAt(1, [1, 2]) }],
+    ["history of holes", { history: Array(3) }],
+    ["a hole among entries", { history: holeAt(1, [entry, entry, entry]) }]
+  ]) {
+    assert.equal(rng.normalizeRngState({ ...base(), ...change }).status, "corrupt", label);
+  }
+  assert.equal(rng.normalizeRngState({ ...base(), history: [entry, entry] }).status, "ok");
+});
+
+test("rng: hostile nesting is reported as corrupt, never thrown", () => {
+  const good = JSON.stringify(rng.createRngState({ seed: [1, 2] }));
+  const nested = d => "[".repeat(d) + "]".repeat(d);
+  const objects = d => '{"a":'.repeat(d) + "0" + "}".repeat(d);
+  for (const [label, text] of [
+    ["arrays, no state", `{"a":${nested(4000)}}`],
+    ["arrays inside a valid state", good.replace("{", `{"x":${nested(3900)},`)],
+    ["objects", objects(1300)],
+    ["a bare array", nested(4095)]
+  ]) {
+    assert.ok(text.length <= rng.RNG_STATE_MAX_BYTES, `${label} is within the size limit`);
+    assert.equal(rng.normalizeRngState(JSON.parse(text)).status, "corrupt", label);
+  }
+  let deep = [];
+  for (let i = 0; i < 200_000; i++) deep = [deep];
+  assert.equal(rng.normalizeRngState(deep).status, "corrupt");
+  const loop = {};
+  for (let i = 0; i < 100; i++) loop[`k${i}`] = loop;
+  assert.deepEqual(rng.normalizeRngState(loop), { status: "corrupt", detail: "too deep" }, "a branching cycle ends at the depth limit");
+  // Shallow but wide: shared arrays, 100^5 paths, nothing deeper than 8. Only the node limit ends this one.
+  let shared = [1];
+  for (let i = 0; i < 5; i++) shared = new Array(100).fill(shared);
+  assert.deepEqual(rng.normalizeRngState({ x: shared }), { status: "corrupt", detail: "too large" });
+  assert.equal(rng.normalizeRngState({ ...JSON.parse(good), x: new Array(1e8) }).status, "corrupt");
+});
+
+test("rng: the depth limit of a stored state, and unsafe keys down to it", () => {
+  const good = JSON.stringify(rng.createRngState({ seed: [1, 2] }));
+  // The state is level 1, so an extra field holding n nested arrays reaches level n + 1.
+  const withExtra = json => rng.normalizeRngState(JSON.parse(good.replace("{", `{"x":${json},`))).status;
+  assert.equal(rng.RNG_STATE_MAX_DEPTH, 8);
+  assert.equal(withExtra("[".repeat(7) + "]".repeat(7)), "ok");
+  assert.equal(withExtra("[".repeat(8) + "]".repeat(8)), "corrupt");
+  assert.equal(withExtra('[[[[{"safe":1}]]]]'), "ok");
+  for (const key of ["__proto__", "constructor", "prototype"]) assert.equal(withExtra(`[[[[{"${key}":1}]]]]`), "corrupt", key);
 });
 
 test("rng: an unsafe key spoils an otherwise valid stored state", () => {
