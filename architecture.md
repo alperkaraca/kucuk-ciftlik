@@ -6,7 +6,7 @@ This is the primary architecture reference. The deployed build and the repositor
 
 ## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 16 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 17 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
 
 ---
 
@@ -30,6 +30,10 @@ A failed step is not caught or rolled back, so an error or an invalid RNG sample
 One tick runs in this order with a single clock value: prune orders, season, animals, expired critter, expired event, new event, quest slots, passive income, Steward (harvest, water, replant, collect, quests), bulk order, farmer order. Harvest candidates, order creation and every save read the clock again. `tests/core-tick.test.mjs` runs a whole tick with no DOM.
 
 State writes left in `index.html` are page preferences (tool, tab, filters, sale mode, theme, sound, guide, welcome), the save fields written by `save()`, and import and reset.
+
+### Seeded randomness (KF-03D.1: `src/core/rng.mjs`, not wired in)
+
+A pure, import-free module that nothing in the game loads yet; play still uses the single `random()` port and saves have no `rng` field. It holds Philox4x32-10 (Random123 v1.14.0, see `THIRD_PARTY_NOTICES.md`), six streams with fixed ids, a counter per stream that throws at 2^52 and never wraps or reseeds by itself, validation of a stored `rng` value, and the derivation of a 64-bit seed from the canonical text of an old save. `snapshotCounters()` records `alg`, `epoch`, a 64-bit digest of the seed and the counters. It is for comparison and diagnosis: it is not saved and cannot resume a sequence, and `snapshotBelongsTo()` refuses one whose algorithm, epoch or seed digest differs. The derivation is deterministic but not cryptographic: distinct inputs can give the same seed. Known answers in `tests/fixtures/rng-vectors.json` come from the official C code and a separate reference; changing an algorithm detail needs a new `ALG_ID`.
 
 ## 2. KF-UX.5A Reliable Steward Automation (`src/core/scheduler-actions.mjs` & `src/core/save-state.mjs`)
 
