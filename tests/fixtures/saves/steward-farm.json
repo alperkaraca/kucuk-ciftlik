@@ -1,0 +1,428 @@
+{
+ "schemaVersion": 2,
+ "coins": 8000,
+ "tool": "wheat",
+ "plots": [
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  }
+ ],
+ "gen": [
+  {
+   "k": "gen0",
+   "n": "Kuzey Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1415,
+   "sell": 5661,
+   "t": 129,
+   "lv": 10,
+   "pk": "art0",
+   "pn": "Kuzey Yer Fıstığı Suyu",
+   "pe": "🧃",
+   "pv": 18150,
+   "need": {
+    "gen0": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen1",
+   "n": "Kraliyet Zeytin",
+   "e": "🫒",
+   "cost": 1227,
+   "sell": 4906,
+   "t": 185,
+   "lv": 10,
+   "pk": "art1",
+   "pn": "Kraliyet Zeytin Suyu",
+   "pe": "🧃",
+   "pv": 15734,
+   "need": {
+    "gen1": 2,
+    "honey": 1
+   }
+  },
+  {
+   "k": "gen2",
+   "n": "Tatlı Salatalık",
+   "e": "🥒",
+   "cost": 1472,
+   "sell": 5889,
+   "t": 182,
+   "lv": 10,
+   "pk": "art2",
+   "pn": "Tatlı Salatalık Dondurması",
+   "pe": "🍨",
+   "pv": 20046,
+   "need": {
+    "gen2": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen3",
+   "n": "Bulut Yer Fıstığı",
+   "e": "🥜",
+   "cost": 1879,
+   "sell": 7514,
+   "t": 128,
+   "lv": 11,
+   "pk": "art3",
+   "pn": "Bulut Yer Fıstığı Dondurması",
+   "pe": "🍨",
+   "pv": 25571,
+   "need": {
+    "gen3": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen4",
+   "n": "Zümrüt Sarımsak",
+   "e": "🧄",
+   "cost": 1914,
+   "sell": 7656,
+   "t": 188,
+   "lv": 11,
+   "pk": "art4",
+   "pn": "Zümrüt Sarımsak Dondurması",
+   "pe": "🍨",
+   "pv": 26054,
+   "need": {
+    "gen4": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen5",
+   "n": "Amber Salatalık",
+   "e": "🥒",
+   "cost": 1941,
+   "sell": 7763,
+   "t": 178,
+   "lv": 12,
+   "pk": "art5",
+   "pn": "Amber Salatalık Sosu",
+   "pe": "🫕",
+   "pv": 23301,
+   "need": {
+    "gen5": 2,
+    "egg": 1
+   }
+  }
+ ],
+ "inv": {
+  "wheat": 0,
+  "carrot": 0,
+  "pumpkin": 0,
+  "strawberry": 0,
+  "corn": 0,
+  "tomato": 0,
+  "eggplant": 0,
+  "grape": 0,
+  "pineapple": 0,
+  "mango": 0,
+  "melon": 0,
+  "gen0": 0,
+  "gen1": 0,
+  "gen2": 0,
+  "gen3": 0,
+  "gen4": 0,
+  "gen5": 0
+ },
+ "farmers": [
+  {
+   "n": "Zeynep",
+   "e": "🧑‍🌾",
+   "crop": "gen4",
+   "q": 2,
+   "pay": 18374,
+   "dur": 564000,
+   "until": 1760000577800
+  },
+  {
+   "n": "Ayşe Teyze",
+   "e": "👩‍🌾",
+   "crop": "omelet",
+   "q": 1,
+   "pay": 44,
+   "dur": 180000,
+   "until": 1760000204900
+  },
+  {
+   "n": "Tüccar Murat",
+   "e": "🧳",
+   "crop": "honeycake",
+   "q": 8,
+   "pay": 5200,
+   "dur": 600000,
+   "until": 1760000660000,
+   "bulk": true
+  },
+  {
+   "n": "Elif",
+   "e": "👩‍🍳",
+   "crop": "gen5",
+   "q": 2,
+   "pay": 21736,
+   "dur": 534000,
+   "until": 1760000673800
+  }
+ ],
+ "next": 1760000181076.6384,
+ "xp": 200656,
+ "hen": {
+  "own": true,
+  "eggs": 0,
+  "last": 1760000169500
+ },
+ "cow": {
+  "own": true,
+  "milk": 0,
+  "last": 1760000151500
+ },
+ "bee": {
+  "own": true,
+  "honey": 0,
+  "last": 1760000145500
+ },
+ "nextEv": 1760000202958.4663,
+ "up": {
+  "fert": 0,
+  "price": 0,
+  "call": 0,
+  "xp": 0,
+  "coop": 0,
+  "irrig": 0,
+  "barn": 0,
+  "auto": 3,
+  "stand": 0,
+  "care": 0,
+  "craft": 0,
+  "luck": 0,
+  "fund": 0
+ },
+ "quests": [
+  {
+   "t": "earn",
+   "n": 300,
+   "p": 0,
+   "r": 75
+  },
+  {
+   "t": "deal",
+   "n": 2,
+   "p": 0,
+   "r": 110
+  },
+  {
+   "t": "harvest",
+   "k": "carrot",
+   "n": 13,
+   "p": 0,
+   "r": 234
+  }
+ ],
+ "set": 0,
+ "nextBulk": 1760000223436.916,
+ "prod": {
+  "egg": 11,
+  "milk": 7,
+  "honey": 5,
+  "omelet": 0,
+  "butter": 0,
+  "cheese": 0,
+  "cake": 0,
+  "gozleme": 0,
+  "icecream": 0,
+  "honeycake": 0,
+  "parfait": 0,
+  "pie": 0,
+  "art0": 0,
+  "art1": 0,
+  "art2": 0,
+  "art3": 0,
+  "art4": 0,
+  "art5": 0
+ },
+ "season": 1,
+ "seasonUntil": 1760000360000,
+ "stats": {
+  "harvested": 0,
+  "earned": 1540,
+  "deals": 0,
+  "crows": 0,
+  "crafted": 0,
+  "maxSale": 0
+ },
+ "ach": {},
+ "achTier": {
+  "lvl": 1,
+  "harv": 0,
+  "craft": 0,
+  "deal": 0,
+  "earn": 0,
+  "evo": 0
+ },
+ "daily": {
+  "streak": 0,
+  "lastClaim": 0
+ },
+ "gh": {
+  "own": true,
+  "plots": [
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   }
+  ]
+ },
+ "hot": [
+  "grape",
+  "corn"
+ ],
+ "toolFilter": "all",
+ "recFilter": "all",
+ "autoOn": true,
+ "guideDone": false,
+ "welcomed": false,
+ "lastAuto": 1760000180000,
+ "sellMode": "all",
+ "tab": "market",
+ "muted": false,
+ "musicOn": true,
+ "theme": "auto",
+ "lastSeen": 1760000000000,
+ "lastPass": 1760000000000,
+ "crow": null,
+ "ev": null
+}

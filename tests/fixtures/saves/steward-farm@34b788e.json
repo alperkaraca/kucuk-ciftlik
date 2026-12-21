@@ -1,0 +1,441 @@
+{
+ "schemaVersion": 2,
+ "coins": 6540,
+ "tool": "wheat",
+ "plots": [
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": true,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  },
+  {
+   "open": false,
+   "crop": null,
+   "at": 0,
+   "dur": 0,
+   "wet": false
+  }
+ ],
+ "gen": [
+  {
+   "k": "gen0",
+   "n": "Güneş Kiraz",
+   "e": "🍒",
+   "cost": 1353,
+   "sell": 5410,
+   "t": 161,
+   "lv": 10,
+   "pk": "art0",
+   "pn": "Güneş Kiraz Keki",
+   "pe": "🧁",
+   "pv": 17866,
+   "need": {
+    "gen0": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen1",
+   "n": "Vadi Salatalık",
+   "e": "🥒",
+   "cost": 1362,
+   "sell": 5448,
+   "t": 141,
+   "lv": 10,
+   "pk": "art1",
+   "pn": "Vadi Salatalık Reçeli",
+   "pe": "🫙",
+   "pv": 16911,
+   "need": {
+    "gen1": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen2",
+   "n": "Nadir Mantar",
+   "e": "🍄",
+   "cost": 1473,
+   "sell": 5890,
+   "t": 168,
+   "lv": 10,
+   "pk": "art2",
+   "pn": "Nadir Mantar Keki",
+   "pe": "🧁",
+   "pv": 19450,
+   "need": {
+    "gen2": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen3",
+   "n": "Yabani Kestane",
+   "e": "🌰",
+   "cost": 1702,
+   "sell": 6809,
+   "t": 152,
+   "lv": 11,
+   "pk": "art3",
+   "pn": "Yabani Kestane Sosu",
+   "pe": "🫕",
+   "pv": 20439,
+   "need": {
+    "gen3": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen4",
+   "n": "Altın Kiraz",
+   "e": "🍒",
+   "cost": 2067,
+   "sell": 8269,
+   "t": 133,
+   "lv": 11,
+   "pk": "art4",
+   "pn": "Altın Kiraz Turtası",
+   "pe": "🥧",
+   "pv": 27301,
+   "need": {
+    "gen4": 2,
+    "egg": 1
+   }
+  },
+  {
+   "k": "gen5",
+   "n": "Yakut Yeşil Elma",
+   "e": "🍏",
+   "cost": 2236,
+   "sell": 8942,
+   "t": 138,
+   "lv": 12,
+   "pk": "art5",
+   "pn": "Yakut Yeşil Elma Dondurması",
+   "pe": "🍨",
+   "pv": 30427,
+   "need": {
+    "gen5": 2,
+    "milk": 1
+   }
+  },
+  {
+   "k": "gen6",
+   "n": "Gölge Limon",
+   "e": "🍋",
+   "cost": 2187,
+   "sell": 8749,
+   "t": 175,
+   "lv": 12,
+   "pk": "art6",
+   "pn": "Gölge Limon Suyu",
+   "pe": "🧃",
+   "pv": 28032,
+   "need": {
+    "gen6": 2,
+    "honey": 1
+   }
+  }
+ ],
+ "inv": {
+  "wheat": 0,
+  "carrot": 0,
+  "pumpkin": 0,
+  "strawberry": 0,
+  "corn": 0,
+  "tomato": 0,
+  "eggplant": 0,
+  "grape": 0,
+  "pineapple": 0,
+  "mango": 0,
+  "melon": 0,
+  "gen0": 0,
+  "gen1": 0,
+  "gen2": 0,
+  "gen3": 0,
+  "gen4": 0,
+  "gen5": 0,
+  "gen6": 0
+ },
+ "farmers": [
+  {
+   "n": "Tüccar Murat",
+   "e": "🧳",
+   "crop": "gozleme",
+   "q": 7,
+   "pay": 2800,
+   "dur": 600000,
+   "until": 1760000660000,
+   "bulk": true
+  },
+  {
+   "n": "Elif",
+   "e": "👩‍🍳",
+   "crop": "cheese",
+   "q": 1,
+   "pay": 196,
+   "dur": 180000,
+   "until": 1760000330900
+  },
+  {
+   "n": "Hasan Usta",
+   "e": "👨‍🌾",
+   "crop": "art2",
+   "q": 2,
+   "pay": 58350,
+   "dur": 180000,
+   "until": 1760000348000
+  }
+ ],
+ "next": 1760000184011.0347,
+ "xp": 200656,
+ "hen": {
+  "own": true,
+  "eggs": 0,
+  "last": 1760000169500
+ },
+ "cow": {
+  "own": true,
+  "milk": 0,
+  "last": 1760000151500
+ },
+ "bee": {
+  "own": true,
+  "honey": 0,
+  "last": 1760000145500
+ },
+ "nextEv": 1760000236479.4915,
+ "up": {
+  "fert": 0,
+  "price": 0,
+  "call": 0,
+  "xp": 0,
+  "coop": 0,
+  "irrig": 0,
+  "barn": 0,
+  "auto": 3,
+  "stand": 0,
+  "care": 0,
+  "craft": 0,
+  "luck": 0,
+  "fund": 0
+ },
+ "quests": [
+  {
+   "t": "harvest",
+   "k": "wheat",
+   "n": 20,
+   "p": 0,
+   "r": 144
+  },
+  {
+   "t": "harvest",
+   "k": "pumpkin",
+   "n": 7,
+   "p": 0,
+   "r": 462
+  },
+  {
+   "t": "harvest",
+   "k": "pumpkin",
+   "n": 7,
+   "p": 0,
+   "r": 462
+  }
+ ],
+ "set": 0,
+ "nextBulk": 1760000312621.5315,
+ "prod": {
+  "egg": 11,
+  "milk": 7,
+  "honey": 5,
+  "omelet": 0,
+  "butter": 0,
+  "cheese": 0,
+  "cake": 0,
+  "gozleme": 0,
+  "icecream": 0,
+  "honeycake": 0,
+  "parfait": 0,
+  "pie": 0,
+  "art0": 0,
+  "art1": 0,
+  "art2": 0,
+  "art3": 0,
+  "art4": 0,
+  "art5": 0,
+  "art6": 0
+ },
+ "season": 1,
+ "seasonUntil": 1760000360000,
+ "stats": {
+  "harvested": 0,
+  "earned": 1540,
+  "deals": 0,
+  "crows": 0,
+  "crafted": 0,
+  "maxSale": 0
+ },
+ "ach": {
+  "ani": 1760000001500
+ },
+ "achTier": {
+  "lvl": 1,
+  "harv": 0,
+  "craft": 0,
+  "deal": 0,
+  "earn": 0,
+  "evo": 1
+ },
+ "daily": {
+  "streak": 0,
+  "lastClaim": 0
+ },
+ "gh": {
+  "own": true,
+  "plots": [
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   },
+   {
+    "crop": null,
+    "at": 0,
+    "dur": 0,
+    "wet": true
+   }
+  ]
+ },
+ "hot": [
+  "gen2",
+  "strawberry"
+ ],
+ "toolFilter": "all",
+ "recFilter": "all",
+ "autoOn": true,
+ "guideDone": false,
+ "welcomed": false,
+ "lastAuto": 1760000180000,
+ "sellMode": "all",
+ "tab": "market",
+ "muted": false,
+ "musicOn": true,
+ "theme": "auto",
+ "lastSeen": 1760000180000,
+ "lastPass": 1760000000000,
+ "ev": null
+}
