@@ -20,6 +20,9 @@ const rawOf = id => {
 };
 const validate = raw => loadBase().validate(JSON.parse(JSON.stringify(raw)));
 const json = v => JSON.stringify(v);
+const withoutRng = ({ rng, ...rest }) => rest;
+// Since KF-03D.2 a well-formed field is kept (plan §4.3); every other variant is still left out.
+const KEEPS_RNG = ["rng-valid", "rng-valid-with-history", "rng-unknown-stream", "rng-extra-keys", "rng-exhausted"];
 
 // --- the library itself --------------------------------------------------------------------
 
@@ -101,7 +104,7 @@ test("synthetic saves: the current validator accepts every save except the one w
     }
     assert.equal(res.ok, true, `${s.id}: ${res.error}`);
     assert.equal(res.state.schemaVersion, 2, s.id);
-    assert.equal("rng" in res.state, false, `${s.id}: today's release drops an rng field`);
+    assert.equal("rng" in res.state, KEEPS_RNG.includes(s.id), `${s.id}: only a well-formed rng field is kept`);
   }
 });
 
@@ -110,7 +113,7 @@ test("synthetic saves: an rng field of any shape leaves progress exactly as with
   assert.equal(plain.ok, true);
   for (const s of manifest.saves.filter(x => x.family === "rng-variant" && x.id !== "rng-unsafe-key")) {
     const res = validate(rawOf(s.id));
-    assert.equal(json(res.state), json(plain.state), `${s.id}: progress changed`);
+    assert.equal(json(withoutRng(res.state)), json(plain.state), `${s.id}: progress changed`);
     assert.equal(res.migratedFrom, plain.migratedFrom, s.id);
   }
 });
@@ -170,7 +173,7 @@ function boot(id) {
   return { g: loadGame({ seed: 9, storage }), storage };
 }
 
-test("synthetic saves: the page boots from an rng-bearing save, keeps progress, and its next save has no rng field (the way back)", () => {
+test("synthetic saves: the page boots from an rng-bearing save, keeps progress, and its next save keeps only a well-formed field", () => {
   const want = validate(rawOf("level-10")).state;
   for (const id of ["rng-valid", "rng-valid-with-history", "rng-unknown-stream", "rng-exhausted", "rng-unknown-alg", "rng-oversize", "rng-string", "rng-null", "rng-array", "rng-empty-object"]) {
     const { g, storage } = boot(id);
@@ -181,7 +184,8 @@ test("synthetic saves: the page boots from an rng-bearing save, keeps progress, 
       for (const key of ["coins", "xp", "gen", "inv", "up", "plots"]) assert.deepEqual(s[key], want[key], `${id}: ${key}`);
       g.kf.api.save();
       const saved = JSON.parse(storage.getItem(KEY));
-      assert.equal("rng" in saved, false, `${id}: the saved record still has rng`);
+      const kept = KEEPS_RNG.includes(id) ? validate(rawOf(id)).state.rng : undefined;
+      assert.deepEqual(saved.rng, kept, `${id}: the saved rng field`);
       assert.equal(saved.xp, want.xp, id);
     } finally { g.dispose(); }
   }

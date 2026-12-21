@@ -2,6 +2,7 @@
 // Zero DOM, window, localStorage, Web Audio, Date.now(), Math.random(), timers, or input mutation.
 import * as rules from "./rules.mjs";
 import { normalizeFieldPlan } from "./scheduler-actions.mjs";
+import { createRngState, describeRngReset, normalizeRngState } from "./rng.mjs";
 
 export const SAVE_STORAGE_KEY = "ciftlik-v1";
 export const SAVE_SCHEMA_VERSION = 2;
@@ -193,7 +194,7 @@ export function createDefaultState(catalogs, params) {
     up[k] = 0;
   });
 
-  return {
+  const state = {
     schemaVersion: SAVE_SCHEMA_VERSION,
     coins: 20,
     tool: "wheat",
@@ -243,6 +244,9 @@ export function createDefaultState(catalogs, params) {
     lastSeen: now,
     lastPass: now
   };
+  // `rng` is optional in schema 2 and appears only for an explicit seed.
+  if (params.rngSeed !== undefined) state.rng = createRngState({ seed: params.rngSeed });
+  return state;
 }
 
 // --- Pure Save Validation & Migration (v1 -> v2) ---
@@ -732,7 +736,13 @@ export function validateAndMigrateSave(raw, catalogs, params) {
   if (cleanCrow) state.crow = cleanCrow;
   if (cleanSteward) state.steward = cleanSteward;
 
-  return { ok: true, state, migratedFrom };
+  // Judged only after the whole farm was accepted, and never a reason to refuse it. A refused block
+  // is left out of the state, and rngReset says what is known about it.
+  const verdict = normalizeRngState(raw.rng);
+  if (verdict.status === "ok") state.rng = verdict.rng;
+  const rngReset = describeRngReset(raw.rng, verdict);
+
+  return rngReset ? { ok: true, state, migratedFrom, rngReset } : { ok: true, state, migratedFrom };
 }
 
 // --- Pure Serialization, UTF-8 Base64 Encoding & Decoding ---

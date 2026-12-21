@@ -299,6 +299,18 @@ function utf8Length(text) {
   return utf8Bytes(text).length;
 }
 
+// countReset is optional: it marks an entry whose epoch does not continue the count before it, so
+// only an entry of epoch 1 can carry it.
+const isHistoryEntry = h =>
+  isPlainObject(h) && isEpoch(h.epoch) && REASONS.has(h.reason) && typeof h.alg === "string" &&
+  h.alg.length <= 64 && Number.isFinite(h.at) && h.at >= 0 && typeof h.ack === "boolean" &&
+  (h.countReset === undefined || typeof h.countReset === "boolean") && (!h.countReset || h.epoch === 1);
+
+const copyHistoryEntry = ({ epoch, reason, alg, at, ack, countReset }) =>
+  countReset ? { epoch, reason, alg, at, ack, countReset } : { epoch, reason, alg, at, ack };
+
+const isHistoryList = list => Array.isArray(list) && list.length <= RNG_MAX_HISTORY && isDense(list);
+
 /**
  * Judge a stored `rng` value without changing it or making a new seed. `status` is "absent", "ok",
  * "corrupt" or "unsupported". A counter at the limit is valid: the result is "ok" and lists the
@@ -331,11 +343,8 @@ export function normalizeRngState(raw) {
   // A missing counter is not read as zero: that would silently replay draws.
   if (!STREAM_NAMES.every(name => hasOwn(raw.streams, name))) return corrupt("missing stream");
 
-  if (!Array.isArray(raw.history) || raw.history.length > RNG_MAX_HISTORY || !isDense(raw.history)) return corrupt("history");
-  const validEntry = h =>
-    isPlainObject(h) && isEpoch(h.epoch) && REASONS.has(h.reason) && typeof h.alg === "string" &&
-    h.alg.length <= 64 && Number.isFinite(h.at) && h.at >= 0 && typeof h.ack === "boolean";
-  if (!raw.history.every(validEntry)) return corrupt("history entry");
+  if (!isHistoryList(raw.history)) return corrupt("history");
+  if (!raw.history.every(isHistoryEntry)) return corrupt("history entry");
 
   return {
     status: "ok",
@@ -346,9 +355,50 @@ export function normalizeRngState(raw) {
       epoch: raw.epoch,
       seed: [raw.seed[0], raw.seed[1]],
       streams: Object.fromEntries(streams), // unknown stream names are kept
-      history: raw.history.map(({ epoch, reason, alg, at, ack }) => ({ epoch, reason, alg, at, ack }))
+      history: raw.history.map(copyHistoryEntry)
     },
     exhausted: streams.filter(([, n]) => n === COUNTER_LIMIT).map(([name]) => name)
+  };
+}
+
+/**
+ * What can still be trusted of a refused block, for whoever starts the next sequence: null for an
+ * absent or accepted one. It reads only; no seed, clock reading or history entry is made here.
+ *
+ * history is newest first. It is recovered whole or not at all. previousEpoch is the largest epoch
+ * that can be verified: the block's own, and the entries back to the latest countReset. nextEpoch is
+ * one more. When there is nothing to verify, or the count stands at MAX_EPOCH, it cannot continue:
+ * countReset is true and nextEpoch is 1. A sequence numbered that way is not guaranteed to differ
+ * from an earlier one. At MAX_EPOCH the next sequence also needs the player's consent.
+ */
+export function describeRngReset(raw, verdict = normalizeRngState(raw)) {
+  if (verdict.status !== "corrupt" && verdict.status !== "unsupported") return null;
+  const block = isPlainObject(raw) ? raw : {};
+  const own = key => (hasOwn(block, key) ? block[key] : undefined);
+
+  const list = own("history");
+  const history = isHistoryList(list) && list.every(isHistoryEntry) ? list.map(copyHistoryEntry) : null;
+
+  const epochs = isEpoch(own("epoch")) ? [own("epoch")] : [];
+  if (history) {
+    const reset = history.findIndex(entry => entry.countReset);
+    epochs.push(...history.slice(0, reset < 0 ? history.length : reset + 1).map(entry => entry.epoch));
+  }
+  const previousEpoch = epochs.length ? Math.max(...epochs) : null;
+  const needsConsent = previousEpoch === MAX_EPOCH;
+  const countReset = previousEpoch === null || needsConsent;
+  const alg = own("alg");
+
+  return {
+    reason: verdict.status,
+    detail: verdict.detail ?? null,
+    alg: typeof alg === "string" && alg.length <= 64 ? alg : null,
+    previousEpoch,
+    nextEpoch: countReset ? 1 : previousEpoch + 1,
+    countReset,
+    needsConsent,
+    history: history ?? [],
+    historyLost: history === null
   };
 }
 
