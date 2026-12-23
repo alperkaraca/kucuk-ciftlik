@@ -1,4 +1,4 @@
-// Küçük Çiftlik — persistent seeded randomness (KF-03D.1). Not wired into the game yet.
+// Küçük Çiftlik — persistent seeded randomness (KF-03D.1, connected in KF-03D.3).
 // Pure: no DOM, storage, clock, ambient randomness, timer or import.
 //
 // The Philox4x32-10 round function and key schedule are a JavaScript translation of
@@ -539,4 +539,81 @@ export function deriveReseedSeed(state, { reason, epoch } = {}) {
   if (!RESEED_REASONS.has(reason)) throw new RangeError("invalid reseed reason");
   if (!isEpoch(epoch) || epoch === 0) throw new RangeError("epoch out of range");
   return deriveSeedFromBytes(SEED_TAGS[reason], epoch, stateBytes(state));
+}
+
+// --- Starting a sequence (KF-03D.3) -------------------------------------------------------------
+// These write `state.rng`. `seedWords` returns two fresh uint32 words and `readNowMs` the clock;
+// both are called only when needed. The clock value is kept for diagnosis and feeds no seed.
+
+/** A counter this close to the limit stops the game before the next action starts. */
+export const RNG_RESERVE = 4096;
+
+/** The first stream within RNG_RESERVE of the limit, or null. */
+export function streamNearLimit(rng) {
+  if (!rng) return null;
+  return STREAM_NAMES.find(name => rng.streams[name] >= COUNTER_LIMIT - RNG_RESERVE) ?? null;
+}
+
+// A new sequence after a break: all counters at zero and one more history entry, newest first.
+// A farm that cannot be canonicalized still gets a sequence, from the entry port's words.
+function sequenceAfterBreak(state, { reason, epoch, countReset, alg, history, origin }, { seedWords, readNowMs }) {
+  let seed;
+  let why = reason;
+  try {
+    seed = why === "canonical-failed" ? seedWords() : deriveReseedSeed(state, { reason, epoch });
+  } catch (error) {
+    if (!(error instanceof CanonicalizationError)) throw error;
+    seed = seedWords();
+    why = "canonical-failed";
+  }
+  const now = readNowMs();
+  const entry = { epoch, reason: why, alg: alg ?? "", at: Number.isFinite(now) && now >= 0 ? now : 0, ack: false };
+  if (countReset) entry.countReset = true;
+  return { ...createRngState({ seed, origin }), epoch, history: [entry, ...history].slice(0, RNG_MAX_HISTORY) };
+}
+
+/** Replaces a refused block, described by the save validator's rngReset (§0.6 P11–P14). */
+export function startSequenceAfterReset(state, rngReset, ports) {
+  const { reason, nextEpoch: epoch, countReset, alg, history } = rngReset;
+  // The refused block's origin cannot be verified; this seed, like a migration's, comes from the farm.
+  state.rng = sequenceAfterBreak(state, { reason, epoch, countReset, alg, history, origin: "migrated" }, ports);
+}
+
+/**
+ * Gives a farm its `rng` before anything draws. A kept block is left alone, a refused one is
+ * replaced, a saved farm without one gets the migration seed and a new farm a fresh seed. Returns
+ * the rngReset still waiting for the player's consent (nothing is changed then), or null.
+ */
+export function prepareRngState(state, { rngReset = null, fromSave = false, seedWords, readNowMs }) {
+  if (state.rng) return null;
+  if (rngReset) {
+    if (rngReset.needsConsent) return rngReset;
+    startSequenceAfterReset(state, rngReset, { seedWords, readNowMs });
+    return null;
+  }
+  if (!fromSave) {
+    state.rng = createRngState({ seed: seedWords(), origin: "fresh" });
+    return null;
+  }
+  try {
+    state.rng = createRngState({ seed: deriveMigrationSeed(state), origin: "migrated" });
+  } catch (error) {
+    if (!(error instanceof CanonicalizationError)) throw error;
+    state.rng = sequenceAfterBreak(state,
+      { reason: "canonical-failed", epoch: 1, countReset: false, alg: ALG_ID, history: [], origin: "migrated" },
+      { seedWords, readNowMs });
+  }
+  return null;
+}
+
+/** The new sequence the player agreed to after exhaustion. Unknown stream names stay, at zero. */
+export function reseedExhausted(state, ports) {
+  const old = state.rng;
+  const countReset = old.epoch === MAX_EPOCH;
+  const next = sequenceAfterBreak(state, {
+    reason: "exhausted", epoch: countReset ? 1 : old.epoch + 1, countReset,
+    alg: old.alg, history: old.history, origin: old.origin
+  }, ports);
+  next.streams = Object.fromEntries(Object.keys(old.streams).map(name => [name, 0]));
+  state.rng = next;
 }

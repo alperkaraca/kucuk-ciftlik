@@ -2,6 +2,7 @@
 // page handlers with synthetic pointer events. Native scrolling is checked in browser-touch.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { loadGame } from "./helpers/game-harness.mjs";
 
 function setup({ random } = {}) {
@@ -173,4 +174,15 @@ test("mouse: still acts on press, and another pointer cannot steer or end its dr
   t.move(t.cell(2), mouse);
   assert.equal(t.S().plots[2].crop, "wheat");
   t.g.dispose();
+});
+
+// iOS Safari zooms into a focused field whose text is under 16px and stays zoomed.
+test("touch: text fields are at least 16px and the page never limits manual zoom", () => {
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const viewport = html.match(/<meta name="viewport" content="([^"]*)"/)[1];
+  assert.doesNotMatch(viewport, /maximum-scale|user-scalable|minimum-scale/);
+  const rule = html.match(/@media \(any-pointer:coarse\)\{\s*\.modal textarea,\.steward-select,\.steward-input\{font-size:max\(16px,1rem\)\}\s*\}/);
+  assert.ok(rule, "touch font-size rule is missing");
+  // Same specificity as the desktop sizes, so it has to come after them.
+  for (const base of [".steward-select,.steward-input{", ".modal textarea{"]) assert.ok(html.indexOf(base) < rule.index, base);
 });

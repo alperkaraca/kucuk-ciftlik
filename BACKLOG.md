@@ -54,7 +54,8 @@ Aşağıdaki işlerin adları planlama içindir. Sıra, kapsam ve kabul ölçüt
 | Boş görev yuvası | Görev eklenmez. | Yuva sonraki denemeye kadar boş kalır. |
 | Köstebek ödülü (KF-03C.1'de korundu, [test](tests/core-field-actions.test.mjs)) | Sayı olmayan değerde ürün stoku sayı olmaktan çıkar. | O ürünün stoku bozulur. |
 
-- [ ] KF-03D veya 03E'de tohumlu kaynak bağlanmadan önce aralığı kaynağın kendisinde güvenceye al ya da bu yolların davranışını ayrı bir sürümde değiştir.
+- [x] Oyuncu kipinde aralık kaynağın kendisinde güvencede (KF-03D.3): tohumlu akışlar yalnız `[0, 1)` değer verir. Yukarıdaki davranışlar yalnız enjekte kaynakla oluşur ve değişmedi.
+- [ ] İsterseniz bu yolların davranışını ayrı bir sürümde değiştir.
 
 ## Mobil UX: yerleşim kayması
 

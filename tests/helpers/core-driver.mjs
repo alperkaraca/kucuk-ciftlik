@@ -20,13 +20,19 @@ let base;
 /** Real default state and catalogs, read once from the page and detached from it. */
 export function loadBase() {
   if (base) return base;
-  const g = loadGame();
-  const { CROPS, PROD, RECIPES, UP, SEASONS } = g.kf.getCatalogs();
-  base = clone({
-    state: g.kf.getState(),
-    catalogs: { crops: CROPS, products: PROD, recipes: RECIPES, upgrades: UP, seasons: SEASONS },
-    constants: g.kf.constants
-  });
+  // KF-03D.3: the catalogs are the ones the page hands its own flow (achievement and track ids,
+  // evolution name parts, artisans, farmers included), so a headless save passes the page's checks
+  // and draws from the same lists.
+  let pagePorts;
+  // Compatibility mode: the base farm carries no rng block; a test that wants one adds it.
+  const g = loadGame({ compat: true, gameFlow: { ...gameFlow, createGameFlow(modules, ports) {
+    pagePorts = ports;
+    return gameFlow.createGameFlow(modules, ports);
+  } } });
+  const { validAchIds, validTrackKeys, ...catalogs } = pagePorts.getCatalogs();
+  base = clone({ state: g.kf.getState(), catalogs, constants: g.kf.constants });
+  base.validAchIds = [...validAchIds];
+  base.validTrackKeys = [...validTrackKeys];
   // The page's own validator, with its real catalogs; used to load synthetic saves.
   base.validate = raw => g.kf.api.validateAndMigrateSave(raw);
   return base;
@@ -40,9 +46,8 @@ export function freshState(extra = {}) {
 export function freshCatalogs() {
   return {
     ...clone(loadBase().catalogs),
-    seasonDurationMs: loadBase().constants.SEASON_DUR,
-    validAchIds: new Set(["h1"]),
-    validTrackKeys: new Set(["lvl"])
+    validAchIds: new Set(loadBase().validAchIds),
+    validTrackKeys: new Set(loadBase().validTrackKeys)
   };
 }
 

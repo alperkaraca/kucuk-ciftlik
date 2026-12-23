@@ -268,7 +268,9 @@ class FakeDocument {
       "saveBox", "btnExport", "btnImport", "copyStatus", "saveStatus", "btnReset",
       "welcomeModal", "closeWelcome", "okWelcome",
       "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
-      "offlineModal", "closeOffline", "offBody", "okOffline"
+      "offlineModal", "closeOffline", "offBody", "okOffline",
+      "rngModal", "rngTitle", "rngText", "btnRng",
+      "tabModal", "tabTitle", "tabText", "btnTab"
     ];
     for (const id of ids) {
       const el = new FakeElement("div", this, id);
@@ -434,7 +436,17 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, options.env);
+  // KF-03D.3/D.4: by default the page runs the way a player gets it, on the saved streams. It runs
+  // in compatibility mode (KF-03D plan §8.1), drawing from `random` through an injected gameRandom,
+  // when a test injects a source (`random`, `env.gameRandom`) or asks for it (`compat: true`).
+  // KF_RNG_MODE=compat flips the default; run-all-tests.mjs runs the suite once each way.
+  // `rngSeed` (two uint32 words) fixes a new farm's seed.
+  const seeded = options.seeded || options.rngSeed !== undefined || !(options.compat ||
+    options.random !== undefined || options.env?.gameRandom !== undefined || process.env.KF_RNG_MODE === "compat");
+  const env = { ...options.env };
+  if (!seeded) env.gameRandom ??= () => rng();
+  else if (options.rngSeed !== undefined) env.seedWords ??= () => options.rngSeed;
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, env);
 
   return {
     window: windowObj,

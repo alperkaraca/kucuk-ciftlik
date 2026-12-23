@@ -562,3 +562,65 @@ test("11. Suspended context never queues stale SFX or repeatedly requests resume
   assert.equal(ctrl.sfx.plant(), true);
   ctrl.destroy();
 });
+
+// iOS Safari gives no user activation on a touch `pointerdown`: the resume() asked there never settles.
+function lockedController() {
+  const { Ctor, instances } = createFakeAudioContextClass({ initialState: "suspended" });
+  const timers = createFakeTimers();
+  const gesture = { active: false };
+  const ctrl = farmAudio.createAudioController({
+    getAudioContextCtor: () => Ctor, isDocumentHidden: () => false,
+    hasUserActivation: () => gesture.active,
+    setIntervalFn: timers.setIntervalFn, clearIntervalFn: timers.clearIntervalFn
+  });
+  ctrl.unlock();
+  const ctx = instances[0];
+  ctx.resume = () => { ctx.resumeCalls++; return new Promise(() => {}); };
+  return { ctrl, ctx, timers, gesture };
+}
+
+test("12. A resume() that never settles does not block the next user gesture", async () => {
+  const { Ctor, instances } = createFakeAudioContextClass({ initialState: "suspended" });
+  const timers = createFakeTimers();
+  let active = false;
+  const proto = Ctor.prototype, resume = proto.resume;
+  proto.resume = function () {
+    if (!active) { this.resumeCalls++; return new Promise(() => {}); }
+    return resume.call(this);
+  };
+  const ctrl = farmAudio.createAudioController({
+    getAudioContextCtor: () => Ctor, isDocumentHidden: () => false,
+    hasUserActivation: () => active,
+    setIntervalFn: timers.setIntervalFn, clearIntervalFn: timers.clearIntervalFn
+  });
+  ctrl.unlock(); // pointerdown: not an activation yet
+  active = true;
+  ctrl.unlock(); // click
+  await Promise.resolve();
+  assert.equal(instances[0].resumeCalls, 2);
+  assert.equal(instances[0].state, "running");
+  assert.equal(timers.active.size, 2);
+  assert.equal(ctrl.sfx.plant(), true);
+  ctrl.destroy();
+});
+
+test("13. While a resume() is pending, nothing outside a user gesture asks again", async () => {
+  const { ctrl, ctx, gesture } = lockedController();
+  await Promise.resolve(); // let the first resume() settle
+  ctx.state = "interrupted";
+  ctrl.unlock(); // this one stays pending
+  const asked = ctx.resumeCalls;
+  assert.equal(asked, 2);
+  for (const active of [false, true]) {
+    gesture.active = active; // a timer or a tab return must not ride on a recent activation
+    ctrl.syncState(true);
+    ctrl.syncState();
+    ctrl.musicTick();
+    ctrl.ambienceTick();
+    ctrl.sfx.plant();
+  }
+  gesture.active = false;
+  ctrl.unlock(); // an event without activation
+  assert.equal(ctx.resumeCalls, asked);
+  ctrl.destroy();
+});

@@ -28,6 +28,8 @@ const SFX_COOLDOWN_SEC = Object.freeze({
   err: 0.085
 });
 
+// A clock that has not moved for this long on a visible page is stopped, not merely late.
+const STALL_MS = 1000;
 const MUSIC_BASE_GAIN = 0.28;
 const AMBIENCE_BASE_GAIN = 0.17;
 const SFX_BASE_GAIN = 0.46;
@@ -82,6 +84,12 @@ export function createAudioController(options = {}) {
     typeof options.isDocumentHidden === "function"
       ? options.isDocumentHidden
       : () => Boolean(typeof document !== "undefined" && document.hidden);
+  // Browsers without the User Activation API count every gesture as activating.
+  const hasUserActivation =
+    typeof options.hasUserActivation === "function"
+      ? options.hasUserActivation
+      : () => globalThis.navigator?.userActivation?.isActive !== false;
+  const nowMs = typeof options.nowMs === "function" ? options.nowMs : () => globalThis.performance?.now() ?? 0;
   const setTimer = typeof options.setIntervalFn === "function" ? options.setIntervalFn : (fn, ms) => setInterval(fn, ms);
   const clearTimer = typeof options.clearIntervalFn === "function" ? options.clearIntervalFn : id => clearInterval(id);
   const storageProvider = options.storageProvider || null;
@@ -97,6 +105,12 @@ export function createAudioController(options = {}) {
 
   let ctx = null;
   let resumePending = false;
+  // A context can read "running" and stay silent, so its clock is watched too.
+  let hasRun = false;
+  let wasHidden = false;
+  let seenTime = null; // currentTime at the last look
+  let seenAt = 0; // wall time it last moved, or a grace period began
+  let holdAt = null; // schedule nothing until currentTime leaves this value
   let masterBus = null;
   let musicBus = null;
   let musicFilter = null;
@@ -179,7 +193,75 @@ export function createAudioController(options = {}) {
     }
   }
 
-  function ensureContext(allowStart = false) {
+  function requestResume() {
+    const resumingContext = ctx;
+    resumePending = true;
+    try {
+      Promise.resolve(ctx.resume()).then(() => {
+        resumePending = false;
+        if (!destroyed && ctx === resumingContext && ctx.state === "running") syncState();
+      }, () => { resumePending = false; }).catch(() => { resumePending = false; });
+    } catch { resumePending = false; }
+  }
+
+  function startGrace() {
+    seenTime = ctx.currentTime;
+    seenAt = nowMs();
+  }
+
+  // Back on screen: give the clock time to start again, and schedule nothing before it does.
+  function noteReturn() {
+    if (!wasHidden) return;
+    wasHidden = false;
+    if (ctx && hasRun) {
+      startGrace();
+      holdAt = ctx.currentTime;
+    }
+  }
+
+  function clockStalled() {
+    if (!ctx || !hasRun || ctx.state === "closed") return false;
+    if (ctx.currentTime !== seenTime) {
+      startGrace();
+      return false;
+    }
+    return nowMs() - seenAt >= STALL_MS;
+  }
+
+  // Voices queued on a stopped clock would all sound at once when it starts.
+  function canSchedule() {
+    if (!ctx || ctx.state !== "running" || clockStalled()) return false;
+    if (holdAt !== null) {
+      if (ctx.currentTime === holdAt) return false;
+      holdAt = null;
+    }
+    return true;
+  }
+
+  // Safari may bring the context back on its own. This starts timers; it never resumes.
+  function onContextState() {
+    if (destroyed || !ctx || ctx.state !== "running") return;
+    if (hasRun) {
+      startGrace();
+      holdAt = ctx.currentTime;
+    }
+    syncState();
+  }
+
+  // Measured on iPhone 13 Safari: suspend() then resume() inside one tap, without waiting in
+  // between, restarts a stopped clock. Only a tap calls this, at most once per STALL_MS.
+  function recover() {
+    stopLayerNodes("music");
+    stopLayerNodes("ambience");
+    stopLayerNodes("sfx");
+    startGrace();
+    holdAt = ctx.currentTime;
+    try { Promise.resolve(ctx.suspend()).catch(() => {}); } catch {}
+    requestResume();
+  }
+
+  // `gesture` is true only when a user input handler is calling.
+  function ensureContext(allowStart = false, gesture = false) {
     if (destroyed || !unlocked) return null;
     try {
       if (!ctx) {
@@ -187,20 +269,16 @@ export function createAudioController(options = {}) {
         const Ctor = getAudioContextCtor();
         if (!Ctor) return null;
         ctx = new Ctor();
+        ctx.onstatechange = onContextState;
       }
       // Request resume only on a user gesture or visibility recovery, not from
-      // background timers or gameplay actions. Never queue multiple resumes.
-      if (allowStart && !resumePending &&
+      // background timers or gameplay actions. A pending resume blocks another one,
+      // except for a gesture with user activation: iOS Safari gives none on a touch
+      // pointerdown, and the resume() asked there never settles.
+      if (allowStart && (!resumePending || (gesture && hasUserActivation())) &&
           (ctx.state === "suspended" || ctx.state === "interrupted") &&
           typeof ctx.resume === "function") {
-        const resumingContext = ctx;
-        resumePending = true;
-        try {
-          Promise.resolve(ctx.resume()).then(() => {
-            resumePending = false;
-            if (!destroyed && ctx === resumingContext && ctx.state === "running") syncState();
-          }, () => { resumePending = false; }).catch(() => { resumePending = false; });
-        } catch { resumePending = false; }
+        requestResume();
       }
       if (!masterBus) {
         const master = ctx.createGain();
@@ -538,7 +616,7 @@ export function createAudioController(options = {}) {
     if (destroyed || !unlocked || isDocumentHidden()) return;
     const snap = getWorldSnapshot();
     if (!snap.musicOn) return;
-    if (!ensureContext() || ctx.state !== "running") return;
+    if (!ensureContext() || !canSchedule()) return;
 
     const seasonKey = snap.seasonKey || "spring";
     const isRain = Boolean(snap.isRain);
@@ -634,7 +712,7 @@ export function createAudioController(options = {}) {
   function ambienceTick() {
     if (destroyed || !unlocked || isDocumentHidden()) return;
     if (!prefs.ambienceOn) return;
-    if (!ensureContext() || ctx.state !== "running") return;
+    if (!ensureContext() || !canSchedule()) return;
 
     const snap = getWorldSnapshot();
     const seasonKey = snap.seasonKey || "spring";
@@ -699,7 +777,7 @@ export function createAudioController(options = {}) {
     if (destroyed || !unlocked || isDocumentHidden()) return false;
     const snap = getWorldSnapshot();
     if (snap.muted || prefs.sfxVol <= 0) return false;
-    if (!ensureContext() || ctx.state !== "running" || !sfxBus) return false;
+    if (!ensureContext() || !canSchedule() || !sfxBus) return false;
 
     const now = getClockSec();
     const cooldown = SFX_COOLDOWN_SEC[name] ?? 0.05;
@@ -851,6 +929,7 @@ export function createAudioController(options = {}) {
     const hidden = isDocumentHidden();
 
     if (hidden) {
+      wasHidden = true;
       stopMusicTimer();
       stopAmbienceTimer();
       stopLayerNodes("music");
@@ -859,6 +938,8 @@ export function createAudioController(options = {}) {
       updateBusGains(0.05);
       return;
     }
+
+    noteReturn();
 
     if (!unlocked) {
       stopMusicTimer();
@@ -875,6 +956,11 @@ export function createAudioController(options = {}) {
       stopLayerNodes("ambience");
       stopLayerNodes("sfx");
       return;
+    }
+
+    if (!hasRun) {
+      hasRun = true;
+      startGrace();
     }
 
     const seasonKey = snap.seasonKey || "spring";
@@ -909,11 +995,20 @@ export function createAudioController(options = {}) {
     updateBusGains(0.12);
   }
 
-  function unlock() {
+  // `eventType` names the input event. A stopped clock is not recovered on pointerdown:
+  // the measured fix ran in a click, and iOS gives no activation on a touch pointerdown.
+  function unlock(eventType) {
     if (destroyed) return false;
     unlocked = true;
     ensurePrefsLoaded();
-    const ok = Boolean(ensureContext(!isDocumentHidden()));
+    const hidden = isDocumentHidden();
+    if (!hidden) noteReturn();
+    if (!hidden && eventType !== "pointerdown" && typeof ctx?.suspend === "function" &&
+        hasUserActivation() && clockStalled()) {
+      recover();
+      return true;
+    }
+    const ok = Boolean(ensureContext(!hidden, true));
     syncState();
     return ok;
   }
@@ -965,6 +1060,7 @@ export function createAudioController(options = {}) {
     stopLayerNodes("ambience");
     stopLayerNodes("sfx");
     lastSfxTime.clear();
+    if (ctx) ctx.onstatechange = null;
     try { if (musicFilter) musicFilter.disconnect(); } catch {}
     try { if (musicBus) musicBus.disconnect(); } catch {}
     try { if (ambienceBus) ambienceBus.disconnect(); } catch {}

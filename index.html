@@ -613,6 +613,9 @@ h2{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:-.01em}
   display:none;align-items:center;justify-content:center;padding:16px;
 }
 .modal-bg.on{display:flex}
+/* KF-SAVE1: a waiting tab has not loaded the farm; an empty one would look like a lost save. */
+.tab-gate main{display:none}
+.tab-gate #tabModal{background:transparent}
 .modal{
   background:var(--panel);color:var(--ink);border:2px solid var(--line);
   border-radius:18px;width:100%;max-width:440px;padding:16px;
@@ -624,6 +627,10 @@ h2{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:-.01em}
   width:100%;min-height:76px;border-radius:10px;border:2px solid var(--line);
   background:var(--panel2);color:var(--ink);font-family:monospace;font-size:.76rem;
   padding:8px;resize:vertical;margin:6px 0;
+}
+/* iOS Safari zooms into a focused field under 16px and stays zoomed. Manual zoom stays unlimited. */
+@media (any-pointer:coarse){
+  .modal textarea,.steward-select,.steward-input{font-size:max(16px,1rem)}
 }
 .modal-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .audio-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -1099,7 +1106,56 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </div>
 </div>
 
+<!-- Randomness halt (KF-03D.3): last in the page so it stays above every other modal -->
+<div class="modal-bg" id="rngModal" role="dialog" aria-modal="true" aria-labelledby="rngTitle" aria-describedby="rngText" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="rngTitle">Oyun duraklatıldı</h3>
+    </div>
+    <p id="rngText" style="margin:0 0 14px;line-height:1.45"></p>
+    <button class="sell" id="btnRng" style="width:100%"></button>
+  </div>
+</div>
+
+<!-- One tab per farm (KF-SAVE1): after the halt modal, so it stays above every other modal -->
+<div class="modal-bg" id="tabModal" role="dialog" aria-modal="true" aria-labelledby="tabTitle" aria-describedby="tabText" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="tabTitle">Oyun başka bir sekmede</h3>
+    </div>
+    <p id="tabText" style="margin:0 0 14px;line-height:1.45" aria-live="polite"></p>
+    <button class="sell" id="btnTab" style="width:100%"></button>
+  </div>
+</div>
+
 <script>
+// KF-SAVE1: the game starts only in the tab that holds the farm.
+const TAB_TEXT={
+  blocked:"Aynı anda yalnız bir sekmede oynanır; böylece ilerlemen birbirinin üstüne yazılmaz.",
+  waiting:"Diğer sekmenin durması bekleniyor. Uzun sürerse o sekmeye geç ya da onu kapat; bu sekme kendiliğinden devam eder.",
+  refused:"Diğer sekme ilerlemeni kaydedemediği için devretmedi. O sekmeden devam et.",
+  released:"Oyuna başka bir sekmede devam ediliyor. Bu sekme artık kaydetmiyor.",
+  conflict:"Kayıt bu sekmenin dışında değişti. Üstüne yazmamak için oyun durduruldu. Diğer oyun sekmelerini kapatıp sayfayı yenile."
+};
+window.__KF_SINGLE_TAB__=function(tab,start){
+  return tab.claim().then(owned=>{
+    if(owned){start();return}
+    const el=id=>document.getElementById(id),modal=el("tabModal"),btn=el("btnTab");
+    const show=on=>{modal.classList.toggle("on",on);modal.setAttribute("aria-hidden",on?"false":"true")};
+    let waiting=null;
+    const gate=document.documentElement.classList;
+    gate.add("tab-gate");
+    el("tabText").textContent=TAB_TEXT.blocked;
+    btn.textContent="Bu sekmede oyna";
+    btn.onclick=()=>{
+      el("tabText").textContent=TAB_TEXT.waiting;
+      const turn=tab.takeOver(()=>{el("tabText").textContent=TAB_TEXT.refused});
+      if(!waiting)waiting=turn.then(()=>{show(false);gate.remove("tab-gate");start()});
+    };
+    show(true);
+    if(btn.focus)btn.focus();
+  });
+};
 window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,gameFlow,runtime={}){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
@@ -1116,11 +1172,14 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   if(!farmWorldArt||typeof farmWorldArt.getAnimalHabitatVisual!=="function")throw new Error("KF-UX.3: Farm world art module is required.");
   if(!farmHud||typeof farmHud.createModalA11yController!=="function")throw new Error("KF-UX.4: Farm HUD module is required.");
   if(!gameFlow||typeof gameFlow.createGameFlow!=="function")throw new Error("KF-03C.3: Core game-flow module is required.");
-  // KF-03B: the only places game code reaches the wall clock and Math.random. Clock and gameplay
-  // defaults resolve on every call. Confetti has its own generator, seeded without Math.random,
-  // so visuals never draw from the gameplay stream.
+  // KF-03B: the only places game code reaches the wall clock and Math.random. Confetti has its own
+  // generator, seeded without Math.random, so visuals never draw from the gameplay stream.
+  // KF-03D.3: gameplay draws come from the seeded streams saved in the farm. An injected gameRandom
+  // (tests only) selects compatibility mode instead. seedWords only seeds a new farm, or a farm
+  // that cannot be canonicalized.
   const clockNow=runtime.nowMs||(()=>Date.now());
-  const gameRandom=runtime.gameRandom||(()=>Math.random());
+  const gameRandom=runtime.gameRandom||null;
+  const seedWords=runtime.seedWords||(()=>{try{return Array.from(window.crypto.getRandomValues(new Uint32Array(2)))}catch(e){return [clockNow()>>>0,(Math.random()*0x100000000)>>>0]}});
   const visualSeed=()=>{try{return window.crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return 0x6b667578}};
   const visualRandom=runtime.visualRandom||farmAudio.createAudioPrng(visualSeed());
   window.__KF_BOOTED__=true;
@@ -1300,6 +1359,10 @@ const bootLoad=storageAdapter.loadInitialPersistedState(storage,saveState,PERSIS
 let S=bootLoad.state;
 let storageBlocked=bootLoad.storageBlocked,storageLoadError=bootLoad.storageLoadError;
 rebuildCatalogs(bootLoad.genList);
+// KF-03D.3 halt state. rngLocked stops every save: the disk keeps the last consistent farm.
+let loopId=null,rngLocked=false,rngBooted=false,rngNotice="",rngUnsaved=false;
+// KF-SAVE1: a tab that lost the farm never writes again; it has to be reloaded.
+let tabLost=false;
 
 // Modular Pastoral Audio Engine (KF-UX.2 — src/ui/farm-audio.mjs + src/ui/farm-music.mjs)
 const audio=farmAudio.createAudioController({
@@ -1317,7 +1380,7 @@ const audio=farmAudio.createAudioController({
 });
 const sfx=audio.sfx;
 function syncMusic(){audio.syncState()}
-function unlockAudio(e){if(!e?.isTrusted)return;audio.unlock();updateAudioPrefsUI()}
+function unlockAudio(e){if(!e?.isTrusted)return;audio.unlock(e.type);updateAudioPrefsUI()}
 window.addEventListener("pointerdown",unlockAudio,{passive:true});
 window.addEventListener("keydown",unlockAudio,{passive:true});
 window.addEventListener("click",unlockAudio,{passive:true});
@@ -1326,7 +1389,7 @@ const fx=farmWorldArt.createFeedbackController({document,setTimeoutFn:(fn,ms)=>s
 document.addEventListener("visibilitychange",()=>{if(document.hidden)fx.clear()});
 const modalCtrl=farmHud.createModalA11yController({
   document,
-  onDismissMap:{welcomeModal:()=>closeWelcomeModal()}
+  onDismissMap:{welcomeModal:()=>closeWelcomeModal(),rngModal:()=>{},tabModal:()=>{}}
 });
 const onModalKeydown=e=>{modalCtrl.handleKeydown(e)};
 document.addEventListener("keydown",onModalKeydown);
@@ -1371,16 +1434,20 @@ function reportPersistenceError(action,err){
   if(st&&st.textContent!==msg)st.textContent=msg;
 }
 function save(opts){
+  if(rngLocked||tabLost)return {ok:false,blocked:true};
   const force=!!(opts&&opts.force);
   S.schemaVersion=SAVE_SCHEMA_VERSION;
   S.lastSeen=clockNow();
   const res=storage.writeSave(()=>saveState.serializeSaveState(S),{force,storageBlocked,storageLoadError});
+  if(res.conflict)loseTab("conflict");
   if(res.blocked)return res;
   if(!res.ok){
     reportPersistenceError((opts&&opts.label)||"Otomatik kayıt",res.error);
     return res;
   }
   lastSaveError=null;
+  // A notice shown while the farm could not be written can now say it was kept.
+  if(rngUnsaved){rngUnsaved=false;rngNotice=RNG_NOTICE}
   return {ok:true};
 }
 function say(t){msgEl.textContent=t}
@@ -1395,6 +1462,8 @@ const animalCap=()=>rules.animalCapacity(S);
 const getActionCatalogs=()=>({crops:CROPS,products:PROD,recipes:RECIPES,seasons:SEASONS,upgrades:UP,prefixes:GP,bases:GB,artisans:ARTISAN,farmers:FARMERS});
 // KF-03C: ordered game rules live in src/core/game-flow.mjs and reach the page only through these ports.
 const GAME_EVENTS={
+  // The player is told by announceRngReseed, after the next render (the history entry carries it).
+  "rng-reseeded":()=>{},
   "level-up":()=>{sfx.levelup();confetti()},
   "catalog-changed":()=>buildTools(),
   "quest-completed":({coins})=>{sfx.coin();pop($("lv"),"✅ +"+coins+" 🪙")},
@@ -1533,12 +1602,104 @@ const flow=gameFlow.createGameFlow(
     getCatalogs:()=>({...getActionCatalogs(),validAchIds:VALID_ACH_IDS,validTrackKeys:VALID_TRACK_KEYS,seasonDurationMs:SEASON_DUR}),
     onCatalogGrowth:()=>{toolList=saveState.buildToolList(CROPS)},
     now:clockNow,
-    random:gameRandom,
+    random:gameRandom||gameFlow.createStreamPorts(()=>S.rng),
+    seedWords,
+    onRngHalt,
     emit:(type,data)=>GAME_EVENTS[type](data),
     commit:()=>{render();save()},
     persist:label=>{save(label?{label}:undefined)}
   }
 );
+
+// --- Randomness: preparation, halt and the one-time notice (KF-03D.3) ---
+// Player texts (approved 2026-12-21). Nothing here may say the farm was kept unless it was written.
+const RNG_CHANGED="Bundan sonraki rastgele olayların sırası değişebilir.";
+const RNG_NOTICE="Çiftliğin korundu. "+RNG_CHANGED;
+const RNG_UNSAVED="Dikkat: Son ilerlemen henüz kaydedilemedi.";
+const RNG_TEXT={
+  limit:"Çiftliğindeki rastgele olayları yönetmek için yeni bir başlangıç gerekiyor.",
+  loaded:"Yüklediğin çiftlik, devam ettiğinde kaydedilecek.",
+  fault:"Oyunda beklenmedik bir sorun oluştu. Son başarılı kaydından devam etmek için sayfayı yenile."
+};
+function stopGameLoop(){if(loopId){clearInterval(loopId);loopId=null}}
+function startGameLoop(){if(!loopId&&!tabLost&&!flow.rngHalted())loopId=setInterval(()=>{tick();render()},300)}
+function showTabModal(){modalCtrl.openModal("tabModal",{initialFocusId:"btnTab"})}
+function loseTab(kind){
+  if(tabLost)return;
+  tabLost=true;
+  stopGameLoop();
+  audio.destroy();
+  $("tabText").textContent=TAB_TEXT[kind];
+  $("btnTab").textContent="Sayfayı yenile";
+  $("btnTab").onclick=()=>window.location.reload();
+  showTabModal();
+}
+// Another tab asks for the farm. Everything this one will ever write is written before it returns.
+function releaseTab(){
+  if(tabLost)return {ok:true};
+  // Halted during boot, a save would move lastSeen past the offline return.
+  if(rngBooted){
+    const res=save({label:"Sekme devri"});
+    if(!res.ok&&!res.blocked)return {ok:false};
+    if(res.conflict)return {ok:true};
+  }
+  loseTab("released");
+  return {ok:true,raw:storage.seenRaw()};
+}
+function openRngModal(){modalCtrl.openModal("rngModal",{initialFocusId:"btnRng"})}
+function showRngModal(kind,note){
+  $("rngText").textContent=[kind==="fault"?RNG_TEXT.fault:RNG_TEXT.limit,note].filter(Boolean).join(" ");
+  $("btnRng").textContent="Devam et";
+  openRngModal();
+}
+function onRngHalt({kind}){
+  stopGameLoop();
+  let note=lastSaveError?RNG_UNSAVED:"";
+  if(kind==="limit"){
+    // At boot nothing has changed yet, and saving would move lastSeen past the offline return.
+    if(rngBooted)note=save().ok?"":RNG_UNSAVED;
+  }else{
+    rngLocked=true;
+    if(kind==="consent"&&rngBooted)note=RNG_TEXT.loaded;
+  }
+  showRngModal(kind,note);
+}
+// Call for every replaced state, before anything draws or saves (G11).
+function prepareRng(info){
+  // A notice about the replaced farm must not stay under Settings.
+  rngLocked=false;rngNotice="";rngUnsaved=false;
+  flow.prepareRng(info);
+}
+// Shown once. Marked as seen only when that fact could be saved.
+function announceRngReseed(){
+  if(gameRandom||!S.rng)return;
+  const fresh=S.rng.history.filter(h=>!h.ack);
+  if(!fresh.length)return;
+  fresh.forEach(h=>{h.ack=true});
+  const stored=save().ok;
+  if(!stored)fresh.forEach(h=>{h.ack=false});
+  rngUnsaved=!stored;
+  rngNotice=stored?RNG_NOTICE:RNG_CHANGED+" "+RNG_UNSAVED;
+  say(rngNotice);
+  $("saveStatus").textContent=rngNotice;
+}
+$("btnRng").onclick=()=>{
+  if(tabLost)return;
+  const halted=flow.rngHalted();
+  if(!halted)return;
+  if(halted.kind==="fault"){window.location.reload();return}
+  if(!flow.reseedRng())return;
+  rngLocked=false;
+  modalCtrl.closeModal("rngModal");
+  if(!S.hot||!S.hot.length)rollHot();
+  // Halted during boot: the offline return has not happened yet.
+  if(!rngBooted){rngBooted=true;if(!storageBlocked)processOffline()}
+  save({label:"Yeni dizi kaydı"});
+  tick();render();
+  announceRngReseed();
+  startGameLoop();
+};
+prepareRng({rngReset:bootLoad.rngReset,fromSave:bootLoad.loadedFromStorage});
 
 function fmtNum(n){
   const v=Math.round(n||0);
@@ -1949,10 +2110,6 @@ function renderRecipes(){
 function craft(i,count=1){flow.craft(i,count)}
 
 // Quests & Achievements & Stats
-function newQuest(){
-  const res=progressionActions.generateQuest(S,getActionCatalogs(),{rng:gameRandom});
-  return res.ok?res.data.quest:{t:"earn",n:300,p:0,r:75};
-}
 function ensureQuests(){flow.ensureQuests()}
 function questProg(t,k,v){flow.advanceQuests(t,k,v)}
 const qText=q=>q.t==="harvest"?`${CROPS[q.k].e} ${q.n} ${CROPS[q.k].n} hasat et`:q.t==="collect"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} topla`:q.t==="craft"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} üret (Atölye)`:q.t==="deal"?`${q.n} çiftçiye satış yap`:`Satışlardan ${q.n.toLocaleString("tr-TR")} 🪙 kazan`;
@@ -2491,7 +2648,7 @@ if($("volAmbience"))$("volAmbience").oninput=e=>{
   updateAudioPrefsUI(false);
 };
 $("btnSettings").onclick=()=>{
-  $("saveBox").value="";$("copyStatus").textContent=$("saveStatus").textContent="";
+  $("saveBox").value="";$("copyStatus").textContent="";$("saveStatus").textContent=rngNotice;
   resetArm=false;$("btnReset").textContent="Oyunu Sıfırla";
   updateAudioPrefsUI(true);
   modalCtrl.openModal("settingsModal",{triggerEl:$("btnSettings"),initialFocusId:"closeSettings"});
@@ -2508,10 +2665,20 @@ function exportSaveCode(){
 function importSaveCode(rawInput){
   const res=saveState.parseAndValidateSaveCode(rawInput,PERSIST_CATALOGS,{getNowMs:clockNow});
   if(!res.ok)return res;
+  // Refused before anything is replaced: this tab may not write.
+  if(tabLost||storage.isStale()){
+    loseTab("conflict");
+    return {ok:false,error:TAB_TEXT.conflict};
+  }
   storageBlocked=false;
   storageLoadError=null;
+  const wasHalted=Boolean(flow.rngHalted());
   S=res.state;
   rebuildCatalogs(S.gen);
+  // From here on there is no boot-time offline return left to protect.
+  rngBooted=true;
+  prepareRng({rngReset:res.rngReset,fromSave:true});
+  if(wasHalted&&!flow.rngHalted())modalCtrl.closeModal("rngModal");
   buildTools();buildField();applyThemeMode();updateMuteUI();syncMusic();
   setToolFilter(S.toolFilter||"all",false);
   setRecFilter(S.recFilter||"all",false);
@@ -2521,10 +2688,14 @@ function importSaveCode(rawInput){
   lastStewardCycle=null;
   render();
   const saved=save({force:true,label:"Kayıt içe aktarma"});
+  const reseeded=!gameRandom&&Boolean(res.rngReset)&&!flow.rngHalted();
+  if(saved.ok)announceRngReseed();
+  if(wasHalted)startGameLoop();
+  if(flow.rngHalted())openRngModal();
   if(!saved.ok){
     return {ok:true,migratedFrom:res.migratedFrom,persisted:false,warning:"Kayıt yüklendi ancak tarayıcı depolamasına yazılamadı."};
   }
-  return {ok:true,migratedFrom:res.migratedFrom,persisted:true};
+  return {ok:true,migratedFrom:res.migratedFrom,persisted:true,...(reseeded&&{reseeded})};
 }
 // Her yeni kopyalama veya yükleme, bekleyen eski pano yanıtını geçersiz kılar.
 let copySeq=0;
@@ -2560,19 +2731,25 @@ $("btnImport").onclick=()=>{
     $("saveStatus").textContent=res.warning;
     return;
   }
-  $("saveStatus").textContent=res.migratedFrom<SAVE_SCHEMA_VERSION
+  $("saveStatus").textContent=(res.migratedFrom<SAVE_SCHEMA_VERSION
     ?"Kayıt başarıyla yüklendi (v1 → v2 aktarıldı)!"
-    :"Kayıt başarıyla yüklendi!";
+    :"Kayıt başarıyla yüklendi!")+(res.reseeded?" "+RNG_NOTICE:"");
 };
 
 let resetArm=false;
 function performFullReset(){
+  if(tabLost)return;
   const rmRes=storage.removeRaw();
+  if(rmRes.conflict){loseTab("conflict");return}
   const removeErr=rmRes.ok?null:rmRes.error;
   storageBlocked=false;
   storageLoadError=null;
+  const wasHalted=Boolean(flow.rngHalted());
   rebuildCatalogs([]);
   S=defaultState();
+  rngBooted=true;
+  prepareRng({fromSave:false});
+  if(wasHalted)modalCtrl.closeModal("rngModal");
   rollHot();
   buildTools();buildField();applyThemeMode();updateMuteUI();syncMusic();
   setToolFilter("all",false);
@@ -2589,6 +2766,7 @@ function performFullReset(){
   if(removeErr)reportPersistenceError("Kayıt silme",removeErr);
   const saved=save({force:true,label:"Sıfırlama kaydı"});
   if(!removeErr&&saved.ok)say("Oyun sıfırlandı. Yeni çiftliğine hoş geldin!");
+  if(wasHalted)startGameLoop();
 }
 $("btnReset").onclick=()=>{
   if(!resetArm){resetArm=true;$("btnReset").textContent="Emin misin? Tekrar tıkla";return}
@@ -2655,7 +2833,19 @@ if(storageBlocked){
 }
 tick();
 render();
-let loopId=setInterval(()=>{tick();render()},300);
+// A halt during boot leaves the offline return for after the player's consent.
+rngBooted=!flow.rngHalted();
+if(flow.rngHalted())openRngModal();
+announceRngReseed();
+startGameLoop();
+// A conflict during boot: keep its modal on top of whatever boot opened after it.
+if(tabLost)showTabModal();
+if(runtime.tab){
+  runtime.tab.onRelease(releaseTab);
+  // A page kept for back/forward must not keep the farm; it reloads when shown again.
+  window.addEventListener("pagehide",()=>{tabLost=true;stopGameLoop();runtime.tab.release()});
+  window.addEventListener("pageshow",e=>{if(e.persisted)window.location.reload()});
+}
 
 window.__KF__={
   getState:()=>S,
@@ -2706,7 +2896,12 @@ import * as farmMusic from "./src/ui/farm-music.mjs";
 import * as farmWorldArt from "./src/ui/farm-world-art.mjs";
 import * as farmHud from "./src/ui/farm-hud.mjs";
 import * as gameFlow from "./src/core/game-flow.mjs";
-window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow);
+const tab = storageAdapter.createTabOwner({
+  locks: navigator.locks,
+  channel: typeof BroadcastChannel === "function" ? new BroadcastChannel("ciftlik-v1:tab") : null,
+  readDisk: () => localStorage.getItem(storageAdapter.DEFAULT_STORAGE_KEY)
+});
+window.__KF_SINGLE_TAB__(tab, () => window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow, { tab }));
 </script>
 </body>
 </html>

@@ -154,7 +154,7 @@ test("synthetic saves: export codes decode to the save they were made from", () 
 });
 
 test("synthetic saves: the live page imports an export code and keeps the player's progress", () => {
-  const g = loadGame({ seed: 5 });
+  const g = loadGame({ seed: 5, compat: true });
   try {
     const res = g.kf.api.importSaveCode(read(byId["steward-farm-export-code"].file).trim());
     assert.equal(res.ok, true, res.error);
@@ -168,15 +168,16 @@ test("synthetic saves: the live page imports an export code and keeps the player
 // --- the page, booted from a stored save, then saving again -----------------------------------
 
 const KEY = saveState.SAVE_STORAGE_KEY;
-function boot(id) {
+function boot(id, options) {
   const storage = createMemoryStorage({ [KEY]: read(byId[id].file) });
-  return { g: loadGame({ seed: 9, storage }), storage };
+  return { g: loadGame({ seed: 9, storage, ...options }), storage };
 }
 
 test("synthetic saves: the page boots from an rng-bearing save, keeps progress, and its next save keeps only a well-formed field", () => {
   const want = validate(rawOf("level-10")).state;
   for (const id of ["rng-valid", "rng-valid-with-history", "rng-unknown-stream", "rng-exhausted", "rng-unknown-alg", "rng-oversize", "rng-string", "rng-null", "rng-array", "rng-empty-object"]) {
-    const { g, storage } = boot(id);
+    // What the page keeps without drawing from it; production mode is in page-rng.test.mjs.
+    const { g, storage } = boot(id, { compat: true });
     try {
       assert.equal(g.kf.getStorageStatus().storageBlocked, false, id);
       assert.equal(g.kf.getStorageStatus().storageLoadError, null, id);
