@@ -846,6 +846,8 @@ test("handover during a recoverable fault: the kept farm is written first, on th
   g.click("btnRng");
   assert.equal(g.reloads, 0);
   assert.equal(g.writes.length, g.count + 1, "a handed-over tab writes nothing more");
+  g.dispatchWindow("pagehide", {});
+  assert.equal(g.writes.length, g.count + 1, "nor on leaving");
   g.dispose();
   using(open({ storage: g.storage }), next => {
     assert.deepEqual(farm(next.disk()).plots, g.before.plots);
@@ -892,4 +894,149 @@ test("leaving the page during a recoverable fault writes the kept farm before th
   assert.equal(g.disk().rng.epoch, 2);
   assert.equal(tab.released, 1);
   g.dispose();
+});
+
+// --- Leaving the page while halted between two actions ---
+
+const BACKUP_KEY = "ciftlik-v2-onceki";
+/** One planting away from the reserve: the next tick halts, between actions. */
+const brink = () => savedAt("level-10.json", {
+  rng: block({ epoch: 2, origin: "migrated", streams: { ...counters(), plant: LIMIT - 4097 } }),
+  plots: fixture("level-10.json").plots.map(plot => ({ ...plot, crop: null }))
+});
+const planted = state => state.plots.filter(plot => plot.crop).length;
+
+/** Plants while writing fails, then meets the limit on the next tick. */
+function limitStopped({ denied = true, ...options } = {}) {
+  const tab = owner();
+  const storage = createMemoryStorage({ [KEY]: json(brink()), [BACKUP_KEY]: "kept backup" });
+  const clock = { ms: T0 };
+  const g = open({ storage, clock, tab, ...options });
+  g.storage = storage;
+  g.tab = tab;
+  g.kf.api.save();
+  storage._failOnSet.value = denied;
+  g.click("qPlant");
+  clock.ms += 1000;
+  g.kf.api.tick();
+  g.halted = clone(g.S());
+  g.count = g.writes.length;
+  g.onDisk = g.raw();
+  g.attempts = [];
+  const { setItem } = storage;
+  storage.setItem = (key, value) => { g.attempts.push(key); setItem(key, value); };
+  return g;
+}
+
+test("leaving during a between-action limit writes what the disk is missing, once, on the same sequence", () => {
+  const g = limitStopped();
+  assert.equal(g.shown(), true);
+  assert.equal(g.el("rngText").textContent, `${LIMIT_TEXT} ${UNSAVED}`);
+  assert.equal(planted(g.halted), 4);
+  assert.equal(planted(g.disk()), 0);
+  g.storage._failOnSet.value = false;
+  g.clock.ms += 5000;
+  g.dispatchWindow("pagehide", {});
+  const disk = g.disk();
+  assert.deepEqual(farm(disk), farm(g.halted));
+  assert.deepEqual(disk.rng, g.halted.rng, "seed, epoch, counters and history as they were");
+  assert.equal(disk.lastSeen, g.clock.ms);
+  assert.deepEqual(g.attempts, ["ciftlik-v2"]);
+  assert.equal(g.storage.getItem(BACKUP_KEY), "kept backup");
+  assert.equal(g.tab.released, 1);
+  g.dispatchWindow("pagehide", {});
+  g.dispatchWindow("pagehide", {});
+  assert.deepEqual(g.attempts, ["ciftlik-v2"], "a second close writes nothing");
+  assert.equal(g.writes.length, g.count + 1);
+  g.dispose();
+  using(open({ storage: g.storage, clock: g.clock }), again => {
+    assert.equal(again.el("rngText").textContent, LIMIT_TEXT, "still asks before a new sequence");
+    assert.equal(again.writes.length, 0);
+    assert.equal(planted(again.disk()), 4);
+  });
+});
+
+test("leaving during a between-action limit while writing still fails changes no byte", () => {
+  const g = limitStopped();
+  g.clock.ms += 5000;
+  g.dispatchWindow("pagehide", {});
+  assert.deepEqual(g.attempts, ["ciftlik-v2"], "it was tried once");
+  assert.equal(g.raw(), g.onDisk);
+  assert.equal(g.storage.getItem(BACKUP_KEY), "kept backup");
+  assert.equal(g.tab.released, 1);
+  g.dispose();
+});
+
+test("leaving during a between-action limit that was already saved leaves the time away alone", () => {
+  const g = limitStopped({ denied: false });
+  assert.equal(planted(g.disk()), 4);
+  g.clock.ms += 3_600_000;
+  g.dispatchWindow("pagehide", {});
+  assert.deepEqual(g.attempts, []);
+  assert.equal(g.disk().lastSeen, T0 + 1000, "the hour on the card still counts as time away");
+  g.dispose();
+});
+
+test("leaving a halted tab that lost the farm writes nothing", () => {
+  const g = limitStopped();
+  g.storage._failOnSet.value = false;
+  g.tab.ask();
+  const attempts = g.attempts.length;
+  g.dispatchWindow("pagehide", {});
+  assert.equal(g.attempts.length, attempts, "handed over: nothing more");
+  g.dispose();
+});
+
+test("leaving during a between-action limit never writes over another writer", () => {
+  const g = limitStopped();
+  g.storage._failOnSet.value = false;
+  const record = JSON.parse(g.storage.getItem("ciftlik-v2"));
+  const other = json({ ...record, save: json({ ...JSON.parse(record.save), coins: 1 }) });
+  g.storage._store.set("ciftlik-v2", other);
+  g.dispatchWindow("pagehide", {});
+  assert.equal(g.storage.getItem("ciftlik-v2"), other);
+  assert.deepEqual(g.attempts, []);
+  g.dispose();
+});
+
+test("leaving during a mid-action fault without a kept farm writes nothing, even with a failed save before", () => {
+  let fail = false;
+  const failing = {
+    ...gameFlow,
+    createStreamPorts(getRng) {
+      const ports = gameFlow.createStreamPorts(getRng);
+      return { ...ports, plant: () => {
+        if (fail) throw new RngExhaustedError("plant", LIMIT);
+        return ports.plant();
+      } };
+    }
+  };
+  const storage = createMemoryStorage({ [KEY]: json({ ...brink(), rng: block() }) });
+  using(open({ storage, tab: owner(), gameFlow: failing }), g => {
+    g.kf.api.save();
+    const onDisk = g.raw();
+    storage._failOnSet.value = true;
+    g.kf.api.save();
+    storage._failOnSet.value = false;
+    fail = true;
+    g.click("qPlant");
+    assert.equal(g.el("rngText").textContent.startsWith(FAULT_TEXT), true);
+    g.dispatchWindow("pagehide", {});
+    assert.equal(g.raw(), onDisk, "the half-done planting never reaches the disk");
+  });
+});
+
+test("leaving while a loaded farm waits for consent writes nothing, even with a failed save before", () => {
+  const storage = createMemoryStorage();
+  using(open({ storage, tab: owner(), seed: [5, 6] }), g => {
+    g.kf.api.save();
+    const onDisk = g.raw();
+    storage._failOnSet.value = true;
+    assert.equal(g.kf.api.save().ok, false);
+    storage._failOnSet.value = false;
+    g.kf.api.importSaveCode(saveState.encodeSaveCode(savedAt("level-10.json", { rng: { v: 9, alg: "other", epoch: MAX_EPOCH } })));
+    assert.equal(g.shown(), true);
+    g.dispatchWindow("pagehide", {});
+    assert.equal(g.raw(), onDisk);
+  });
 });

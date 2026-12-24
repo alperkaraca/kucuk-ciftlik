@@ -2988,12 +2988,14 @@ if(runtime.tab){
   runtime.tab.onRelease(releaseTab);
   // A page kept for back/forward must not keep the farm; it reloads when shown again.
   window.addEventListener("pagehide",()=>{
-    // The owner's last write. A lost tab or an unreadable farm writes nothing; a halted one writes only
-    // the farm it kept aside. The fence still applies.
+    // The owner's last write. A lost tab or an unreadable farm writes nothing. After a fault only the farm
+    // kept aside is written. A halt between actions leaves a consistent farm: it is written when the last
+    // write failed, and otherwise left alone so the time on the card still counts as away. The fence
+    // still applies.
     if(!tabLost&&rngBooted&&!storageBlocked){
       const kept=flow.keptFarm();
       if(kept!==null)writeKeptFarm(kept);
-      else if(!flow.rngHalted())save({label:"Sayfa kapanışı"});
+      else if(!flow.rngHalted()||lastSaveError)save({label:"Sayfa kapanışı"});
     }
     tabLost=true;stopGameLoop();runtime.tab.release();
   });
