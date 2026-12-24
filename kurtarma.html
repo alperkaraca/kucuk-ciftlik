@@ -28,9 +28,9 @@
   <textarea id="mainCode" readonly aria-label="Çiftliğin kayıt kodu"></textarea>
   <button id="mainCopy">Kodu kopyala</button> <span id="mainStatus" role="status"></span>
 </section>
+<p id="restoreWarn" hidden>Eski sürüm kaydını getirmek, yedekte daha önce saklanan bütün kayıtları silebilir. Gerekirse önce kurtarma sayfasından kayıt kodlarını al.</p>
 <section id="backup" hidden>
   <h2>Yedeklenen çiftlik</h2>
-  <p>Yalnız bir yedek tutulur: sonraki bir değiştirme bunun üzerine yazabilir.</p>
   <p id="backupInfo"></p>
   <textarea id="backupCode" readonly aria-label="Yedeklenen çiftliğin kayıt kodu"></textarea>
   <button id="backupCopy">Kodu kopyala</button> <span id="backupStatus" role="status"></span>
@@ -121,6 +121,8 @@ if(aside.length>1){
   next.onclick=function(){at=at===0?newest:at-1;$("asideStatus").textContent="";show("aside",aside[at],true);label()};
   label();next.hidden=false;
 }
+// Bringing an older save over takes the slot and whatever it holds.
+if(found[1]||found[2])$("restoreWarn").hidden=false;
 if(found.indexOf(true)<0)$("none").hidden=false;
 })();
 </script>

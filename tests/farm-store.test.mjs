@@ -470,10 +470,10 @@ test("the player is told that only one backup is kept and that it can be overwri
   const page = fs.readFileSync(path.join(import.meta.dirname, "..", "kurtarma.html"), "utf8");
   const legacyBox = html.slice(html.indexOf('id="legacyBox"'), html.indexOf("Kayıt Dışa / İçe Aktar"));
   const saveArea = html.slice(html.indexOf("Kayıt Dışa / İçe Aktar"), html.indexOf("Tüm ilerlemeyi sil"));
-  assert.ok(legacyBox.includes("Yalnız bir yedek tutulur: önceki yedeğin üzerine yazılır."));
+  assert.ok(legacyBox.includes("Eski sürüm kaydını getirmek, yedekte daha önce saklanan bütün kayıtları silebilir. Gerekirse önce kurtarma sayfasından kayıt kodlarını al."));
   assert.ok(saveArea.includes("Yalnız bir yedek tutulur: önceki yedeğin üzerine yazılabilir."));
-  const backup = page.slice(page.indexOf('<section id="backup"'), page.indexOf('<section id="old"'));
-  assert.ok(backup.includes("Yalnız bir yedek tutulur: sonraki bir değiştirme bunun üzerine yazabilir."));
+  const backup = page.slice(page.indexOf('<p id="restoreWarn"'), page.indexOf('<section id="old"'));
+  assert.ok(backup.includes("Eski sürüm kaydını getirmek, yedekte daha önce saklanan bütün kayıtları silebilir. Gerekirse önce kurtarma sayfasından kayıt kodlarını al."));
 });
 
 // The backup slot: a replacement that fails must not cost the farm already kept there.

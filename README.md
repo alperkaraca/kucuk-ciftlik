@@ -73,7 +73,7 @@ Siteye yalnızca [.assetsignore](.assetsignore) listesindeki dosyalar yüklenir.
 ## Kayıt kurtarma
 `/kurtarma` sayfası ([kurtarma.html](kurtarma.html)) oyunun hiçbir modülünü yüklemez ve hiçbir şey yazmaz: tarayıcıdaki çiftliği, yedeğini ve eski sürüm kaydını “Kodu Yükle” alanının kabul ettiği kod olarak verir. Oyun bozuksa bile kayıt buradan alınabilir. Acil durumda `main` eski sürüme döndürülmez (eski sürüm `ciftlik-v1`'deki eski çiftliği açar).
 
-**Yedek yuvası tektir** (`ciftlik-v2-onceki`): başarılı bir sonraki değiştirme öncekinin üzerine yazabilir. Yazma yarıda kalırsa yuvada duran hiçbir kayıt silinmez; değiştirilen kayıt onların yanına eklenir. Örneğin okunamayan bir kayıt yedeklendikten sonra eski sürüm kaydı getirilirse o yedek kaybolur. Saklamak istediğin yedeği önce `/kurtarma` sayfasından kod olarak al. `/kurtarma` yalnız temel alanları denetler: orada okunan bir kaydın oyuna yüklenebileceği kesin değildir.
+**Yedek yuvası tektir** (`ciftlik-v2-onceki`): başarılı bir sonraki değiştirme öncekinin üzerine yazabilir. Yazma yarıda kalırsa yuvada duran hiçbir kayıt silinmez; değiştirilen kayıt onların yanına eklenir. Eski sürüm kaydını getirmek, yedekte daha önce saklanan bütün kayıtları (çiftlik ve yanındakiler) silebilir. Gerekirse önce `/kurtarma` sayfasından kayıt kodlarını al. Ayarlar ve `/kurtarma` bunu oyuncuya söyler. `/kurtarma` yalnız temel alanları denetler: orada okunan bir kaydın oyuna yüklenebileceği kesin değildir.
 
 ---
 *Powered by Alper Karaca*

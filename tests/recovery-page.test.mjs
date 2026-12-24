@@ -218,3 +218,17 @@ test("recovery page: it says its check is limited and promises no successful loa
   assert.match(html, /yalnız temel alanlarını denetler/);
   assert.match(html, /oyuna yüklenebileceği kesin değildir/);
 });
+
+test("recovery page: the warning about losing kept records is up whenever the slot holds one", () => {
+  const save = JSON.stringify(good());
+  const slot = extra => JSON.stringify({ kfStore: 2, legacy: null, ...extra });
+  const shown = initial => !visit(initial).el("restoreWarn").hidden;
+  assert.equal(shown({ "ciftlik-v2-onceki": slot({ save }) }), true, "a kept farm");
+  assert.equal(shown({ "ciftlik-v2-onceki": slot({ aside: ["{broken"] }) }), true, "only set-aside records");
+  assert.equal(shown({ "ciftlik-v2-onceki": slot({ save, aside: ["{broken"] }) }), true, "both");
+  assert.equal(shown({ "ciftlik-v2-onceki": "{broken" }), true, "a lone unreadable record");
+  assert.equal(shown({ "ciftlik-v2": envelope(save), "ciftlik-v1": save }), false, "nothing kept, nothing to lose");
+  const html = read("kurtarma.html");
+  assert.match(html, /<p id="restoreWarn" hidden>Eski sürüm kaydını getirmek, yedekte daha önce saklanan bütün kayıtları silebilir. Gerekirse önce kurtarma sayfasından kayıt kodlarını al.<\/p>/);
+  assert.equal(html.match(/<section[\s\S]*?<\/section>/g).some(s => s.includes("restoreWarn")), false, "not inside a section that can be hidden");
+});
