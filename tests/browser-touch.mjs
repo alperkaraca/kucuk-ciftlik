@@ -28,9 +28,8 @@ async function checkViewport(cdp, width, height) {
     S.welcomed = true; S.coins = 5000; S.tool = 'wheat'; kf.api.render();
     document.getElementById('btnBuyGh').click();
     kf.api.stopLoop();
-    window.__cancels = 0; window.__draws = 0;
+    window.__cancels = 0;
     addEventListener('pointercancel', () => window.__cancels++);
-    const random = Math.random; Math.random = () => { window.__draws++; return random(); };
   })()`);
 
   const field = i => `#field .plot[data-idx="${i}"]`;
@@ -52,8 +51,18 @@ async function checkViewport(cdp, width, height) {
     return point(selector);
   };
   const point = selector => cdp.evalExpr(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
-  const snapshot = () => cdp.evalExpr(`(() => { const S = window.__KF__.getState(); return JSON.stringify([S.coins, S.xp, S.inv, S.plots, S.gh, S.crow, window.__draws]); })()`);
   const state = () => cdp.evalExpr("window.__KF__.getState()");
+  // The page runs as a player gets it: gameplay draws advance the counters saved in the farm, so
+  // Math.random says nothing about them. The loop is stopped, so any difference is the gesture's.
+  const snapshot = () => cdp.evalExpr("JSON.stringify(window.__KF__.getState())");
+  const same = async (before, label) => {
+    const after = await snapshot();
+    if (after === before) return;
+    const a = JSON.parse(before), b = JSON.parse(after);
+    const keys = Object.keys({ ...a, ...b }).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+    fail(`${label}: changed ${keys.join(", ")} (streams ${JSON.stringify(a.rng.streams)} -> ${JSON.stringify(b.rng.streams)})`);
+  };
+  const streams = async () => (await state()).rng.streams;
   const scrollY = () => cdp.evalExpr("window.scrollY");
   const tap = async selector => {
     const p = await centre(selector);
@@ -79,8 +88,10 @@ async function checkViewport(cdp, width, height) {
     const start = await scrollY();
     await swipe([x, y], [x, y - 220]);
     if (await scrollY() <= start + 40) fail(`${label}: the page did not scroll (${start} -> ${await scrollY()})`);
-    if (await snapshot() !== before) fail(`${label}: scrolling changed game state`);
+    await same(before, `${label}: scrolling`);
   };
+  // Guards the guard: without saved streams every comparison above would miss a gameplay draw.
+  if (!await cdp.evalExpr("Boolean(window.__KF__.getState().rng?.streams)")) fail("the page is not on saved RNG streams");
 
   const layout = await cdp.evalExpr(`({
     action: getComputedStyle(document.getElementById('field')).touchAction,
@@ -116,7 +127,7 @@ async function checkViewport(cdp, width, height) {
   await touch("touchStart", [p]);
   await touch("touchCancel");
   await sleep(100);
-  if (await snapshot() !== before) fail("touchcancel acted");
+  await same(before, "touchcancel");
 
   const q = await point(field(1));
   await touch("touchStart", [[...p, 0]]);
@@ -124,18 +135,33 @@ async function checkViewport(cdp, width, height) {
   await sleep(60);
   await touch("touchEnd");
   await sleep(100);
-  if (await snapshot() !== before) fail("two fingers acted");
+  await same(before, "two fingers");
 
+  // Real taps move the plot, the stock, the coins and exactly the expected stream.
   const coins = (await state()).coins;
+  let drawn = await streams();
+  const moved = async (label, expected) => {
+    const next = await streams();
+    const delta = Object.fromEntries(Object.keys(next).map(k => [k, next[k] - drawn[k]]).filter(([, n]) => n));
+    if (JSON.stringify(delta) !== JSON.stringify(expected)) fail(`${label}: stream counters moved by ${JSON.stringify(delta)}`);
+    drawn = next;
+  };
   await tap(field(0));
   let S = await state();
   const seed = coins - S.coins;
   if (S.plots[0].crop !== "wheat" || seed <= 0) fail("tap did not plant");
+  await moved("planting tap", { plant: 1 });
   await tap(gh(0));
   S = await state();
   if (S.gh.plots[0].crop !== "wheat" || coins - S.coins !== seed * 2) fail("greenhouse tap did not plant exactly once");
+  await moved("greenhouse planting tap", {});
+  const stock = S.inv.wheat;
   await tap(field(1));
-  if ((await state()).plots[1].crop !== null) fail("tap did not harvest");
+  S = await state();
+  if (S.plots[1].crop !== null || !(S.inv.wheat > stock)) fail("tap did not harvest into stock");
+  // Double-harvest and luck draws. A quest that completes on this harvest would add quest draws.
+  if ((await streams()).harvest - drawn.harvest !== 2) fail("harvest tap did not draw twice from the harvest stream");
+  drawn = await streams();
 
   // Drag mode: opt in by touch, sweep a row twice, then opt out.
   await tap("#dragMode");

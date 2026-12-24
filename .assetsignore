@@ -5,6 +5,8 @@
 # _headers bilerek listede yok: Wrangler kurallarını yine okur; izin verilirse
 # dosyanın kendisi de indirilebilir hale gelir.
 !/index.html
+# Salt okunur kayıt kurtarma sayfası (/kurtarma).
+!/kurtarma.html
 
 !/src/
 !/src/**/

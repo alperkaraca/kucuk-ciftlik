@@ -2,18 +2,42 @@
 // Computes no game rules of its own. Zero DOM, window, localStorage, Web Audio, Date.now(),
 // Math.random() or timers: time, randomness, state and presentation all come through ports.
 import { applyActionChanges } from "./apply-changes.mjs";
+import {
+  RngExhaustedError, STREAM_IDS, createRngState, createStreamPorts, prepareRngState, reseedExhausted,
+  startSequenceAfterReset, streamNearLimit
+} from "./rng.mjs";
+
+export { createRngState, createStreamPorts };
 
 // Port contract: `emit(type, data)` runs synchronously at the exact point the effect belongs.
 // Handlers may read state but must not change it, read the clock, draw gameplay RNG or call back
 // into the flow. Errors are not caught: a failing step leaves the chain exactly where it stopped.
+// The one exception is RngExhaustedError in seeded mode (see `guarded` and `recoverRng`).
+//
+// `random` is either one function (compatibility mode: every draw comes from it, nothing else
+// changes) or one function per stream of state.rng (seeded mode, KF-03D.3). Only seeded mode asks
+// `seedWords` and reports `onRngHalt({ kind, stream })`.
 export function createGameFlow(modules, ports) {
   const { rules, actions, economyActions, progressionActions, saveState, worldActions, schedulerActions } = modules;
   // getState/getCatalogs are asked on every use: import and reset replace the state object.
-  const { getState, getCatalogs, onCatalogGrowth, now, random, emit, commit, persist } = ports;
+  const { getState, getCatalogs, onCatalogGrowth, now, random, emit } = ports;
+  const { seedWords, onRngHalt } = ports;
+  const seeded = typeof random !== "function";
+  const draw = seeded ? random : Object.fromEntries(Object.keys(STREAM_IDS).map(name => [name, random]));
   const applyDeps = {
     buildGeneratedCatalogEntry: saveState.buildGeneratedCatalogEntry,
     onCatalogGrowth
   };
+
+  // This close to a stream's limit the farm is kept aside in memory as it was at the last point where
+  // it was whole: before the action and before each of its saves. Play never gets here.
+  const SNAPSHOT_MARGIN = 2 ** 32;
+  let snapshot = null;
+  function keepAside() {
+    if (snapshot !== null) snapshot = saveState.serializeSaveState(getState());
+  }
+  function commit() { keepAside(); ports.commit(); }
+  function persist(...args) { keepAside(); ports.persist(...args); }
 
   function apply(changes) {
     applyActionChanges(getState(), getCatalogs(), changes, applyDeps);
@@ -39,7 +63,7 @@ export function createGameFlow(modules, ports) {
   }
 
   function evolve(level) {
-    const res = progressionActions.evolveForLevel(getState(), getCatalogs(), { level, rng: random });
+    const res = progressionActions.evolveForLevel(getState(), getCatalogs(), { level, rng: draw.evolution });
     if (!res.ok) return [];
     apply(res.changes);
     return res.data.addedLabels;
@@ -57,7 +81,7 @@ export function createGameFlow(modules, ports) {
   function ensureQuests() {
     const res = progressionActions.ensureQuestSlots(getState(), getCatalogs(), {
       targetCount: progressionActions.DEFAULT_QUEST_COUNT,
-      rng: random
+      rng: draw.quests
     });
     if (res.ok && res.changes) apply(res.changes);
   }
@@ -71,7 +95,7 @@ export function createGameFlow(modules, ports) {
         // The level-up summary is dropped here on purpose: the game shows no message for it.
         grantXp(res.data.rewardXp);
         emit("quest-completed", { coins: res.data.rewardCoins });
-        const rep = progressionActions.replaceQuestAtIndex(getState(), getCatalogs(), { questIndex: i, rng: random });
+        const rep = progressionActions.replaceQuestAtIndex(getState(), getCatalogs(), { questIndex: i, rng: draw.quests });
         if (rep.ok && rep.changes) apply(rep.changes);
       }
     }
@@ -82,14 +106,14 @@ export function createGameFlow(modules, ports) {
   function harvest({ greenhouse, index, announce }) {
     const begin = greenhouse ? economyActions.beginGreenhouseHarvest : economyActions.beginFieldHarvest;
     const finish = greenhouse ? economyActions.finishGreenhouseHarvest : economyActions.finishFieldHarvest;
-    const first = begin(getState(), getCatalogs(), { plotIndex: index, nowMs: now(), doubleRoll: random });
+    const first = begin(getState(), getCatalogs(), { plotIndex: index, nowMs: now(), doubleRoll: draw.harvest });
     if (!first.ok) return false;
     apply(first.changes);
     const { cropKey, doubled, harvestedCropSell } = first.data;
     const crop = getCatalogs().crops[cropKey];
     emit("harvest-yield", { greenhouse, index, crop, doubled });
     advanceQuests("harvest", cropKey, 1);
-    const second = finish(getState(), getCatalogs(), { plotIndex: index, cropKey, harvestedCropSell, luckRoll: random });
+    const second = finish(getState(), getCatalogs(), { plotIndex: index, cropKey, harvestedCropSell, luckRoll: draw.harvest });
     if (second.ok) {
       apply(second.changes);
       if (second.data.luckTriggered) emit("harvest-luck", { greenhouse, index, bonus: second.data.luckBonus });
@@ -199,7 +223,7 @@ export function createGameFlow(modules, ports) {
   function claimCritter(index) {
     const kind = getState().crow.kind || "crow";
     apply({ clearCrow: true });
-    const res = worldActions.claimCritter(getState(), getCatalogs(), { kind, now, rng: random });
+    const res = worldActions.claimCritter(getState(), getCatalogs(), { kind, now, rng: draw.harvest });
     apply(res.changes);
     const levelUp = grantXp(res.data.xp);
     emit("outcome", { ...res.data, code: res.code, index, levelUp });
@@ -230,7 +254,7 @@ export function createGameFlow(modules, ports) {
         if (!drag) emit("outcome", { code: "WATER_NOTHING", index });
         return;
       }
-      const res = actions.plantFieldPlot(getState(), getCatalogs(), { plotIndex: index, cropKey: tool, nowMs: now(), irrigationRoll: random });
+      const res = actions.plantFieldPlot(getState(), getCatalogs(), { plotIndex: index, cropKey: tool, nowMs: now(), irrigationRoll: draw.plant });
       if (res.ok) {
         apply(res.changes);
         emit("outcome", { code: "PLOT_PLANTED", index, cropKey: res.data.cropKey, drag });
@@ -310,7 +334,7 @@ export function createGameFlow(modules, ports) {
     if (!crop) return;
     let count = 0;
     for (let i = 0; i < getState().plots.length; i++) {
-      const res = actions.plantFieldPlot(getState(), catalogs, { plotIndex: i, cropKey, nowMs: now(), irrigationRoll: random });
+      const res = actions.plantFieldPlot(getState(), catalogs, { plotIndex: i, cropKey, nowMs: now(), irrigationRoll: draw.plant });
       if (res.ok) { apply(res.changes); count++; }
     }
     if (getState().gh.own) {
@@ -384,13 +408,13 @@ export function createGameFlow(modules, ports) {
   // `nowMs` is the single clock value of the tick that calls these.
 
   function rollHot() {
-    const res = worldActions.rollHotCrops(getState(), getCatalogs(), { rng: random });
+    const res = worldActions.rollHotCrops(getState(), getCatalogs(), { rng: draw.world });
     if (res.ok && res.changes) apply(res.changes);
   }
 
   function tickWorld(nowMs) {
     const season = worldActions.advanceSeasonIfDue(getState(), getCatalogs(), {
-      nowMs, rng: random, seasonDurationMs: getCatalogs().seasonDurationMs
+      nowMs, rng: draw.world, seasonDurationMs: getCatalogs().seasonDurationMs
     });
     if (season.ok && season.changes) {
       apply(season.changes);
@@ -413,7 +437,7 @@ export function createGameFlow(modules, ports) {
     if (expired.ok && expired.changes) apply(expired.changes);
 
     // A blocked event still reschedules, so it is saved too.
-    const spawn = worldActions.spawnWorldEventIfDue(getState(), { nowMs, rng: random });
+    const spawn = worldActions.spawnWorldEventIfDue(getState(), { nowMs, rng: draw.world });
     if (spawn.ok && spawn.changes) {
       apply(spawn.changes);
       if (spawn.data.spawned) emit("event-spawned", { kind: spawn.data.eventKind });
@@ -448,7 +472,7 @@ export function createGameFlow(modules, ports) {
       watered = water.data.wateredCount;
       did = true;
     }
-    const replant = schedulerActions.runAutoReplant(getState(), getCatalogs(), { nowMs, rng: random });
+    const replant = schedulerActions.runAutoReplant(getState(), getCatalogs(), { nowMs, rng: draw.plant });
     let planted = 0;
     if (replant.ok && replant.changes) {
       apply(replant.changes);
@@ -491,14 +515,14 @@ export function createGameFlow(modules, ports) {
   // --- Orders and the tick (KF-03C.2) ---
   // An order reads the clock after its draws, so it gets the reader rather than a value.
   function spawnBulkOrder() {
-    const res = schedulerActions.createBulkOrder(getState(), getCatalogs(), { readNowMs: now, rng: random });
+    const res = schedulerActions.createBulkOrder(getState(), getCatalogs(), { readNowMs: now, rng: draw.orders });
     if (!res.ok) return;
     apply(res.changes);
     emit("bulk-order", { itemKey: res.data.itemKey, quantity: res.data.quantity });
   }
 
   function spawnFarmerOrder() {
-    const res = schedulerActions.createFarmerOrder(getState(), getCatalogs(), { readNowMs: now, rng: random });
+    const res = schedulerActions.createFarmerOrder(getState(), getCatalogs(), { readNowMs: now, rng: draw.orders });
     if (res.ok) apply(res.changes);
   }
 
@@ -514,13 +538,13 @@ export function createGameFlow(modules, ports) {
     runSteward(nowMs);
     if (schedulerActions.isBulkOrderDue(getState(), { nowMs })) {
       spawnBulkOrder();
-      const next = schedulerActions.scheduleNextBulkOrder(getState(), { nowMs, rng: random });
+      const next = schedulerActions.scheduleNextBulkOrder(getState(), { nowMs, rng: draw.orders });
       if (next.ok && next.changes) apply(next.changes);
       persist();
     }
     if (schedulerActions.isFarmerOrderDue(getState(), { nowMs })) {
       spawnFarmerOrder();
-      const next = schedulerActions.scheduleNextFarmerOrder(getState(), { nowMs, rng: random });
+      const next = schedulerActions.scheduleNextFarmerOrder(getState(), { nowMs, rng: draw.orders });
       if (next.ok && next.changes) apply(next.changes);
       persist();
     }
@@ -536,7 +560,90 @@ export function createGameFlow(modules, ports) {
     return { ...res.data, applied: true };
   }
 
-  return {
+  // --- Seeded randomness: entry guard and halt (KF-03D.3, plan §4.4) ---
+  // Internal calls go straight to the functions above; only calls from outside are guarded.
+  let halted = null; // { kind: "limit" | "fault" | "consent", stream?, rngReset?, snapshot?, recovered? }
+
+  function halt(info) {
+    halted = info;
+    onRngHalt?.({ kind: info.kind, stream: info.stream ?? null });
+  }
+
+  // Layer 1 and 2: no action starts while a stream is within RNG_RESERVE of its limit, so none can
+  // be left half done. Layer 3: should one run out anyway, stop and report; the page must not save
+  // the half-done state, only the farm that was kept aside.
+  function guarded(action) {
+    if (!seeded) return action;
+    const refused = () => ({ ok: false, code: "RNG_HALTED" });
+    return function (...args) {
+      if (halted) return refused();
+      const stream = streamNearLimit(getState().rng);
+      if (stream) {
+        halt({ kind: "limit", stream });
+        return refused();
+      }
+      snapshot = streamNearLimit(getState().rng, SNAPSHOT_MARGIN) ? saveState.serializeSaveState(getState()) : null;
+      try {
+        return action(...args);
+      } catch (error) {
+        if (!(error instanceof RngExhaustedError)) throw error;
+        halt({ kind: "fault", stream: error.stream, snapshot });
+        return refused();
+      }
+    };
+  }
+
+  const rngPorts = { seedWords, readNowMs: now };
+  // A new history entry means the sequence was broken and restarted.
+  function reportReseed() {
+    const entry = getState().rng.history[0];
+    if (entry) emit("rng-reseeded", { reason: entry.reason, epoch: entry.epoch });
+  }
+  // These three are the controls of the guard itself and are not wrapped by it.
+  function rngHalted() {
+    if (!halted) return null;
+    return { kind: halted.kind, stream: halted.stream ?? null, ...(halted.snapshot && { recoverable: true }) };
+  }
+
+  // After a fault: the farm that was kept aside, on a new sequence, as save text. The running state is
+  // not touched, and the same text is returned until the halt is cleared. Null without a kept farm.
+  function recoverRng() {
+    if (halted?.kind !== "fault" || !halted.snapshot) return null;
+    if (!halted.recovered) {
+      const farm = JSON.parse(halted.snapshot);
+      reseedExhausted(farm, rngPorts);
+      halted.recovered = saveState.serializeSaveState(farm);
+    }
+    return halted.recovered;
+  }
+
+  // The farm kept aside by a recoverable fault, unchanged: the text from before the stuck action. Null
+  // otherwise.
+  function keptFarm() {
+    return (halted?.kind === "fault" && halted.snapshot) || null;
+  }
+
+  // For a state that was just loaded, imported or reset. Call before anything draws or saves.
+  function prepareRng({ rngReset, fromSave } = {}) {
+    if (!seeded) return;
+    halted = null;
+    if (getState().rng) return;
+    const waiting = prepareRngState(getState(), { rngReset, fromSave, ...rngPorts });
+    if (waiting) halt({ kind: "consent", rngReset: waiting });
+    else reportReseed();
+  }
+
+  // The player's consent. A second call, or a call after a fault, does nothing.
+  function reseedRng() {
+    if (!halted || halted.kind === "fault") return false;
+    if (halted.kind === "consent") startSequenceAfterReset(getState(), halted.rngReset, rngPorts);
+    else reseedExhausted(getState(), rngPorts);
+    halted = null;
+    reportReseed();
+    return true;
+  }
+
+  const entries = {
     processOffline,
     tick, spawnBulkOrder, spawnFarmerOrder,
     toggleSteward, updateSteward,
@@ -544,5 +651,9 @@ export function createGameFlow(modules, ports) {
     apply, grantXp, evolve, checkAchievements, ensureQuests, advanceQuests, harvest,
     sellToFarmer, sellCrop, sellProduct, craft, animal, claimDaily,
     interactPlot, interactGreenhouse, harvestAll, plantAll, waterAll, buyGreenhouse, buyUpgrade, prestige
+  };
+  return {
+    ...Object.fromEntries(Object.entries(entries).map(([name, action]) => [name, guarded(action)])),
+    rngHalted, prepareRng, reseedRng, recoverRng, keptFarm
   };
 }

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as farmArt from "../src/ui/farm-art.mjs";
 import * as farmWorldArt from "../src/ui/farm-world-art.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASE_TIME = 1_760_000_000_000;
@@ -299,7 +299,7 @@ test("7. Live app integration: animals, workshop (base + evolved), market invent
     // 5. Interactions trigger visual feedback & preserve save schema v2 cleanly
     g.kf.api.craft(0, 1); // omelet
     g.kf.api.sellTo(0);   // Ayşe Teyze
-    const saved = JSON.parse(storage.getItem("ciftlik-v1"));
+    const saved = JSON.parse(farmText(storage));
     assert.equal(saved.schemaVersion, 2);
     assert.equal(saved.prod.omelet, 1);
   } finally {

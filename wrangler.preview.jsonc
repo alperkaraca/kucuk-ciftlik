@@ -1,0 +1,10 @@
+// Branch previews only:  npx wrangler preview --config wrangler.preview.jsonc
+// Production deploys with `npx wrangler deploy`, which does not pick up a file of this name.
+// What is published is decided by .assetsignore and _headers, both read from the repository root.
+// A branch without this file cannot build a preview while the preview command names it.
+{
+  "name": "kucuk-ciftlik",
+  "compatibility_date": "2026-12-23",
+  "assets": { "directory": "." },
+  "previews": {}
+}

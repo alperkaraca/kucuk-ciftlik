@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Küçük Çiftlik · Kayıt kurtarma</title>
+<style>
+  :root{color-scheme:light dark}
+  body{font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:16px}
+  section{margin-top:22px}
+  h1{font-size:1.3rem}
+  h2{font-size:1.05rem;margin:0 0 4px}
+  /* 16px: iOS Safari zooms into a smaller focused field and stays zoomed. */
+  textarea{box-sizing:border-box;width:100%;min-height:8rem;font:16px ui-monospace,monospace;word-break:break-all}
+  button{font:inherit;padding:8px 14px}
+</style>
+</head>
+<body>
+<h1>Küçük Çiftlik · Kayıt kurtarma</h1>
+<p>Bu sayfa hiçbir şeyi değiştirmez; kaydın bu tarayıcıda duruyor. Açık oyun sekmelerini kapat ve kayıt kodunu sakla.</p>
+<p>Bu sayfa kaydın yalnız temel alanlarını denetler; burada okunan bir kaydın oyuna yüklenebileceği kesin değildir.</p>
+<p id="denied" hidden>Tarayıcı depolamasına erişilemiyor.</p>
+<p id="none" hidden>Bu tarayıcıda kayıt bulunamadı.</p>
+<section id="main" hidden>
+  <h2>Çiftliğin</h2>
+  <p id="mainInfo"></p>
+  <textarea id="mainCode" readonly aria-label="Çiftliğin kayıt kodu"></textarea>
+  <button id="mainCopy">Kodu kopyala</button> <span id="mainStatus" role="status"></span>
+</section>
+<p id="restoreWarn" hidden>Eski sürüm kaydını getirmek, yedekte daha önce saklanan bütün kayıtları silebilir. Gerekirse önce kurtarma sayfasından kayıt kodlarını al.</p>
+<section id="backup" hidden>
+  <h2>Yedeklenen çiftlik</h2>
+  <p id="backupInfo"></p>
+  <textarea id="backupCode" readonly aria-label="Yedeklenen çiftliğin kayıt kodu"></textarea>
+  <button id="backupCopy">Kodu kopyala</button> <span id="backupStatus" role="status"></span>
+</section>
+<section id="aside" hidden>
+  <h2>Yedeğin yanında saklanan kayıt</h2>
+  <p>Yerine başkası yazılırken yedekteki çiftliğe dokunulmadan ayrıca saklandı.</p>
+  <p id="asideInfo"></p>
+  <textarea id="asideCode" readonly aria-label="Yedeğin yanında saklanan kaydın kodu"></textarea>
+  <button id="asideCopy">Kodu kopyala</button> <span id="asideStatus" role="status"></span>
+  <p><button id="asideNext" hidden></button></p>
+</section>
+<section id="old" hidden>
+  <h2>Eski sürüm kaydı</h2>
+  <p id="oldInfo"></p>
+  <textarea id="oldCode" readonly aria-label="Eski sürümün kayıt kodu"></textarea>
+  <button id="oldCopy">Kodu kopyala</button> <span id="oldStatus" role="status"></span>
+</section>
+<script>
+(function(){
+"use strict";
+// Reading only, and no part of the game is loaded: this page must work when the game does not.
+var $=function(id){return document.getElementById(id)};
+// The same curve as levelThreshold in src/core/rules.mjs.
+function threshold(level){return Math.round(50*Math.pow(level-1,2.5)*(level>6?1+(level-6)*1.5:1))}
+function level(xp){
+  if(typeof xp!=="number"||!isFinite(xp)||xp<threshold(2))return 1;
+  var lo=1,hi=2,mid;
+  while(xp>=threshold(hi)){lo=hi;hi*=2}
+  while(lo+1<hi){mid=Math.floor((lo+hi)/2);if(xp>=threshold(mid))lo=mid;else hi=mid}
+  return lo;
+}
+// The text the game's "Kodu Yükle" takes: UTF-8, then base64.
+function encode(text){
+  var bytes=new TextEncoder().encode(text),out="",i;
+  for(i=0;i<bytes.length;i+=32768)out+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+  return btoa(out);
+}
+function parse(text){try{return JSON.parse(text)}catch(e){return null}}
+// ciftlik-v2 and its copy wrap the save; ciftlik-v1 is the save itself.
+function unwrap(raw){var v=parse(raw);return v&&v.kfStore===2&&typeof v.save==="string"?v.save:null}
+function seen(at){
+  return typeof at==="number"&&isFinite(at)&&at>0
+    ?" · son oyun "+new Intl.DateTimeFormat("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(at):"";
+}
+// The bounds the game's own loader puts on these fields. A record outside them is handed out as it is.
+function bounded(v){return v===undefined||(typeof v==="number"&&v>=0&&v<=1e15)}
+// Each record is handled on its own: whatever is wrong with one, the others are still handed out.
+function show(id,raw,wrapped){
+  if(raw===null)return false;
+  var box=$(id+"Code"),info=$(id+"Info");
+  box.value=raw;
+  info.textContent="Bu kayıt çözülemedi. Aşağıdaki metni olduğu gibi sakla.";
+  try{
+    var save=wrapped?unwrap(raw):raw,farm=save===null?null:parse(save);
+    if(farm&&(typeof farm.coins==="number"||(farm.coins===undefined&&Array.isArray(farm.plots)))
+      &&[farm.coins,farm.xp,farm.lastSeen,farm.lastPass].every(bounded)){
+      box.value=encode(save);
+      info.textContent="Seviye "+level(farm.xp)
+        +(farm.coins!==undefined?" · "+Math.floor(farm.coins).toLocaleString("tr-TR")+" altın":"")+seen(farm.lastSeen);
+    }
+  }catch(e){/* the text above, or the code, stays */}
+  $(id+"Copy").onclick=function(){
+    var status=$(id+"Status");
+    var failed=function(){status.textContent="Kopyalanamadı; seçili metni elle kopyala."};
+    box.focus();box.select();status.textContent="";
+    try{navigator.clipboard.writeText(box.value).then(function(){status.textContent="Kopyalandı."},failed)}catch(e){failed()}
+  };
+  $(id).hidden=false;
+  return true;
+}
+var current,backup,older;
+try{
+  current=localStorage.getItem("ciftlik-v2");
+  backup=localStorage.getItem("ciftlik-v2-onceki");
+  older=localStorage.getItem("ciftlik-v1");
+}catch(e){$("denied").hidden=false;return}
+// The backup slot can hold records set aside, beside the farm it kept or without one.
+var held=backup===null?null:parse(backup);
+var aside=held&&held.kfStore===2&&Array.isArray(held.aside)?held.aside.filter(function(r){return typeof r==="string"}):[];
+var farmless=aside.length>0&&typeof held.save!=="string";
+var newest=aside.length-1;
+var found=[show("main",current,true),show("backup",farmless?null:backup,true),
+  show("aside",newest<0?null:aside[newest],true),show("old",older,false)];
+if(aside.length>1){
+  var at=newest,next=$("asideNext");
+  var label=function(){next.textContent="Saklanan diğer kaydı göster ("+(aside.length-at)+"/"+aside.length+")"};
+  next.onclick=function(){at=at===0?newest:at-1;$("asideStatus").textContent="";show("aside",aside[at],true);label()};
+  label();next.hidden=false;
+}
+// Bringing an older save over takes the slot and whatever it holds.
+if(found[1]||found[2])$("restoreWarn").hidden=false;
+if(found.indexOf(true)<0)$("none").hidden=false;
+})();
+</script>
+</body>
+</html>

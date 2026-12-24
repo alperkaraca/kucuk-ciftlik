@@ -19,7 +19,8 @@ test("game code reaches Date.now and Math.random only at the two runtime default
   const uses = html.split("\n").map(l => l.trim()).filter(l => /Date\.now|new Date\b|Math\.random/.test(l) && !l.startsWith("//"));
   assert.deepEqual(uses, [
     "const clockNow=runtime.nowMs||(()=>Date.now());",
-    "const gameRandom=runtime.gameRandom||(()=>Math.random());"
+    // KF-03D.3 (plan A9): the one fallback of the seed entry port, when crypto is missing.
+    "const seedWords=runtime.seedWords||(()=>{try{return Array.from(window.crypto.getRandomValues(new Uint32Array(2)))}catch(e){return [clockNow()>>>0,(Math.random()*0x100000000)>>>0]}});"
   ]);
 });
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -265,7 +265,7 @@ test("8. Save validation rejects malformed, unsafe, XSS, and invalid-ref imports
   const storage = createMemoryStorage({ "ciftlik-v1": JSON.stringify(initialSave) });
   const g = loadGame({ startTime: BASE_TIME, storage, seed: 66 });
   try {
-    const persistedBefore = storage.getItem("ciftlik-v1");
+    const persistedBefore = farmText(storage);
     const badPayloads = [
       "not-valid-base64-or-json!!!",
       JSON.stringify({ coins: -50, plots: initialSave.plots }),
@@ -295,7 +295,7 @@ test("8. Save validation rejects malformed, unsafe, XSS, and invalid-ref imports
       const res = g.kf.api.importSaveCode(payload);
       assert.equal(res.ok, false, `Payload should have been rejected: ${payload.slice(0, 80)}`);
       assert.equal(g.kf.getState().coins, 543, "Live state must remain untouched after failed import");
-      assert.equal(storage.getItem("ciftlik-v1"), persistedBefore, "Persisted save must remain untouched after failed import");
+      assert.equal(farmText(storage), persistedBefore, "Persisted save must remain untouched after failed import");
       assert.equal(Object.keys(g.kf.getCatalogs().CROPS).length, 11, "CROPS catalog must not be mutated on failed import");
     }
     assert.equal(({}).polluted, undefined);
@@ -310,11 +310,11 @@ test("9. Corrupt localStorage on boot is preserved (not erased) and storage writ
   const g = loadGame({ startTime: BASE_TIME, storage, seed: 77 });
   try {
     assert.equal(g.kf.getStorageStatus().storageBlocked, true);
-    assert.equal(storage.getItem("ciftlik-v1"), corruptRaw, "Boot must not overwrite unreadable save");
+    assert.equal(farmText(storage), corruptRaw, "Boot must not overwrite unreadable save");
     const saveRes = g.kf.api.save();
     assert.equal(saveRes.ok, false);
     assert.equal(saveRes.blocked, true);
-    assert.equal(storage.getItem("ciftlik-v1"), corruptRaw);
+    assert.equal(farmText(storage), corruptRaw);
 
     // Explicit write failure reporting on normal storage
     const failingStorage = createMemoryStorage({}, { failOnSet: true });
@@ -323,7 +323,7 @@ test("9. Corrupt localStorage on boot is preserved (not erased) and storage writ
       const res2 = g2.kf.api.save();
       assert.equal(res2.ok, false);
       assert.ok(g2.kf.getStorageStatus().lastSaveError);
-      assert.match(g2.document.getElementById("msg").textContent, /başarısız|kaydedilemedi/i);
+      assert.match(g2.document.getElementById("msg").textContent, /^Kayıt yazılamadı\./);
     } finally {
       g2.dispose();
     }
@@ -358,7 +358,7 @@ test("10. Offline progression executes before boot save(), respects caps, and do
     assert.ok(S1.coins > 100, "Passive cooperative income must be awarded during offline catch-up");
     assert.ok(g1.document.getElementById("offlineModal").classList.contains("on"));
     coinsAfterOffline = S1.coins;
-    const persisted = JSON.parse(storage.getItem("ciftlik-v1"));
+    const persisted = JSON.parse(farmText(storage));
     assert.equal(persisted.lastSeen, returnAt);
     assert.equal(persisted.lastPass, returnAt);
   } finally {
@@ -485,7 +485,7 @@ test("14. Save validation rejects literal control characters (NUL, U+001F, U+007
   const storage = createMemoryStorage({ "ciftlik-v1": JSON.stringify(initialSave) });
   const g = loadGame({ startTime: BASE_TIME, storage, seed: 155 });
   try {
-    const persistedBefore = storage.getItem("ciftlik-v1");
+    const persistedBefore = farmText(storage);
     const controlPayloads = [
       JSON.stringify({
         ...initialSave,
@@ -519,7 +519,7 @@ test("14. Save validation rejects literal control characters (NUL, U+001F, U+007
       const res = g.kf.api.importSaveCode(payload);
       assert.equal(res.ok, false, "Payload containing control characters must be rejected");
       assert.equal(g.kf.getState().coins, 612);
-      assert.equal(storage.getItem("ciftlik-v1"), persistedBefore);
+      assert.equal(farmText(storage), persistedBefore);
       assert.equal(Object.keys(g.kf.getCatalogs().CROPS).length, 11);
     }
   } finally {

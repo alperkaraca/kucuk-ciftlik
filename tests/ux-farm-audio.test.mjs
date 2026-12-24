@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as farmMusic from "../src/ui/farm-music.mjs";
 import * as farmAudio from "../src/ui/farm-audio.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -217,7 +217,7 @@ test("2. Independent music, SFX, and ambience controls + separate ciftlik-audio-
   // Disable ambience independently -> saved in ciftlik-audio-v1 only, never ciftlik-v1
   ctrl.setAmbienceEnabled(false);
   assert.equal(ctrl.getDiagnostics().ambienceTimerActive, false);
-  assert.equal(mem.getItem("ciftlik-v1"), null);
+  assert.equal(farmText(mem), null);
   const storedAudio = JSON.parse(mem.getItem("ciftlik-audio-v1"));
   assert.equal(storedAudio.ambienceOn, false);
 
@@ -486,7 +486,7 @@ test("9. Live application integration: save import, full reset, settings sliders
     assert.equal(g.document.getElementById("modalMute").textContent, "Kapalı");
 
     // Game save ciftlik-v1 must stay schemaVersion 2 with zero audio-slider keys
-    const savedGame = JSON.parse(storage.getItem("ciftlik-v1"));
+    const savedGame = JSON.parse(farmText(storage));
     assert.equal(savedGame.schemaVersion, 2);
     assert.equal(savedGame.musicVol, undefined);
     assert.equal(savedGame.ambienceOn, undefined);
@@ -560,5 +560,67 @@ test("11. Suspended context never queues stale SFX or repeatedly requests resume
   assert.equal(ctx.resumeCalls, 2);
   assert.equal(timers.active.size, 2);
   assert.equal(ctrl.sfx.plant(), true);
+  ctrl.destroy();
+});
+
+// iOS Safari gives no user activation on a touch `pointerdown`: the resume() asked there never settles.
+function lockedController() {
+  const { Ctor, instances } = createFakeAudioContextClass({ initialState: "suspended" });
+  const timers = createFakeTimers();
+  const gesture = { active: false };
+  const ctrl = farmAudio.createAudioController({
+    getAudioContextCtor: () => Ctor, isDocumentHidden: () => false,
+    hasUserActivation: () => gesture.active,
+    setIntervalFn: timers.setIntervalFn, clearIntervalFn: timers.clearIntervalFn
+  });
+  ctrl.unlock();
+  const ctx = instances[0];
+  ctx.resume = () => { ctx.resumeCalls++; return new Promise(() => {}); };
+  return { ctrl, ctx, timers, gesture };
+}
+
+test("12. A resume() that never settles does not block the next user gesture", async () => {
+  const { Ctor, instances } = createFakeAudioContextClass({ initialState: "suspended" });
+  const timers = createFakeTimers();
+  let active = false;
+  const proto = Ctor.prototype, resume = proto.resume;
+  proto.resume = function () {
+    if (!active) { this.resumeCalls++; return new Promise(() => {}); }
+    return resume.call(this);
+  };
+  const ctrl = farmAudio.createAudioController({
+    getAudioContextCtor: () => Ctor, isDocumentHidden: () => false,
+    hasUserActivation: () => active,
+    setIntervalFn: timers.setIntervalFn, clearIntervalFn: timers.clearIntervalFn
+  });
+  ctrl.unlock(); // pointerdown: not an activation yet
+  active = true;
+  ctrl.unlock(); // click
+  await Promise.resolve();
+  assert.equal(instances[0].resumeCalls, 2);
+  assert.equal(instances[0].state, "running");
+  assert.equal(timers.active.size, 2);
+  assert.equal(ctrl.sfx.plant(), true);
+  ctrl.destroy();
+});
+
+test("13. While a resume() is pending, nothing outside a user gesture asks again", async () => {
+  const { ctrl, ctx, gesture } = lockedController();
+  await Promise.resolve(); // let the first resume() settle
+  ctx.state = "interrupted";
+  ctrl.unlock(); // this one stays pending
+  const asked = ctx.resumeCalls;
+  assert.equal(asked, 2);
+  for (const active of [false, true]) {
+    gesture.active = active; // a timer or a tab return must not ride on a recent activation
+    ctrl.syncState(true);
+    ctrl.syncState();
+    ctrl.musicTick();
+    ctrl.ambienceTick();
+    ctrl.sfx.plant();
+  }
+  gesture.active = false;
+  ctrl.unlock(); // an event without activation
+  assert.equal(ctx.resumeCalls, asked);
   ctrl.destroy();
 });

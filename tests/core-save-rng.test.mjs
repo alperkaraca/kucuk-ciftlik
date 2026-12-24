@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 import { loadBase } from "./helpers/core-driver.mjs";
 import { SAVES_DIR } from "./helpers/synthetic-saves.mjs";
 import * as saveState from "../src/core/save-state.mjs";
@@ -111,6 +111,11 @@ test("save rng: a history entry keeps countReset, and only when it is true", () 
   assert.equal("countReset" in kept[1], false);
   const bad = block(b => { b.history = [entry(0, { countReset: 1 })]; });
   assert.equal(validate(withRng(bad)).rngReset.reason, "corrupt");
+  // At epoch 1 the epoch rule allows the mark, so only the type check can refuse these.
+  for (const countReset of [1, 0, "true", null]) {
+    const mistyped = block(b => { b.history = [entry(1, { countReset })]; });
+    assert.equal(validate(withRng(mistyped)).rngReset?.reason, "corrupt", JSON.stringify(countReset));
+  }
 });
 
 // --- refused blocks ----------------------------------------------------------------------------------
@@ -367,23 +372,23 @@ const play = g => {
 test("save rng: the page keeps a valid block across play and reload without drawing from it", () => {
   const storage = createMemoryStorage({ [KEY]: json(withRng(VALID)) });
   for (const visit of [1, 2]) {
-    const g = loadGame({ seed: 9, storage });
+    const g = loadGame({ seed: 9, storage, compat: true });
     try {
       assert.equal(g.kf.getStorageStatus().storageBlocked, false);
       play(g);
-      assert.deepEqual(JSON.parse(storage.getItem(KEY)).rng, VALID, `visit ${visit}`);
+      assert.deepEqual(JSON.parse(farmText(storage)).rng, VALID, `visit ${visit}`);
     } finally { g.dispose(); }
   }
 });
 
 test("save rng: the page loads a farm with a broken block, and a reset or a new farm has none", () => {
   const storage = createMemoryStorage({ [KEY]: json(withRng(CORRUPT["missing plant"])) });
-  const g = loadGame({ seed: 9, storage });
+  const g = loadGame({ seed: 9, storage, compat: true });
   try {
     assert.equal(g.kf.getStorageStatus().storageBlocked, false);
     assert.equal(g.kf.getState().xp, BASE.xp);
     play(g);
-    assert.equal("rng" in JSON.parse(storage.getItem(KEY)), false);
+    assert.equal("rng" in JSON.parse(farmText(storage)), false);
 
     const imported = g.kf.api.importSaveCode(saveState.encodeSaveCode(withRng(VALID)));
     assert.equal(imported.ok, true, imported.error);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as sched from "../src/core/scheduler-actions.mjs";
 import * as rules from "../src/core/rules.mjs";
 import { createOrderPlanner } from "../src/core/order-capacity.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const NOW = 1_760_000_000_000;
 // Effective (watered) growth time of exactly 120 s.
@@ -184,7 +184,7 @@ test("13. Live app: the scheduler waits for its next slot, and saved orders keep
     g.kf.api.spawnFarmer();
     assert.equal(S.farmers.length, 1);
     g.kf.api.save();
-    const saved = JSON.parse(storage.getItem("ciftlik-v1"));
+    const saved = JSON.parse(farmText(storage));
     assert.equal(saved.schemaVersion, 2);
     assert.deepEqual(Object.keys(saved.farmers[0]).sort(), ["crop", "dur", "e", "n", "pay", "q", "until"]);
     assert.equal(g.kf.api.importSaveCode(g.kf.api.exportSaveCode()).ok, true);

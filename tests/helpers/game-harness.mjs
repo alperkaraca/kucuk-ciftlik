@@ -268,7 +268,11 @@ class FakeDocument {
       "saveBox", "btnExport", "btnImport", "copyStatus", "saveStatus", "btnReset",
       "welcomeModal", "closeWelcome", "okWelcome",
       "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
-      "offlineModal", "closeOffline", "offBody", "okOffline"
+      "offlineModal", "closeOffline", "offBody", "okOffline",
+      "legacyBox", "legacyNow", "legacyOld", "btnLegacyGet", "btnLegacyKeep",
+      "rngCode", "btnRngCopy",
+      "rngModal", "rngTitle", "rngText", "btnRng",
+      "tabModal", "tabTitle", "tabText", "btnTab"
     ];
     for (const id of ids) {
       const el = new FakeElement("div", this, id);
@@ -314,6 +318,35 @@ class FakeDocument {
     fns.forEach(fn => fn(ev));
   }
   execCommand() { return true; }
+}
+
+// --- The farm on disk: this release writes ciftlik-v2 and only reads what older releases wrote ---
+
+export const FARM_KEY = "ciftlik-v2";
+export const LEGACY_KEY = "ciftlik-v1";
+
+/** The save text the next visit would load: the one inside ciftlik-v2, else the older release's. */
+export function farmText(storage) {
+  const raw = storage.getItem(FARM_KEY);
+  if (raw === null) return storage.getItem(LEGACY_KEY);
+  try { return JSON.parse(raw).save ?? raw; } catch { return raw; }
+}
+
+/** True for the one write that moves an older release's save across, byte for byte. */
+export function isMigrationCopy(storage, key, value) {
+  if (key !== FARM_KEY || storage.getItem(FARM_KEY) !== null) return false;
+  const legacy = storage.getItem(LEGACY_KEY);
+  return legacy !== null && JSON.parse(value).save === legacy;
+}
+
+/** Calls `seen(saveText)` for every game save that reaches the disk. The migration copy is not one. */
+export function onFarmWrite(storage, seen) {
+  const setItem = storage.setItem.bind(storage);
+  storage.setItem = (key, value) => {
+    const copy = isMigrationCopy(storage, key, String(value));
+    setItem(key, value);
+    if (key === FARM_KEY && !copy) seen(JSON.parse(value).save);
+  };
 }
 
 export function createMemoryStorage(initial = {}, opts = {}) {
@@ -434,7 +467,17 @@ export function loadGame(options = {}) {
   if (typeof windowObj.__KF_INIT_APP__ !== "function") {
     throw new Error("Expected window.__KF_INIT_APP__ initializer to be defined by index.html");
   }
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, options.env);
+  // KF-03D.3/D.4: by default the page runs the way a player gets it, on the saved streams. It runs
+  // in compatibility mode (KF-03D plan §8.1), drawing from `random` through an injected gameRandom,
+  // when a test injects a source (`random`, `env.gameRandom`) or asks for it (`compat: true`).
+  // KF_RNG_MODE=compat flips the default; run-all-tests.mjs runs the suite once each way.
+  // `rngSeed` (two uint32 words) fixes a new farm's seed.
+  const seeded = options.seeded || options.rngSeed !== undefined || !(options.compat ||
+    options.random !== undefined || options.env?.gameRandom !== undefined || process.env.KF_RNG_MODE === "compat");
+  const env = { ...options.env };
+  if (!seeded) env.gameRandom ??= () => rng();
+  else if (options.rngSeed !== undefined) env.seedWords ??= () => options.rngSeed;
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, env);
 
   return {
     window: windowObj,

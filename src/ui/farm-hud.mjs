@@ -8,7 +8,9 @@ export const MODAL_IDS = Object.freeze([
   "settingsModal",
   "welcomeModal",
   "dailyModal",
-  "offlineModal"
+  "offlineModal",
+  "rngModal",
+  "tabModal"
 ]);
 
 export const BREAKPOINTS = Object.freeze({

@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 import { loadBase } from "./helpers/core-driver.mjs";
 import { buildAll, buildManifest, manifestText, sha256, FEATURES, SAVES_DIR, GAME_COMMIT } from "./helpers/synthetic-saves.mjs";
 import * as saveState from "../src/core/save-state.mjs";
@@ -154,7 +154,7 @@ test("synthetic saves: export codes decode to the save they were made from", () 
 });
 
 test("synthetic saves: the live page imports an export code and keeps the player's progress", () => {
-  const g = loadGame({ seed: 5 });
+  const g = loadGame({ seed: 5, compat: true });
   try {
     const res = g.kf.api.importSaveCode(read(byId["steward-farm-export-code"].file).trim());
     assert.equal(res.ok, true, res.error);
@@ -168,22 +168,23 @@ test("synthetic saves: the live page imports an export code and keeps the player
 // --- the page, booted from a stored save, then saving again -----------------------------------
 
 const KEY = saveState.SAVE_STORAGE_KEY;
-function boot(id) {
+function boot(id, options) {
   const storage = createMemoryStorage({ [KEY]: read(byId[id].file) });
-  return { g: loadGame({ seed: 9, storage }), storage };
+  return { g: loadGame({ seed: 9, storage, ...options }), storage };
 }
 
 test("synthetic saves: the page boots from an rng-bearing save, keeps progress, and its next save keeps only a well-formed field", () => {
   const want = validate(rawOf("level-10")).state;
   for (const id of ["rng-valid", "rng-valid-with-history", "rng-unknown-stream", "rng-exhausted", "rng-unknown-alg", "rng-oversize", "rng-string", "rng-null", "rng-array", "rng-empty-object"]) {
-    const { g, storage } = boot(id);
+    // What the page keeps without drawing from it; production mode is in page-rng.test.mjs.
+    const { g, storage } = boot(id, { compat: true });
     try {
       assert.equal(g.kf.getStorageStatus().storageBlocked, false, id);
       assert.equal(g.kf.getStorageStatus().storageLoadError, null, id);
       const s = g.kf.getState();
       for (const key of ["coins", "xp", "gen", "inv", "up", "plots"]) assert.deepEqual(s[key], want[key], `${id}: ${key}`);
       g.kf.api.save();
-      const saved = JSON.parse(storage.getItem(KEY));
+      const saved = JSON.parse(farmText(storage));
       const kept = KEEPS_RNG.includes(id) ? validate(rawOf(id)).state.rng : undefined;
       assert.deepEqual(saved.rng, kept, `${id}: the saved rng field`);
       assert.equal(saved.xp, want.xp, id);
@@ -198,7 +199,7 @@ test("synthetic saves: a save with an unsafe key blocks the page and is left in 
     assert.equal(status.storageBlocked, true);
     assert.ok(status.storageLoadError);
     g.kf.api.save();
-    assert.equal(storage.getItem(KEY), read("rng-unsafe-key.json"), "the refused record is protected, not overwritten");
+    assert.equal(farmText(storage), read("rng-unsafe-key.json"), "the refused record is protected, not overwritten");
   } finally { g.dispose(); }
 });
 

@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { loadGame, createMemoryStorage, createMulberry32 } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, createMulberry32, farmText, isMigrationCopy, FARM_KEY } from "./helpers/game-harness.mjs";
 import * as farmAudio from "../src/ui/farm-audio.mjs";
 import * as farmWorldArt from "../src/ui/farm-world-art.mjs";
 import * as farmHud from "../src/ui/farm-hud.mjs";
@@ -35,17 +35,26 @@ function controlledStorage(initial, note) {
   const fail = name => { const e = new Error(name); e.name = name; return e; };
   return {
     control,
-    raw: () => inner.getItem(KEY),
+    raw: () => farmText(inner),
     api: {
       getItem: k => inner.getItem(k),
-      setItem(k, v) {
+      // The trace records the game's own save text, not the record around it, under the name the
+      // fixture was recorded with. Moving an older save across is not a game save.
+      setItem(key, value) {
+        if (isMigrationCopy(inner, key, String(value))) {
+          if (control.failAll) throw fail("QuotaExceededError");
+          inner.setItem(key, value);
+          return;
+        }
+        const k = key === FARM_KEY ? KEY : key;
+        const v = key === FARM_KEY ? JSON.parse(value).save : value;
         const index = control.writes++;
         if (control.failAll || control.failWrites.has(index)) {
           note("set! " + k);
           throw fail("QuotaExceededError");
         }
         note(`set ${k} ${sha(String(v), 6)}`);
-        inner.setItem(k, v);
+        inner.setItem(key, value);
       },
       removeItem(k) {
         if (control.failRemove) { note("remove! " + k); throw fail("SecurityError"); }
@@ -574,11 +583,27 @@ const REQUIRED = [
   "Henüz olgunlaşmış ürün yok", "Sera kurmak için", "Sera kuruldu", "Sera zaten otomatik", "Seradaki ekin",
   "Kuzgunu kovaladın", "Köstebek kaçarken", "Altın Kelebek yakalandı", "Kuzgun ekinini yedi", "Mevsim değişti",
   "Yağmur başladı", "Pazar günü", "Kuzgun bir ekine", "Toptan sipariş", "Evrim:", "Başarım açıldı", "kademesi",
-  "istiyor, stokta", "Tavuk 150", "gün bonusu", "Yeni arazi", "açılamadı|okunamadı", "başarısız (QuotaExceededError)",
-  "Kayıt silme başarısız", "Oyun sıfırlandı", "confetti", "sfx:achieve", "fx:craft", "modal:open offlineModal"
+  "istiyor, stokta", "Tavuk 150", "gün bonusu", "Yeni arazi", "açılamadı|okunamadı", "Kayıt yazılamadı",
+  "Oyun sıfırlandı", "confetti", "sfx:achieve", "fx:craft", "modal:open offlineModal"
 ];
 
 const DUMP = process.env.KF_TRACE_DUMP;
+
+// --- What KF-03D T1 changed on purpose ---
+// The fixture stays as recorded from e6722b1. Two things may differ from it, and nothing else:
+// the approved player texts below, and the steps listed in effects-trace-t1.json, where a reset now
+// replaces the save in one write instead of removing it, a reset that cannot be written leaves the
+// farm as it was, and the settings line is not rewritten when a second failure says the same thing.
+const SAVE_FAILED = "Kayıt yazılamadı. Son başarılı kaydın korunuyor. Yer açıp yeniden dene; kaydedilmemiş ilerlemeni kaybetmemek için sayfayı kapatma.";
+const TEXT_CHANGES = [
+  [/⚠️ [^⚠#\n"]*?başarısız \([A-Za-z]+\): İlerleme tarayıcıya kaydedilemedi\./g, SAVE_FAILED],
+  [/Kayıt yüklendi ancak tarayıcı depolamasına yazılamadı\./g, "Kayıt yüklendi. " + SAVE_FAILED],
+  [/⚠️ Mevcut kayıt okunamadı \([^)]*\)\. Eski kaydın silinmedi; /g, "⚠️ Kayıt okunamadı. Hiçbir şey silinmedi ve üzerine yazılmayacak. "]
+];
+const approved = text => TEXT_CHANGES.reduce((t, [from, to]) => t.replace(from, to), text);
+const withApprovedTexts = step => ({ ...step, ...(step.message !== undefined && { message: approved(step.message) }),
+  ...(step.log && { log: step.log.map(approved) }) });
+const CHANGED_STEPS = path.join(import.meta.dirname, "fixtures", "effects-trace-t1.json");
 const digestSteps = steps => steps.map(({ log, message, ...rest }) => ({
   ...rest, message: sha(message), events: sha(log.join("\n")), count: log.length
 }));
@@ -616,8 +641,22 @@ test("effects trace: order of clock, RNG, sound, effects, messages and saves mat
   }
   const expected = JSON.parse(fs.readFileSync(FIXTURE, "utf8"));
   assert.deepEqual(Object.keys(actual.targeted), Object.keys(expected.targeted), "scenario list");
+  if (process.env.KF_RECORD_EFFECTS_T1 === "1") {
+    const changed = {};
+    for (const [name, steps] of Object.entries(expected.targeted)) {
+      steps.forEach((step, i) => {
+        if (JSON.stringify(actual.targeted[name][i]) !== JSON.stringify(withApprovedTexts(step))) (changed[name] ??= {})[i] = actual.targeted[name][i];
+      });
+    }
+    fs.writeFileSync(CHANGED_STEPS, JSON.stringify(changed, null, 1) + "\n", { flag: "wx" });
+    return;
+  }
+  const changed = JSON.parse(fs.readFileSync(CHANGED_STEPS, "utf8"));
+  assert.deepEqual(Object.entries(changed).map(([name, steps]) => [name, Object.keys(steps).map(Number)]),
+    [["actionStorageFailures", [20, 21, 22, 23]], ["offlineStorageFailure", [0]], ["unreadableSave", [3]], ["saveCodes", [6]]],
+    "only these steps may differ");
   const compare = (name, got, want) => {
-    want.forEach((step, i) => assert.deepEqual(got[i], step, `${name} step ${i} (${step.label})`));
+    want.forEach((step, i) => assert.deepEqual(got[i], changed[name]?.[i] ?? withApprovedTexts(step), `${name} step ${i} (${step.label})`));
     assert.equal(got.length, want.length, `${name}: step count`);
   };
   for (const name of Object.keys(expected.targeted)) compare(name, actual.targeted[name], expected.targeted[name]);
@@ -646,7 +685,7 @@ test("effects trace: storage failures keep play going and leave the warning on s
           label,
           changed: JSON.stringify(S()) !== before.state,
           untouched: stored() === before.saved,
-          warned: el("msg").textContent.startsWith("⚠️")
+          warned: el("msg").textContent === SAVE_FAILED
         });
       };
       control.failAll = true;

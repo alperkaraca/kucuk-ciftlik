@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as sched from "../src/core/scheduler-actions.mjs";
 import * as rules from "../src/core/rules.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, onFarmWrite } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -356,11 +356,9 @@ test("7. Live app: auto-harvest triggers harvest quest + Lv10 evolution, followe
     getItem: k => baseStorage.getItem(k),
     removeItem: k => baseStorage.removeItem(k),
     clear: () => baseStorage.clear(),
-    setItem(k, v) {
-      saveLog.push(JSON.parse(v));
-      baseStorage.setItem(k, v);
-    }
+    setItem: (k, v) => baseStorage.setItem(k, v)
   };
+  onFarmWrite(storage, text => saveLog.push(JSON.parse(text)));
 
   const g = loadGame({ startTime: BASE_TIME, storage, random: () => 0.1 });
   let savedCoins;
@@ -481,8 +479,9 @@ test("10. Live advancing clock: order expirations, tick-anchored deadlines and i
     getItem: k => raw.getItem(k),
     removeItem: k => raw.removeItem(k),
     clear: () => raw.clear(),
-    setItem(k, v) { saves.push(JSON.parse(v)); raw.setItem(k, v); }
+    setItem: (k, v) => raw.setItem(k, v)
   };
+  onFarmWrite(storage, text => saves.push(JSON.parse(text)));
   let g, advance = false, draws = 0;
   g = loadGame({startTime: BASE_TIME, storage, random: () => {
     if (advance) { g.advance(5); draws++; }

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as sched from "../src/core/scheduler-actions.mjs";
 import * as rules from "../src/core/rules.mjs";
-import { loadGame, createMemoryStorage, createMulberry32 } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, createMulberry32, farmText } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -292,7 +292,7 @@ test("6. Live app integration: evolved late-game farm gets relevant orders and k
     assert.ok(relevantHits >= 20, `Actively farmed evolved crop ${chosenGen} (or its artisan ${chosenArt}) should dominate orders (${relevantHits}/40)`);
 
     // Save/export/import stays schemaVersion 2 with zero new fields
-    const saved = JSON.parse(storage.getItem("ciftlik-v1"));
+    const saved = JSON.parse(farmText(storage));
     assert.equal(saved.schemaVersion, 2);
     const reImp = g.kf.api.importSaveCode(g.kf.api.exportSaveCode());
     assert.equal(reImp.ok, true);

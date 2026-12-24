@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as prog from "../src/core/progression-actions.mjs";
 import * as rules from "../src/core/rules.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -378,11 +378,11 @@ test("8. Live app end-to-end: legacy sparse-ID save -> import -> evolve -> expor
 
     // 3. The internal addXp primitive does not save (same as the baseline).
     // Verify the old persisted state, then explicitly cross the save boundary.
-    assert.equal(JSON.parse(storage.getItem("ciftlik-v1")).gen.length, 2);
+    assert.equal(JSON.parse(farmText(storage)).gen.length, 2);
     const saved = g1.kf.api.save();
     assert.equal(saved.ok, true);
     evolvedState = JSON.parse(JSON.stringify(S));
-    assert.deepEqual(JSON.parse(storage.getItem("ciftlik-v1")), evolvedState);
+    assert.deepEqual(JSON.parse(farmText(storage)), evolvedState);
     exportedCode = g1.kf.api.exportSaveCode();
     assert.deepEqual(JSON.parse(Buffer.from(exportedCode, "base64").toString("utf8")), evolvedState);
   } finally {
@@ -482,7 +482,7 @@ test("11. Public daily reward action evolves and persists a sparse legacy save b
     g.document.getElementById("btnGift").click();
     g.document.getElementById("btnClaimDaily").click();
     // Do not call save() from the test here: the real UI action must persist itself.
-    persisted = JSON.parse(storage.getItem("ciftlik-v1"));
+    persisted = JSON.parse(farmText(storage));
     assert.equal(persisted.daily.lastClaim, BASE_TIME);
     assert.equal(persisted.gen.length, 2);
     assert.equal(persisted.gen[1].k, "gen2");

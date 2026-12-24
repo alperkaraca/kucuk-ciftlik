@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as saveState from "../src/core/save-state.mjs";
 import * as storageAdapter from "../src/adapters/storage-adapter.mjs";
 import * as rules from "../src/core/rules.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -289,11 +289,11 @@ test("6. Storage adapter isolates read/write/remove failures, blocked writes, an
   assert.equal(blockedRes.ok, false);
   assert.equal(blockedRes.blocked, true);
   assert.equal(serializerCalled, false, "Blocked save must not serialize or touch storage");
-  assert.equal(mem.getItem("ciftlik-v1"), "{corrupt");
+  assert.equal(farmText(mem), "{corrupt");
 
   const forcedRes = adapter.writeSave(() => '{"ok":1}', { force: true, storageBlocked: true });
   assert.equal(forcedRes.ok, true);
-  assert.equal(mem.getItem("ciftlik-v1"), '{"ok":1}');
+  assert.equal(farmText(mem), '{"ok":1}');
 });
 
 test("7. Live app integration: module wiring, consecutive import isolation, failed import preservation, and high-level prestige/evolution round trip", () => {
@@ -325,12 +325,12 @@ test("7. Live app integration: module wiring, consecutive import isolation, fail
     assert.equal(g1.kf.getCatalogs().PROD.art14.n, "Anadolu Kirazı Reçeli");
 
     // Failed import must preserve state, catalogs, and storage
-    const persistedBeforeBad = storage.getItem("ciftlik-v1");
+    const persistedBeforeBad = farmText(storage);
     const badImp = g1.kf.api.importSaveCode('{"coins":-5,"plots":[]}');
     assert.equal(badImp.ok, false);
     assert.equal(g1.kf.getState().coins, 12345);
     assert.equal(g1.kf.getCatalogs().CROPS.gen9.n, "Anadolu Kirazı");
-    assert.equal(storage.getItem("ciftlik-v1"), persistedBeforeBad);
+    assert.equal(farmText(storage), persistedBeforeBad);
 
     // Craft using generated recipe, then export
     const artIdx = g1.kf.getCatalogs().RECIPES.findIndex(r => r.k === "art14");
@@ -407,7 +407,7 @@ test("8. Live app: boot offline ordering, reload non-duplication, and reset stor
   try {
     gFail.kf.api.performFullReset();
     assert.ok(gFail.kf.getStorageStatus().lastSaveError);
-    assert.match(gFail.document.getElementById("saveStatus").textContent, /başarısız/i);
+    assert.match(gFail.document.getElementById("saveStatus").textContent, /^Kayıt yazılamadı\./);
   } finally {
     gFail.dispose();
   }

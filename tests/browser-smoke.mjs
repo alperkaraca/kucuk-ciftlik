@@ -505,14 +505,14 @@ async function main() {
 
       // Browser-native Base64 decoding: BOM inside the decoded JSON was
       // rejected by the previous implementation and must remain rejected.
-      const persistedBeforeBom = localStorage.getItem('ciftlik-v1');
+      const persistedBeforeBom = localStorage.getItem('ciftlik-v2');
       const stateBeforeBom = window.__KF__.getState();
       const bomCode = btoa(String.fromCharCode(0xef,0xbb,0xbf) + atob(exported));
       document.getElementById('saveBox').value = bomCode;
       document.getElementById('btnImport').click();
       const bomRejected = document.getElementById('saveStatus').textContent === 'Geçersiz kayıt kodu.';
-      const bomPreserved = window.__KF__.getState() === stateBeforeBom &&
-        localStorage.getItem('ciftlik-v1') === persistedBeforeBom;
+      const bomPreserved = persistedBeforeBom !== null && window.__KF__.getState() === stateBeforeBom &&
+        localStorage.getItem('ciftlik-v2') === persistedBeforeBom;
 
       document.getElementById('saveBox').value = exported;
       document.getElementById('btnImport').click();
@@ -592,7 +592,7 @@ async function main() {
         document.getElementById('closeSettings').click();
       }
     })()`);
-    if (!/Otomatik kopyalanamadı/.test(copyFail.status) || copyFail.length < 20 || copyFail.start !== 0 || copyFail.end !== copyFail.length || !copyFail.focused || !copyFail.selectable || !/Otomatik kayıt başarısız/.test(copyFail.warning) || !copyFail.bothVisible) {
+    if (!/Otomatik kopyalanamadı/.test(copyFail.status) || copyFail.length < 20 || copyFail.start !== 0 || copyFail.end !== copyFail.length || !copyFail.focused || !copyFail.selectable || !/^Kayıt yazılamadı\./.test(copyFail.warning) || !copyFail.bothVisible) {
       throw new Error(`Copy fallback smoke assertion failed: ${JSON.stringify(copyFail)}`);
     }
 
@@ -631,7 +631,7 @@ async function main() {
       const afterToggle = window.__KF__.audio.getDiagnostics();
       document.getElementById('modalAmbience').click();
       document.getElementById('closeSettings').click();
-      const savedGame = JSON.parse(localStorage.getItem('ciftlik-v1') || '{}');
+      const savedGame = JSON.parse(JSON.parse(localStorage.getItem('ciftlik-v2')).save);
       const savedAudio = JSON.parse(localStorage.getItem('ciftlik-audio-v1') || '{}');
       return {
         unlocked: diagUnlocked.unlocked && diagUnlocked.contextState === "running",
@@ -740,7 +740,7 @@ async function main() {
       if(minIn.value !== '120') throw new Error('Blank input cleared reserve');
       minIn.blur();
       const waterLocked = document.getElementById('stewardWater').disabled === true;
-      const saved = JSON.parse(localStorage.getItem('ciftlik-v1') || '{}');
+      const saved = JSON.parse(JSON.parse(localStorage.getItem('ciftlik-v2')).save);
       return {
         panelVisible,
         expanded,
