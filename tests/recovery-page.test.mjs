@@ -13,10 +13,10 @@ const T0 = 1_760_000_000_000;
 const fixture = file => JSON.parse(read(path.join("tests/fixtures/saves", file)));
 const envelope = save => JSON.stringify({ kfStore: 2, legacy: null, save });
 const KEYS = ["ciftlik-v2", "ciftlik-v2-onceki", "ciftlik-v1"];
-const SECTIONS = ["main", "backup", "old"];
+const SECTIONS = ["main", "backup", "aside", "old"];
 
 /** Runs the page's own script against a storage whose writing methods throw. */
-function visit(initial = {}, { denied = false } = {}) {
+function visit(initial = {}, { denied = false, intl = Intl } = {}) {
   const html = read("kurtarma.html");
   const elements = new Map();
   for (const [tag, id] of [...html.matchAll(/<\w+[^>]*?\bid="([^"]+)"[^>]*>/g)].map(m => [m[0], m[1]])) {
@@ -34,8 +34,8 @@ function visit(initial = {}, { denied = false } = {}) {
   vm.runInNewContext(scripts[0][1], {
     document: { getElementById: el, execCommand: () => false },
     navigator: { clipboard: { writeText: text => { copied.push(text); return Promise.resolve(); } } },
-    localStorage: storage, TextEncoder, btoa, Intl
-  });
+    localStorage: storage, TextEncoder, btoa, Intl: intl
+  }, { timeout: 2000 });
   return { el, writes, reads, copied };
 }
 const decode = code => Buffer.from(code, "base64").toString("utf8");
@@ -114,4 +114,107 @@ test("recovery page: it names the same level as the game", () => {
 test("recovery page: it is published and never cached", () => {
   assert.match(read(".assetsignore"), /^!\/kurtarma\.html$/m);
   assert.match(read("_headers"), /^\/kurtarma\n {2}Cache-Control: no-cache, must-revalidate$/m);
+});
+
+const good = () => ({ ...fixture("level-10.json"), lastSeen: T0, lastPass: T0 });
+/** The game takes the code the page hands out. */
+function accepted(code) {
+  const g = loadGame({ storage: createMemoryStorage(), startTime: T0, random: createMulberry32(1) });
+  const res = g.kf.api.importSaveCode(code);
+  g.dispose();
+  return res;
+}
+
+for (const [name, damage, refused] of [
+  ["a date no calendar has", { lastSeen: 1e20 }, true],
+  ["an experience value no level curve reaches", { xp: 1e300 }, true],
+  ["a negative coin count", { coins: -1 }, true],
+  ["no coin count", { coins: undefined }, false]
+]) {
+  test(`recovery page: ${name} does not hide the other records, and every code is taken by the game`, () => {
+    const main = envelope(JSON.stringify({ ...good(), ...damage }));
+    const page = visit({
+      "ciftlik-v2": main,
+      "ciftlik-v2-onceki": envelope(JSON.stringify(good())),
+      "ciftlik-v1": JSON.stringify(good())
+    });
+    for (const id of ["main", "backup", "old"]) assert.equal(page.el(id).hidden, false, id);
+    for (const id of ["backup", "old"]) assert.equal(accepted(page.el(`${id}Code`).value).ok, true, id);
+    if (refused) {
+      assert.equal(page.el("mainCode").value, main, "handed out as it is");
+      assert.match(page.el("mainInfo").textContent, /çözülemedi/);
+    } else {
+      assert.equal(accepted(page.el("mainCode").value).ok, true);
+      assert.doesNotMatch(page.el("mainInfo").textContent, /NaN|undefined|altın/);
+    }
+    assert.deepEqual(page.writes, []);
+  });
+}
+
+test("recovery page: a record the game would refuse is handed out as it is, beside the good ones", () => {
+  for (const save of [JSON.stringify({ ...good(), coins: "abc" }), "null", "{broken"]) {
+    const raw = envelope(save);
+    const page = visit({ "ciftlik-v2": raw, "ciftlik-v1": JSON.stringify(good()) });
+    assert.equal(page.el("mainCode").value, raw, save.slice(0, 30));
+    assert.match(page.el("mainInfo").textContent, /çözülemedi/);
+    assert.equal(accepted(page.el("oldCode").value).ok, true);
+  }
+});
+
+test("recovery page: an empty record is shown as a record, and one kept beside the backup is handed out", () => {
+  const empty = visit({ "ciftlik-v2": "" });
+  assert.equal(empty.el("main").hidden, false);
+  assert.equal(empty.el("none").hidden, true);
+  for (const aside of ["{broken", "", envelope(JSON.stringify(good()))]) {
+    const page = visit({ "ciftlik-v2-onceki": JSON.stringify({ kfStore: 2, legacy: null, save: JSON.stringify(good()), aside: [aside] }) });
+    assert.equal(page.el("backup").hidden, false);
+    assert.equal(page.el("aside").hidden, false, aside.slice(0, 20));
+    if (aside.startsWith('{"kfStore"')) assert.equal(accepted(page.el("asideCode").value).ok, true);
+    else assert.equal(page.el("asideCode").value, aside);
+    assert.deepEqual(page.writes, []);
+  }
+});
+
+test("recovery page: a record that cannot be described is still handed out, and so are the rest", () => {
+  const intl = { DateTimeFormat: function () { throw new RangeError("no calendar"); } };
+  const raw = envelope(JSON.stringify(good()));
+  const page = visit({ "ciftlik-v2": raw, "ciftlik-v2-onceki": raw, "ciftlik-v1": JSON.stringify(good()) }, { intl });
+  for (const id of ["main", "backup", "old"]) {
+    assert.equal(page.el(id).hidden, false, id);
+    assert.equal(accepted(page.el(`${id}Code`).value).ok, true, id);
+  }
+});
+
+test("recovery page: every record set aside can be reached, newest first", () => {
+  const farm = envelope(JSON.stringify(good()));
+  const aside = ["{first", farm, "{third"];
+  const page = visit({ "ciftlik-v2-onceki": JSON.stringify({ kfStore: 2, legacy: null, save: JSON.stringify(good()), aside }) });
+  const next = page.el("asideNext");
+  assert.equal(next.hidden, false);
+  assert.equal(page.el("asideCode").value, "{third");
+  assert.match(next.textContent, /\(1\/3\)/);
+  next.onclick();
+  assert.equal(accepted(page.el("asideCode").value).ok, true);
+  assert.match(next.textContent, /\(2\/3\)/);
+  next.onclick();
+  assert.equal(page.el("asideCode").value, "{first");
+  page.el("asideCopy").onclick();
+  assert.deepEqual(page.copied, ["{first"]);
+  next.onclick();
+  assert.equal(page.el("asideCode").value, "{third", "back to the newest");
+  assert.deepEqual(page.writes, []);
+});
+
+test("recovery page: a slot holding only set-aside records shows them, not a farm", () => {
+  const page = visit({ "ciftlik-v2-onceki": JSON.stringify({ kfStore: 2, legacy: null, aside: ["{older", "{broken"] }) });
+  assert.equal(page.el("backup").hidden, true);
+  assert.equal(page.el("aside").hidden, false);
+  assert.equal(page.el("asideCode").value, "{broken");
+  assert.equal(page.el("none").hidden, true);
+});
+
+test("recovery page: it says its check is limited and promises no successful load", () => {
+  const html = read("kurtarma.html");
+  assert.match(html, /yalnız temel alanlarını denetler/);
+  assert.match(html, /oyuna yüklenebileceği kesin değildir/);
 });

@@ -475,3 +475,187 @@ test("the player is told that only one backup is kept and that it can be overwri
   const backup = page.slice(page.indexOf('<section id="backup"'), page.indexOf('<section id="old"'));
   assert.ok(backup.includes("Yalnız bir yedek tutulur: sonraki bir değiştirme bunun üzerine yazabilir."));
 });
+
+// The backup slot: a replacement that fails must not cost the farm already kept there.
+
+const goodFarm = () => envelope(saved({ coins: 777 }));
+const kept = storage => JSON.parse(storage.getItem(BACKUP));
+/** The main record cannot be written; every other key can. */
+function mainRefuses(initial) {
+  const storage = disk(initial);
+  storage.refuse.add(FARM_KEY);
+  return storage;
+}
+
+for (const [action, run] of [["a reset", g => reset(g)], ["a loaded code", g => g.kf.api.importSaveCode(code(saved({ coins: 5 })))]]) {
+  test(`${action} that fails leaves the farm in the backup slot, with the unreadable record beside it`, () => {
+    const storage = mainRefuses({ [FARM_KEY]: "{broken", [BACKUP]: goodFarm() });
+    const g = open(storage);
+    run(g);
+    assert.equal(storage.getItem(FARM_KEY), "{broken");
+    assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+    assert.deepEqual(kept(storage).aside, ["{broken"]);
+    assert.ok(storage.calls.every(([, key]) => key !== LEGACY_KEY));
+    storage.refuse.clear();
+    run(g);
+    assert.notEqual(storage.getItem(FARM_KEY), "{broken");
+    assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+    assert.deepEqual(kept(storage).aside, ["{broken"]);
+    g.dispose();
+  });
+}
+
+test("no write after the backup is needed to keep the farm: storage may stop working at any step", () => {
+  const storage = disk({ [FARM_KEY]: "{broken", [BACKUP]: goodFarm() });
+  const { setItem } = storage;
+  let writes = 0;
+  storage.setItem = (k, v) => { if (++writes > 1) throw new Error("gone"); setItem(k, v); };
+  const store = createFarmStore(() => storage);
+  store.readRaw();
+  assert.equal(store.writeSave(saved(), { force: true }).ok, false);
+  assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+  assert.deepEqual(kept(storage).aside, ["{broken"]);
+});
+
+test("bringing an older save over fails: the earlier backup stays and this farm is beside it", () => {
+  const { storage, g } = twoFarms();
+  storage.setItem(BACKUP, goodFarm());
+  settings(g);
+  const { setItem } = storage;
+  let writes = 0;
+  // The farm is saved first; the replacement after the backup is what fails.
+  storage.setItem = (k, v) => {
+    if (k === FARM_KEY && ++writes === 2) { const e = new Error("full"); e.name = "QuotaExceededError"; throw e; }
+    setItem(k, v);
+  };
+  g.click("btnLegacyGet");
+  assert.equal(g.reloads, 0);
+  assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+  assert.deepEqual(kept(storage).aside, [storage.getItem(FARM_KEY)]);
+});
+
+test("bringing an older save over: the replaced farm takes the slot only after the new one is on disk", () => {
+  const record = goodFarm();
+  const storage = disk({ [FARM_KEY]: envelope(saved({ coins: 4321 })), [BACKUP]: record });
+  const store = createFarmStore(() => storage);
+  store.readRaw();
+  const before = storage.getItem(FARM_KEY);
+  assert.equal(store.restore(saved({ coins: 9 }), "x").ok, true);
+  assert.deepEqual(storage.calls.map(([, key]) => key).slice(-3), [BACKUP, FARM_KEY, BACKUP]);
+  assert.equal(storage.getItem(BACKUP), before);
+});
+
+test("bringing an older save over is reported done when only the last backup write fails", () => {
+  const storage = disk({ [FARM_KEY]: envelope(saved({ coins: 4321 })), [BACKUP]: goodFarm() });
+  const store = createFarmStore(() => storage);
+  store.readRaw();
+  const before = storage.getItem(FARM_KEY);
+  const { setItem } = storage;
+  let backups = 0;
+  storage.setItem = (k, v) => { if (k === BACKUP && ++backups === 2) throw new Error("full"); setItem(k, v); };
+  assert.equal(store.restore(saved({ coins: 9 }), "x").ok, true);
+  assert.equal(JSON.parse(JSON.parse(storage.getItem(FARM_KEY)).save).coins, 9);
+  assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+  assert.deepEqual(kept(storage).aside, [before]);
+});
+
+test("a reset that is on disk is never reported as failed, even when the next write fails", () => {
+  const storage = disk({ [FARM_KEY]: envelope(saved()) });
+  const g = open(storage);
+  const { setItem } = storage;
+  let writes = 0;
+  storage.setItem = (k, v) => {
+    if (k === FARM_KEY && ++writes === 2) { const e = new Error("full"); e.name = "QuotaExceededError"; throw e; }
+    setItem(k, v);
+  };
+  reset(g);
+  assert.equal(g.farm().xp, 0);
+  assert.equal(g.S().xp, 0);
+  assert.equal(g.el("msg").textContent, `Oyun sıfırlandı. ${SAVE_FAILED}`);
+  g.dispose();
+});
+
+test("an empty record is a record, not an absent one: it is kept before it is replaced", () => {
+  for (const [initial, check] of [
+    [{ [FARM_KEY]: "" }, storage => assert.equal(storage.getItem(BACKUP), "")],
+    [{ [FARM_KEY]: "", [BACKUP]: goodFarm() }, storage => {
+      assert.deepEqual(kept(storage).aside, [""]);
+      assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+    }]
+  ]) {
+    const storage = disk(initial);
+    const store = createFarmStore(() => storage);
+    assert.equal(store.readRaw().ok, false);
+    storage.refuse.add(BACKUP);
+    assert.equal(store.writeSave(saved(), { force: true }).ok, false);
+    assert.equal(storage.getItem(FARM_KEY), "", "no copy, no replacement");
+    storage.refuse.clear();
+    assert.equal(store.writeSave(saved(), { force: true }).ok, true);
+    check(storage);
+  }
+});
+
+test("bringing an older save over an unreadable record: the farm in the slot keeps it", () => {
+  const storage = disk({ [FARM_KEY]: "{broken", [BACKUP]: goodFarm() });
+  const store = createFarmStore(() => storage);
+  store.readRaw();
+  assert.equal(store.restore(saved({ coins: 9 }), "x").ok, true);
+  assert.equal(kept(storage).save, JSON.parse(goodFarm()).save, "a record that was never loaded does not take the slot");
+  assert.deepEqual(kept(storage).aside, ["{broken"]);
+});
+
+test("bringing an older save over is refused mid-way by another writer: the slot keeps the earlier farm", () => {
+  const storage = disk({ [FARM_KEY]: envelope(saved({ coins: 4321 })), [BACKUP]: goodFarm() });
+  const store = createFarmStore(() => storage);
+  store.readRaw();
+  const before = storage.getItem(FARM_KEY);
+  const other = envelope(saved({ coins: 1 }));
+  const { setItem } = storage;
+  // The other writer arrives between the backup and the replacement.
+  storage.setItem = (k, v) => { setItem(k, v); if (k === BACKUP) setItem(FARM_KEY, other); };
+  assert.equal(store.restore(saved({ coins: 9 }), "x").conflict, true);
+  assert.equal(storage.getItem(FARM_KEY), other);
+  assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+  assert.deepEqual(kept(storage).aside, [before]);
+});
+
+// A failed write must cost neither the farm in the slot nor anything already set aside there.
+const earlier = envelope(saved({ coins: 55 }));
+const slotWithAside = () => JSON.stringify({ ...JSON.parse(goodFarm()), aside: [earlier] });
+
+for (const [action, run] of [["a reset", g => reset(g)], ["a loaded code", g => g.kf.api.importSaveCode(code(saved({ coins: 5 })))]]) {
+  test(`${action} that fails keeps what was set aside before, beside the new record`, () => {
+    const storage = mainRefuses({ [FARM_KEY]: "{broken", [BACKUP]: slotWithAside() });
+    const g = open(storage);
+    run(g);
+    run(g);
+    assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+    assert.deepEqual(kept(storage).aside, [earlier, "{broken"], "kept once each");
+    storage.refuse.clear();
+    run(g);
+    assert.notEqual(storage.getItem(FARM_KEY), "{broken");
+    assert.deepEqual(kept(storage).aside, [earlier, "{broken"]);
+    g.dispose();
+  });
+
+  test(`${action} that fails keeps a lone earlier record that is not a farm`, () => {
+    const storage = mainRefuses({ [FARM_KEY]: "{broken", [BACKUP]: "{older" });
+    const g = open(storage);
+    run(g);
+    run(g);
+    assert.deepEqual(kept(storage).aside, ["{older", "{broken"]);
+    assert.equal("save" in kept(storage), false);
+    g.dispose();
+  });
+}
+
+test("bringing an older save over that fails keeps what was set aside before", () => {
+  const storage = disk({ [FARM_KEY]: envelope(saved({ coins: 4321 })), [BACKUP]: slotWithAside() });
+  const store = createFarmStore(() => storage);
+  store.readRaw();
+  const before = storage.getItem(FARM_KEY);
+  storage.refuse.add(FARM_KEY);
+  assert.equal(store.restore(saved({ coins: 9 }), "x").ok, false);
+  assert.deepEqual(kept(storage).aside, [earlier, before]);
+  assert.equal(kept(storage).save, JSON.parse(goodFarm()).save);
+});

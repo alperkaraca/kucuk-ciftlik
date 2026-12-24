@@ -28,17 +28,17 @@ const CHANGED = "Bundan sonraki rastgele olayların sırası değişebilir.";
 const NOTICE = `Çiftliğin korundu. ${CHANGED}`;
 const UNSAVED = "Dikkat: Son ilerlemen henüz kaydedilemedi.";
 const LIMIT_TEXT = "Çiftliğindeki rastgele olayları yönetmek için yeni bir başlangıç gerekiyor.";
-const FAULT_TEXT = "Oyunda beklenmedik bir sorun oluştu. Son başarılı kaydından devam etmek için sayfayı yenile.";
+const FAULT_TEXT = "Oyunda beklenmedik bir sorun oluştu. Kaydedilmemiş ilerlemen kaybolabilir. Sayfayı yenileyince son başarılı kaydından devam edersin.";
 const json = JSON.stringify;
 const clone = v => JSON.parse(json(v));
 const farm = state => { const { rng, lastSeen, ...rest } = clone(state); return rest; };
 
 /** A page as a player gets it: no injected gameplay source. Every storage write is kept. */
-function open({ save, storage, at = T0, seed = [1, 2], clock = { ms: at }, ...options } = {}) {
+function open({ save, storage, at = T0, seed = [1, 2], clock = { ms: at }, tab, ...options } = {}) {
   storage ??= createMemoryStorage(save === undefined ? {} : { [KEY]: typeof save === "string" ? save : json(save) });
   const writes = [];
   onFarmWrite(storage, text => writes.push(JSON.parse(text)));
-  const g = loadGame({ storage, seeded: true, env: { nowMs: () => clock.ms, seedWords: () => [...seed], visualRandom: createMulberry32(3) }, ...options });
+  const g = loadGame({ storage, seeded: true, env: { nowMs: () => clock.ms, seedWords: () => [...seed], visualRandom: createMulberry32(3), tab }, ...options });
   g.writes = writes;
   g.clock = clock;
   g.S = () => g.kf.getState();
@@ -824,4 +824,72 @@ test("page rng: the halt modal stays on top of the welcome window of a farm not 
     assert.equal(g.S().welcomed, false, "Escape reached the halt modal, not the welcome window");
     assert.equal(g.shown(), true);
   });
+});
+
+// --- Handing the farm to another tab while something exists only in this one ---
+
+/** The owner lock as the page sees it. ask() is the other tab's request. */
+function owner() {
+  const tab = { released: 0, onRelease: fn => { tab.ask = fn; }, release() { tab.released++; } };
+  return tab;
+}
+
+test("handover during a recoverable fault: the kept farm is written first, on the same sequence", () => {
+  const tab = owner();
+  const g = stopped({ tab });
+  assert.equal(tab.ask().ok, true);
+  assert.equal(g.writes.length, g.count + 1);
+  assert.deepEqual(farm(g.disk()), g.before, "including what was only in memory");
+  assert.equal(g.disk().rng.epoch, 2, "no new sequence without the player's consent");
+  assert.equal(g.disk().lastSeen, T0);
+  assert.equal(g.el("tabModal").classList.contains("on"), true);
+  g.click("btnRng");
+  assert.equal(g.reloads, 0);
+  assert.equal(g.writes.length, g.count + 1, "a handed-over tab writes nothing more");
+  g.dispose();
+  using(open({ storage: g.storage }), next => {
+    assert.deepEqual(farm(next.disk()).plots, g.before.plots);
+  });
+});
+
+test("handover during a recoverable fault is refused while the kept farm cannot be written", () => {
+  const tab = owner();
+  const g = stopped({ tab });
+  g.storage._failOnSet.value = true;
+  assert.equal(tab.ask().ok, false);
+  assert.equal(tab.released, 0);
+  assert.equal(g.el("tabModal").classList.contains("on"), false);
+  assert.equal(g.el("saveStatus").textContent, SAVE_FAILED);
+  assert.equal(g.raw(), g.onDisk);
+  g.storage._failOnSet.value = false;
+  g.click("btnRng");
+  assert.equal(g.reloads, 1, "the card still works");
+  assert.deepEqual(farm(g.disk()), g.before);
+  g.dispose();
+});
+
+test("handover is refused while a loaded farm waits for consent and exists only here", () => {
+  const tab = owner();
+  using(open({ tab, seed: [5, 6] }), g => {
+    g.kf.api.save();
+    const onDisk = g.raw();
+    g.kf.api.importSaveCode(saveState.encodeSaveCode(savedAt("level-10.json", { rng: { v: 9, alg: "other", epoch: MAX_EPOCH } })));
+    assert.equal(tab.ask().ok, false);
+    assert.equal(g.el("tabModal").classList.contains("on"), false);
+    assert.equal(g.raw(), onDisk);
+    g.click("btnRng");
+    assert.equal(tab.ask().ok, true);
+    assert.equal(g.disk().xp, fixture("level-10.json").xp);
+  });
+});
+
+test("leaving the page during a recoverable fault writes the kept farm before the lock is given up", () => {
+  const tab = owner();
+  const g = stopped({ tab });
+  g.dispatchWindow("pagehide", {});
+  assert.equal(g.writes.length, g.count + 1);
+  assert.deepEqual(farm(g.disk()), g.before);
+  assert.equal(g.disk().rng.epoch, 2);
+  assert.equal(tab.released, 1);
+  g.dispose();
 });

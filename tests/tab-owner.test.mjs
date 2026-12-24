@@ -535,7 +535,7 @@ test("tab gate: a tab without the farm does not start; one click or two start it
   host.click("btnTab");
   assert.match(host.el("tabText").textContent, /durması bekleniyor/);
   refuse();
-  assert.match(host.el("tabText").textContent, /devretmedi/);
+  assert.equal(host.el("tabText").textContent, "Diğer sekme ilerlemeni kaydedemediği için devretmedi. O sekmeye dönüp ekrandaki uyarıyı izle; kaydedilmemiş ilerlemen kaybolabilir.");
   assert.equal(gated(), true, "still hidden after a refusal");
   grant(true);
   await idle();

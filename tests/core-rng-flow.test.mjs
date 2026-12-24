@@ -14,7 +14,7 @@ import { drawOf, philox, STREAM_ID } from "./helpers/philox-oracle.mjs";
 const V = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures/rng-vectors.json"), "utf8"));
 const STREAMS = Object.keys(STREAM_ID);
 const SEED = [123456789, 987654321];
-const CONTROLS = new Set(["rngHalted", "prepareRng", "reseedRng", "recoverRng"]);
+const CONTROLS = new Set(["rngHalted", "prepareRng", "reseedRng", "recoverRng", "keptFarm"]);
 const counters = (value = 0) => Object.fromEntries(STREAMS.map(name => [name, value]));
 const rngBlock = (extra = {}) => ({
   v: 1, alg: "philox4x32-10/kf1", origin: "fresh", epoch: 0, seed: [...SEED], streams: counters(), history: [], ...extra

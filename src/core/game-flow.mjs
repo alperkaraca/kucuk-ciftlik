@@ -617,6 +617,12 @@ export function createGameFlow(modules, ports) {
     return halted.recovered;
   }
 
+  // The farm kept aside by a recoverable fault, unchanged: the text from before the stuck action. Null
+  // otherwise.
+  function keptFarm() {
+    return (halted?.kind === "fault" && halted.snapshot) || null;
+  }
+
   // For a state that was just loaded, imported or reset. Call before anything draws or saves.
   function prepareRng({ rngReset, fromSave } = {}) {
     if (!seeded) return;
@@ -648,6 +654,6 @@ export function createGameFlow(modules, ports) {
   };
   return {
     ...Object.fromEntries(Object.entries(entries).map(([name, action]) => [name, guarded(action)])),
-    rngHalted, prepareRng, reseedRng, recoverRng
+    rngHalted, prepareRng, reseedRng, recoverRng, keptFarm
   };
 }

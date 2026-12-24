@@ -152,9 +152,37 @@ export function createFarmStore(storageProvider) {
     legacy = parseEnvelope(value)?.legacy ?? legacy;
   }
 
+  // The backup slot when it already holds more than one plain record: a farm (`save`), a list of
+  // records set aside (`aside`), or both.
+  function holder(slot) {
+    try {
+      const value = JSON.parse(slot);
+      return value?.kfStore === FARM_LAYOUT && (typeof value.save === "string" || Array.isArray(value.aside)) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Sets a record aside before it is replaced, in one write: two keys are never assumed to change
+  // together. Whatever the slot holds stays in it, so a replacement that then fails costs nothing,
+  // and no later write is needed to keep any of it.
+  function keep(store, setItem, raw) {
+    const slot = store.getItem(FARM_BACKUP_KEY);
+    if (slot === raw) return;
+    let next = raw;
+    if (slot !== null) {
+      const held = holder(slot) ?? { kfStore: FARM_LAYOUT, legacy: null, aside: [slot] };
+      const aside = held.aside ?? [];
+      if (aside.includes(raw)) return;
+      next = JSON.stringify({ ...held, aside: [...aside, raw] });
+    }
+    Reflect.apply(setItem, store, [FARM_BACKUP_KEY, next]);
+  }
+
   function put(store, setItem, save, digest) {
     if (changed(store)) return conflict();
-    if (unreadable && seen) Reflect.apply(setItem, store, [FARM_BACKUP_KEY, seen]);
+    // "" is a record too; only null means there is none.
+    if (unreadable && seen !== null) keep(store, setItem, seen);
     const text = JSON.stringify({ kfStore: FARM_LAYOUT, legacy: digest, save });
     Reflect.apply(setItem, store, [FARM_STORAGE_KEY, text]);
     seen = text;
@@ -230,8 +258,16 @@ export function createFarmStore(storageProvider) {
         const setItem = store.setItem;
         look(store);
         if (changed(store)) return conflict();
-        if (seen) Reflect.apply(setItem, store, [FARM_BACKUP_KEY, seen]);
-        return put(store, setItem, save, digest);
+        const replaced = seen;
+        // Only a farm that was loaded takes the slot over; anything else stays beside it.
+        const loaded = !unreadable;
+        if (replaced !== null) keep(store, setItem, replaced);
+        const done = put(store, setItem, save, digest);
+        if (done.ok && loaded && replaced !== null) {
+          // The new farm is on disk. If this write fails, both records stay as keep() left them.
+          try { Reflect.apply(setItem, store, [FARM_BACKUP_KEY, replaced]); } catch {}
+        }
+        return done;
       } catch (error) {
         return { ok: false, error };
       }

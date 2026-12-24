@@ -1146,7 +1146,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 const TAB_TEXT={
   blocked:"Aynı anda yalnız bir sekmede oynanır; böylece ilerlemen birbirinin üstüne yazılmaz.",
   waiting:"Diğer sekmenin durması bekleniyor. Uzun sürerse o sekmeye geç ya da onu kapat; bu sekme kendiliğinden devam eder.",
-  refused:"Diğer sekme ilerlemeni kaydedemediği için devretmedi. O sekmeden devam et.",
+  refused:"Diğer sekme ilerlemeni kaydedemediği için devretmedi. O sekmeye dönüp ekrandaki uyarıyı izle; kaydedilmemiş ilerlemen kaybolabilir.",
   released:"Oyuna başka bir sekmede devam ediliyor. Bu sekme artık kaydetmiyor.",
   conflict:"Kayıt bu sekmenin dışında değişti. Üstüne yazmamak için oyun durduruldu. Diğer oyun sekmelerini kapatıp sayfayı yenile.",
   lockError:"Çiftlik güvenle açılamadı. Diğer oyun sekmelerini kapatıp yeniden dene.",
@@ -1654,7 +1654,7 @@ const RNG_UNSAVED="Dikkat: Son ilerlemen henüz kaydedilemedi.";
 const RNG_TEXT={
   limit:"Çiftliğindeki rastgele olayları yönetmek için yeni bir başlangıç gerekiyor.",
   loaded:"Yüklediğin çiftlik, devam ettiğinde kaydedilecek.",
-  fault:"Oyunda beklenmedik bir sorun oluştu. Son başarılı kaydından devam etmek için sayfayı yenile."
+  fault:"Oyunda beklenmedik bir sorun oluştu. Kaydedilmemiş ilerlemen kaybolabilir. Sayfayı yenileyince son başarılı kaydından devam edersin."
 };
 function stopGameLoop(){if(loopId){clearInterval(loopId);loopId=null}}
 function startGameLoop(){if(!loopId&&!tabLost&&!flow.rngHalted())loopId=setInterval(()=>{tick();render()},300)}
@@ -1675,12 +1675,23 @@ function releaseTab(){
   if(tabLost)return {ok:true};
   // Halted during boot, a save would move lastSeen past the offline return.
   if(rngBooted){
-    const res=save({label:"Sekme devri"});
-    if(!res.ok&&!res.blocked)return {ok:false};
-    if(res.conflict)return {ok:true};
+    const kept=flow.keptFarm();
+    // Nothing kept and nothing may be written: what was done exists only here, so stay the owner.
+    if(kept===null&&rngLocked&&!storageBlocked)return {ok:false};
+    const res=kept===null?save({label:"Sekme devri"}):writeKeptFarm(kept);
+    if(res.conflict){loseTab("conflict");return {ok:true}}
+    if(!res.ok&&!res.blocked){
+      if(kept!==null)reportPersistenceError("Sekme devri",res.error);
+      return {ok:false};
+    }
   }
   loseTab("released");
   return {ok:true,raw:storage.seenRaw()};
+}
+// After a recoverable fault the farm from before the stuck action is only in memory. It is written as
+// it is, on the same sequence, so whoever opens it next is still asked before a new one starts.
+function writeKeptFarm(text){
+  return storage.writeSave(()=>text,{storageBlocked,storageLoadError});
 }
 function openRngModal(){modalCtrl.openModal("rngModal",{initialFocusId:"btnRng"})}
 function showRngModal(kind,note){
@@ -2888,7 +2899,9 @@ function performFullReset(){
   modalCtrl.closeModal("settingsModal",{restoreFocus:false});
   render();
   const saved=save({force:true,label:"Sıfırlama kaydı"});
+  // The new farm is already on disk; a failure here loses only what came after it.
   if(saved.ok)say("Oyun sıfırlandı. Yeni çiftliğine hoş geldin!");
+  else if(!saved.conflict)say("Oyun sıfırlandı. "+SAVE_FAILED);
   if(wasHalted)startGameLoop();
 }
 $("btnReset").onclick=()=>{
@@ -2975,8 +2988,13 @@ if(runtime.tab){
   runtime.tab.onRelease(releaseTab);
   // A page kept for back/forward must not keep the farm; it reloads when shown again.
   window.addEventListener("pagehide",()=>{
-    // The owner's last write. A lost tab, an unreadable or halted farm writes nothing; the fence still applies.
-    if(!tabLost&&rngBooted&&!storageBlocked&&!flow.rngHalted())save({label:"Sayfa kapanışı"});
+    // The owner's last write. A lost tab or an unreadable farm writes nothing; a halted one writes only
+    // the farm it kept aside. The fence still applies.
+    if(!tabLost&&rngBooted&&!storageBlocked){
+      const kept=flow.keptFarm();
+      if(kept!==null)writeKeptFarm(kept);
+      else if(!flow.rngHalted())save({label:"Sayfa kapanışı"});
+    }
     tabLost=true;stopGameLoop();runtime.tab.release();
   });
   window.addEventListener("pageshow",e=>{if(e.persisted)window.location.reload()});

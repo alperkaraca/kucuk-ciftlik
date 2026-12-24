@@ -44,20 +44,20 @@ A pure, import-free module. It holds Philox4x32-10 (Random123 v1.14.0, see `THIR
 | Key | Contents | Written by this release |
 |---|---|---|
 | `ciftlik-v2` | `{"kfStore":2,"legacy":<digest or null>,"save":"<save text>"}` | Always in a single `setItem` |
-| `ciftlik-v2-onceki` | The record as it was before it was replaced by an older or unreadable one | Only before such a replacement |
+| `ciftlik-v2-onceki` | A record set aside before it was replaced by an older or unreadable one, together with everything the slot already held (`aside`, a list) | Only around such a replacement |
 | `ciftlik-v1` | The save written by releases before this one | Never written, never removed |
 
 The wrapping exists only in the adapter; the core and the save schema are unchanged. Without `ciftlik-v2` a valid `ciftlik-v1` is copied across as it is. Once `ciftlik-v2` exists it is the only source: an unreadable record is left alone, the older key is not loaded in its place and nothing is written until the player imports a code or resets (the unreadable record is copied aside first; if that fails nothing changes).
 
 **A read that fails** is not the same as a missing record. If reading `ciftlik-v2` threw at boot, the record is read again before anything replaces it: while the read still fails nothing is written; a record found then is copied aside first, under the same rule as an unreadable one, and becomes what the write fence compares against; no record means there is nothing to copy. A write by another tab while the record is still unread stops this tab.
 
-**There is one backup slot.** `ciftlik-v2-onceki` holds a single record and the next replacement overwrites it, so an earlier copy is lost. For example, an unreadable record copied aside by a load is overwritten if the older release's save is brought over afterwards. Settings and `/kurtarma` tell the player.
+**There is one backup slot, and no two keys are assumed to change together.** A record is set aside in a single write before anything replaces it, and that write keeps what the slot already holds: a farm stays where it is and the record is appended to `aside`; a lone record that is not a farm moves into the list too. So a replacement that then fails, or a page that dies between writes, costs nothing, and repeating it adds nothing. Only after an older save has been brought over and is on disk does the replaced farm take the slot, dropping what was there; if that last write fails everything stays and the operation is reported as done, which it is. An empty string is a record, not a missing one. A full disk can refuse the growing slot, and then nothing is replaced. Settings and `/kurtarma` tell the player.
 
 **An older tab left open** keeps writing `ciftlik-v1`, so it cannot overwrite the farm. When that key differs from the digest in `legacy`, the player is told once per session and Settings offers both farms. Bringing the older one over saves the current farm, copies the record to `ciftlik-v2-onceki` (no copy, no replacement), writes once with the current `rng` so no counter goes back, and reloads. Keeping the current one records the new digest.
 
 **Reset** removes nothing: the new farm replaces the record in one write, and if that write fails the old farm stays on disk and on screen.
 
-**Leaving the page.** The owning tab writes once on `pagehide`, then releases the lock. A tab that lost the farm, an unreadable save or a halted game writes nothing.
+**Leaving the page and handing over.** The owning tab writes once on `pagehide`, then releases the lock. After a recoverable fault it writes the farm kept from before the stuck action, unchanged, so no new sequence starts without the player's consent: the next tab goes on from that farm on the same sequence and is asked again if it runs out; the same write comes before a handover to another tab. A handover is refused, and the lock kept, while that write fails or while the only copy of what was done is in this tab (a fault with nothing kept, a loaded farm waiting for consent). A tab that lost the farm, an unreadable save or a boot halt writes nothing.
 
 **Recovery page.** `kurtarma.html` (published as `/kurtarma`) imports no module, takes no lock and only reads. It hands out each stored farm as a code the game imports. If a release must be withdrawn, serving this page in place of `index.html` is safer than going back to an older release, which would open the older farm in `ciftlik-v1`.
 

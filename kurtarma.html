@@ -19,6 +19,7 @@
 <body>
 <h1>Küçük Çiftlik · Kayıt kurtarma</h1>
 <p>Bu sayfa hiçbir şeyi değiştirmez; kaydın bu tarayıcıda duruyor. Açık oyun sekmelerini kapat ve kayıt kodunu sakla.</p>
+<p>Bu sayfa kaydın yalnız temel alanlarını denetler; burada okunan bir kaydın oyuna yüklenebileceği kesin değildir.</p>
 <p id="denied" hidden>Tarayıcı depolamasına erişilemiyor.</p>
 <p id="none" hidden>Bu tarayıcıda kayıt bulunamadı.</p>
 <section id="main" hidden>
@@ -33,6 +34,14 @@
   <p id="backupInfo"></p>
   <textarea id="backupCode" readonly aria-label="Yedeklenen çiftliğin kayıt kodu"></textarea>
   <button id="backupCopy">Kodu kopyala</button> <span id="backupStatus" role="status"></span>
+</section>
+<section id="aside" hidden>
+  <h2>Yedeğin yanında saklanan kayıt</h2>
+  <p>Yerine başkası yazılırken yedekteki çiftliğe dokunulmadan ayrıca saklandı.</p>
+  <p id="asideInfo"></p>
+  <textarea id="asideCode" readonly aria-label="Yedeğin yanında saklanan kaydın kodu"></textarea>
+  <button id="asideCopy">Kodu kopyala</button> <span id="asideStatus" role="status"></span>
+  <p><button id="asideNext" hidden></button></p>
 </section>
 <section id="old" hidden>
   <h2>Eski sürüm kaydı</h2>
@@ -67,15 +76,23 @@ function seen(at){
   return typeof at==="number"&&isFinite(at)&&at>0
     ?" · son oyun "+new Intl.DateTimeFormat("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(at):"";
 }
+// The bounds the game's own loader puts on these fields. A record outside them is handed out as it is.
+function bounded(v){return v===undefined||(typeof v==="number"&&v>=0&&v<=1e15)}
+// Each record is handled on its own: whatever is wrong with one, the others are still handed out.
 function show(id,raw,wrapped){
   if(raw===null)return false;
-  var save=wrapped?unwrap(raw):raw,farm=save===null?null:parse(save);
-  var readable=!!farm&&typeof farm.coins==="number";
-  var box=$(id+"Code");
-  box.value=readable?encode(save):raw;
-  $(id+"Info").textContent=readable
-    ?"Seviye "+level(farm.xp)+" · "+Math.floor(farm.coins).toLocaleString("tr-TR")+" altın"+seen(farm.lastSeen)
-    :"Bu kayıt çözülemedi. Aşağıdaki metni olduğu gibi sakla.";
+  var box=$(id+"Code"),info=$(id+"Info");
+  box.value=raw;
+  info.textContent="Bu kayıt çözülemedi. Aşağıdaki metni olduğu gibi sakla.";
+  try{
+    var save=wrapped?unwrap(raw):raw,farm=save===null?null:parse(save);
+    if(farm&&(typeof farm.coins==="number"||(farm.coins===undefined&&Array.isArray(farm.plots)))
+      &&[farm.coins,farm.xp,farm.lastSeen,farm.lastPass].every(bounded)){
+      box.value=encode(save);
+      info.textContent="Seviye "+level(farm.xp)
+        +(farm.coins!==undefined?" · "+Math.floor(farm.coins).toLocaleString("tr-TR")+" altın":"")+seen(farm.lastSeen);
+    }
+  }catch(e){/* the text above, or the code, stays */}
   $(id+"Copy").onclick=function(){
     var status=$(id+"Status");
     var failed=function(){status.textContent="Kopyalanamadı; seçili metni elle kopyala."};
@@ -85,13 +102,25 @@ function show(id,raw,wrapped){
   $(id).hidden=false;
   return true;
 }
-var current,aside,older;
+var current,backup,older;
 try{
   current=localStorage.getItem("ciftlik-v2");
-  aside=localStorage.getItem("ciftlik-v2-onceki");
+  backup=localStorage.getItem("ciftlik-v2-onceki");
   older=localStorage.getItem("ciftlik-v1");
 }catch(e){$("denied").hidden=false;return}
-var found=[show("main",current,true),show("backup",aside,true),show("old",older,false)];
+// The backup slot can hold records set aside, beside the farm it kept or without one.
+var held=backup===null?null:parse(backup);
+var aside=held&&held.kfStore===2&&Array.isArray(held.aside)?held.aside.filter(function(r){return typeof r==="string"}):[];
+var farmless=aside.length>0&&typeof held.save!=="string";
+var newest=aside.length-1;
+var found=[show("main",current,true),show("backup",farmless?null:backup,true),
+  show("aside",newest<0?null:aside[newest],true),show("old",older,false)];
+if(aside.length>1){
+  var at=newest,next=$("asideNext");
+  var label=function(){next.textContent="Saklanan diğer kaydı göster ("+(aside.length-at)+"/"+aside.length+")"};
+  next.onclick=function(){at=at===0?newest:at-1;$("asideStatus").textContent="";show("aside",aside[at],true);label()};
+  label();next.hidden=false;
+}
 if(found.indexOf(true)<0)$("none").hidden=false;
 })();
 </script>
