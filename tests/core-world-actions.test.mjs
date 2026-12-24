@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as world from "../src/core/world-actions.mjs";
 import * as rules from "../src/core/rules.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, onFarmWrite } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -293,11 +293,9 @@ test("7. Live app: multiple world events in a single tick (season + animals + cr
     getItem: k => baseStorage.getItem(k),
     removeItem: k => baseStorage.removeItem(k),
     clear: () => baseStorage.clear(),
-    setItem(k, v) {
-      saveLog.push(JSON.parse(v));
-      baseStorage.setItem(k, v);
-    }
+    setItem: (k, v) => baseStorage.setItem(k, v)
   };
+  onFarmWrite(instrumentedStorage, text => saveLog.push(JSON.parse(text)));
 
   const g = loadGame({ startTime: BASE_TIME, storage: instrumentedStorage, random: () => 0.1 });
   try {

@@ -269,6 +269,8 @@ class FakeDocument {
       "welcomeModal", "closeWelcome", "okWelcome",
       "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
       "offlineModal", "closeOffline", "offBody", "okOffline",
+      "legacyBox", "legacyNow", "legacyOld", "btnLegacyGet", "btnLegacyKeep",
+      "rngCode", "btnRngCopy",
       "rngModal", "rngTitle", "rngText", "btnRng",
       "tabModal", "tabTitle", "tabText", "btnTab"
     ];
@@ -316,6 +318,35 @@ class FakeDocument {
     fns.forEach(fn => fn(ev));
   }
   execCommand() { return true; }
+}
+
+// --- The farm on disk: this release writes ciftlik-v2 and only reads what older releases wrote ---
+
+export const FARM_KEY = "ciftlik-v2";
+export const LEGACY_KEY = "ciftlik-v1";
+
+/** The save text the next visit would load: the one inside ciftlik-v2, else the older release's. */
+export function farmText(storage) {
+  const raw = storage.getItem(FARM_KEY);
+  if (raw === null) return storage.getItem(LEGACY_KEY);
+  try { return JSON.parse(raw).save ?? raw; } catch { return raw; }
+}
+
+/** True for the one write that moves an older release's save across, byte for byte. */
+export function isMigrationCopy(storage, key, value) {
+  if (key !== FARM_KEY || storage.getItem(FARM_KEY) !== null) return false;
+  const legacy = storage.getItem(LEGACY_KEY);
+  return legacy !== null && JSON.parse(value).save === legacy;
+}
+
+/** Calls `seen(saveText)` for every game save that reaches the disk. The migration copy is not one. */
+export function onFarmWrite(storage, seen) {
+  const setItem = storage.setItem.bind(storage);
+  storage.setItem = (key, value) => {
+    const copy = isMigrationCopy(storage, key, String(value));
+    setItem(key, value);
+    if (key === FARM_KEY && !copy) seen(JSON.parse(value).save);
+  };
 }
 
 export function createMemoryStorage(initial = {}, opts = {}) {

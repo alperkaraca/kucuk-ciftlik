@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KF-03D T1 · WebKit sınaması</title>
+<style>body{font:14px/1.4 system-ui;margin:8px}ol{padding-left:22px}.no{color:#b00}iframe{width:390px;height:320px;border:1px solid #999;display:block;margin:6px 0}</style>
+</head>
+<body>
+<h1 id="result">Sınama sürüyor…</h1>
+<ol id="list"></ol>
+<div id="frames"></div>
+<script>
+// Local test server only: this page ERASES the storage of the origin it runs on. The release under
+// test is at /, the older release (c201730) at /old/, both on this one origin.
+(async () => {
+  "use strict";
+  const list = document.getElementById("list"), result = document.getElementById("result");
+  if (!["127.0.0.1", "localhost"].includes(location.hostname)) { result.textContent = "Yalnız yerel test sunucusunda çalışır."; return; }
+  let passed = 0, total = 0;
+  const check = (label, ok, detail) => {
+    total++; if (ok) passed++;
+    const li = document.createElement("li");
+    li.className = ok ? "" : "no";
+    li.textContent = `${ok ? "GEÇTİ" : "KALDI"} ${label}${ok || detail === undefined ? "" : " " + JSON.stringify(detail)}`;
+    list.appendChild(li);
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (what, test) => {
+    for (let i = 0; i < 150; i++) { try { const v = test(); if (v) return v; } catch {} await sleep(100); }
+    throw new Error(what + " olmadı");
+  };
+  const frames = [];
+  const open = url => {
+    const f = document.createElement("iframe");
+    f.src = url; document.getElementById("frames").appendChild(f); frames.push(f);
+    f.win = () => f.contentWindow;
+    f.el = id => f.contentDocument.getElementById(id);
+    f.api = () => f.win().__KF__.api;
+    f.state = () => f.win().__KF__.getState();
+    // The older release has no tab card at all.
+    f.on = id => Boolean(f.el(id)?.classList.contains("on"));
+    return f;
+  };
+  const close = async f => { f.src = "about:blank"; await sleep(500); f.remove(); frames.splice(frames.indexOf(f), 1); };
+  const closeAll = async () => { while (frames.length) await close(frames[0]); };
+  const playing = f => until("açılış", () => f.win().__KF__ && !f.on("tabModal")).then(() => { if (f.on("welcomeModal")) f.el("okWelcome").click(); return f; });
+  const farm = () => JSON.parse(JSON.parse(localStorage.getItem("ciftlik-v2")).save);
+  const all = () => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]));
+  const decode = code => new TextDecoder().decode(Uint8Array.from(atob(code), c => c.charCodeAt(0)));
+
+  try {
+    localStorage.clear(); sessionStorage.clear();
+    const old = await playing(open("/old/index.html"));
+    old.state().coins = 777; old.api().save();
+    const first = await playing(open("/index.html"));
+    check("göç: eski çiftlik v2'de", farm().coins === 777, farm().coins);
+    first.state().coins = 5000; first.api().save();
+    const oldText = () => localStorage.getItem("ciftlik-v1");
+    old.state().coins = 888; old.api().save();
+    const written = oldText();
+    await sleep(500);
+    first.api().save();
+    check("eski sürümün yazması yeni çiftliği değiştirmedi", farm().coins >= 5000 && JSON.parse(written).coins === 888, farm().coins);
+    check("yeni sekme durmadı", !first.on("tabModal"));
+    check("sakin bildirim veya Ayarlar teklifi", (first.el("btnSettings").click(), !first.el("legacyBox").hidden));
+    first.el("closeSettings").click();
+    await close(old);
+
+    const second = open("/index.html");
+    await until("bekleme kartı", () => second.el("btnTab") && second.on("tabModal"));
+    check("ikinci sekme bekliyor, oyunu açmadı", !second.win().__KF__ && second.el("btnTab").textContent === "Bu sekmede oyna");
+    second.el("btnTab").click();
+    await playing(second);
+    check("devir: ilk sekme durdu", first.on("tabModal") && !first.win().__KF__.getBootInfo().activeLoop);
+    await close(first);
+    second.state().coins = 4321;
+    await close(second);
+    check("pagehide: yalnız bellekteki ilerleme yazıldı", farm().coins === 4321, farm().coins);
+
+    const bytes = all();
+    const page = open("/kurtarma");
+    await until("kurtarma", () => !page.el("main").hidden);
+    check("kurtarma sayfası çiftliği gösteriyor", /^Seviye \d+ · 4\.321 altın/.test(page.el("mainInfo").textContent), page.el("mainInfo").textContent);
+    check("kurtarma kodu v2'deki kayıtla aynı", decode(page.el("mainCode").value) === JSON.parse(localStorage.getItem("ciftlik-v2")).save);
+    check("kurtarma sayfası hiçbir baytı değiştirmedi", all() === bytes);
+    await close(page);
+
+    const again = await playing(open("/index.html"));
+    again.el("btnSettings").click();
+    again.el("btnLegacyGet").click();
+    await until("yenileme", () => again.win().__KF__ && again.win().__KF__.getState().coins === 888);
+    check("eski kayıt getirildi", farm().coins === 888, farm().coins);
+    const backup = JSON.parse(JSON.parse(localStorage.getItem("ciftlik-v2-onceki")).save);
+    check("önceki çiftlik yedekte", backup.coins === 4321, backup.coins);
+    check("v1 değişmedi", oldText() === written);
+    await closeAll();
+
+    localStorage.clear();
+    const level = await (await fetch("/fixture-level-10.json")).json();
+    const streams = { world: 0, orders: 0, harvest: 0, plant: 0, critter: 0, evolution: 2 ** 52 - 4097, quests: 0 };
+    localStorage.setItem("ciftlik-v1", JSON.stringify({ ...level, lastSeen: Date.now(), lastPass: Date.now(), inv: { ...level.inv, wheat: 3e11 },
+      rng: { v: 1, alg: "philox4x32-10/kf1", origin: "migrated", epoch: 2, seed: [11, 22], streams, history: [] } }));
+    const sale = await playing(open("/index.html"));
+    sale.api().setSellMode("all"); sale.api().sellMarket("wheat");
+    check("büyük satış takıldı ve devam teklif edildi", sale.on("rngModal") && sale.el("btnRng").textContent === "Devam et");
+    sale.el("btnRng").click();
+    await until("kurtarma sonrası açılış", () => sale.win().__KF__ && sale.state().rng.epoch === 3 && !sale.on("rngModal"));
+    check("yeni dizide açıldı, buğday yerinde", sale.state().inv.wheat >= 3e11, sale.state().inv.wheat);
+    await closeAll();
+    localStorage.clear();
+  } catch (error) {
+    check(error.message, false);
+  }
+  result.textContent = `SONUÇ: ${passed}/${total} ${passed === total ? "GEÇTİ" : "KALDI"}`;
+  document.title = result.textContent;
+  // The local server prints this; nothing else receives it.
+  try { await fetch("/report", { method: "POST", body: [result.textContent, ...[...list.children].map(li => li.textContent)].join("\n") }); } catch {}
+})();
+</script>
+</body>
+</html>

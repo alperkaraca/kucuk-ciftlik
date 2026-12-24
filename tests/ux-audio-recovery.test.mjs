@@ -356,7 +356,7 @@ test("page: the tap's event type reaches the controller, and a tab that lost the
   g.dispatchWindow("click", { isTrusted: false });
   assert.deepEqual(events, ["pointerdown", "click"]);
   await flush();
-  g.storage.setItem("ciftlik-v1", "{}"); // another tab wrote the farm
+  g.storage.setItem("ciftlik-v2", "{}"); // another tab wrote the farm
   assert.equal(g.kf.api.save().ok, false);
   assert.equal(controller.getDiagnostics().destroyed, true);
   made[0].calls.length = 0;

@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 import { loadBase } from "./helpers/core-driver.mjs";
 import { buildAll, buildManifest, manifestText, sha256, FEATURES, SAVES_DIR, GAME_COMMIT } from "./helpers/synthetic-saves.mjs";
 import * as saveState from "../src/core/save-state.mjs";
@@ -184,7 +184,7 @@ test("synthetic saves: the page boots from an rng-bearing save, keeps progress, 
       const s = g.kf.getState();
       for (const key of ["coins", "xp", "gen", "inv", "up", "plots"]) assert.deepEqual(s[key], want[key], `${id}: ${key}`);
       g.kf.api.save();
-      const saved = JSON.parse(storage.getItem(KEY));
+      const saved = JSON.parse(farmText(storage));
       const kept = KEEPS_RNG.includes(id) ? validate(rawOf(id)).state.rng : undefined;
       assert.deepEqual(saved.rng, kept, `${id}: the saved rng field`);
       assert.equal(saved.xp, want.xp, id);
@@ -199,7 +199,7 @@ test("synthetic saves: a save with an unsafe key blocks the page and is left in 
     assert.equal(status.storageBlocked, true);
     assert.ok(status.storageLoadError);
     g.kf.api.save();
-    assert.equal(storage.getItem(KEY), read("rng-unsafe-key.json"), "the refused record is protected, not overwritten");
+    assert.equal(farmText(storage), read("rng-unsafe-key.json"), "the refused record is protected, not overwritten");
   } finally { g.dispose(); }
 });
 

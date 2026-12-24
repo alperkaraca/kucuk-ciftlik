@@ -4,9 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage, createMulberry32 } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, createMulberry32, farmText, onFarmWrite, FARM_KEY } from "./helpers/game-harness.mjs";
 import * as adapter from "../src/adapters/storage-adapter.mjs";
 import * as saveState from "../src/core/save-state.mjs";
+import { STREAM_IDS } from "../src/core/rng.mjs";
 
 const KEY = saveState.SAVE_STORAGE_KEY;
 const T0 = 1_760_000_000_000;
@@ -62,18 +63,17 @@ function world(save) {
   const storage = createMemoryStorage(save === undefined ? {} : { [KEY]: JSON.stringify(save) });
   const locks = fakeLocks(), channel = hub(), clock = { ms: T0 };
   const writes = [];
-  const setItem = storage.setItem.bind(storage);
-  storage.setItem = (k, v) => { setItem(k, v); if (k === KEY) writes.push(JSON.parse(v)); };
+  onFarmWrite(storage, text => writes.push(JSON.parse(text)));
   const ports = new Map(), asking = new Set();
   // The repeat timer of a waiting tab, fired by hand.
   const every = ask => { asking.add(ask); return () => asking.delete(ask); };
   const owner = () => {
     const port = channel();
-    const tab = adapter.createTabOwner({ locks, channel: port, readDisk: () => storage.getItem(KEY), delay: soon, every });
+    const tab = adapter.createTabOwner({ locks, channel: port, readDisk: () => storage.getItem(FARM_KEY), delay: soon, every });
     ports.set(tab, port);
     return tab;
   };
-  return { storage, locks, clock, writes, owner, asking, again: () => asking.forEach(ask => ask()), port: tab => ports.get(tab), disk: () => JSON.parse(storage.getItem(KEY)), raw: () => storage.getItem(KEY) };
+  return { storage, locks, clock, writes, owner, asking, again: () => asking.forEach(ask => ask()), port: tab => ports.get(tab), disk: () => JSON.parse(farmText(storage)), raw: () => farmText(storage) };
 }
 
 function open(w, { tab, seed = [1, 2] } = {}) {
@@ -152,13 +152,22 @@ test("tab fence: a save removed or created elsewhere is also a conflict", () => 
 
 // --- Ownership ---
 
-test("tab owner: one tab claims the farm; without usable locks every tab is let through", async () => {
+test("tab owner: claim says whether the farm is held, taken, unprovable or unlockable", async () => {
   const w = world();
-  assert.equal(await w.owner().claim(), true);
-  assert.equal(await w.owner().claim(), false);
-  assert.equal(await adapter.createTabOwner({}).claim(), true);
-  assert.equal(await adapter.createTabOwner({ locks: { request: () => Promise.reject(new Error("SecurityError")) } }).claim(), true);
-  assert.equal(await adapter.createTabOwner({ locks: { request: () => { throw new Error("SecurityError"); } } }).claim(), true);
+  assert.equal(await w.owner().claim(), "held");
+  assert.equal(await w.owner().claim(), "busy");
+  assert.equal(await adapter.createTabOwner({}).claim(), "unsupported");
+  const rejects = { request: () => Promise.reject(new Error("SecurityError")) };
+  const throws = { request: () => { throw new Error("SecurityError"); } };
+  assert.equal(await adapter.createTabOwner({ locks: rejects }).claim(), "error", "a refused request is not ownership");
+  assert.equal(await adapter.createTabOwner({ locks: throws }).claim(), "error");
+});
+
+test("tab owner: a takeover whose lock request fails never reports ownership", async () => {
+  for (const request of [() => Promise.reject(new Error("SecurityError")), () => { throw new Error("SecurityError"); }]) {
+    const tab = adapter.createTabOwner({ locks: { request }, channel: hub()(), readDisk: () => "x", delay: soon, every: () => () => {} });
+    assert.equal(await tab.takeOver(), false);
+  }
 });
 
 test("tab owner: the next tab gets the farm only after the holder has stopped, and nothing is stolen", async () => {
@@ -341,7 +350,7 @@ test("tab pages: leaving the page stops its writes and frees the farm; a restore
   first.dispatchWindow("pagehide");
   await idle();
   assert.equal(w.locks.held, false);
-  assert.equal(await b.claim(), true);
+  assert.equal(await b.claim(), "held");
   const count = w.writes.length, kept = w.raw();
   tryToWrite(w, first);
   assert.equal(w.writes.length, count);
@@ -351,6 +360,55 @@ test("tab pages: leaving the page stops its writes and frees the farm; a restore
   first.dispatchWindow("pageshow", { persisted: true });
   assert.equal(first.reloads, 1);
   first.dispose();
+});
+
+test("tab pages: leaving the page first writes what is only in memory, once", async () => {
+  const w = world();
+  const a = w.owner(), b = w.owner();
+  await a.claim();
+  const first = open(w, { tab: a });
+  playRound(w, first);
+  first.S().coins += 1000;
+  w.clock.ms += 5000;
+  const count = w.writes.length, expected = progress(first.S());
+  first.dispatchWindow("pagehide");
+  assert.equal(w.writes.length, count + 1);
+  assert.deepEqual(progress(w.disk()), expected);
+  assert.equal(w.disk().lastSeen, w.clock.ms);
+  await idle();
+  assert.equal(await b.claim(), "held");
+  first.dispatchWindow("pagehide");
+  assert.equal(w.writes.length, count + 1, "a tab that left writes nothing more");
+  first.dispose();
+});
+
+test("tab pages: a page that may not write does not write on the way out either", async () => {
+  const away = { ...fixture("level-10.json"), lastSeen: T0 - 7_200_000, lastPass: T0 - 7_200_000 };
+  const spent = { v: 1, alg: "philox4x32-10/kf1", origin: "migrated", epoch: 2, seed: [11, 22], history: [],
+    streams: { ...Object.fromEntries(Object.keys(STREAM_IDS).map(name => [name, 0])), orders: LIMIT - 100 } };
+  const cases = {
+    "unreadable save": { raw: "{broken" },
+    "halted at boot": { save: { ...away, rng: spent } },
+    "halted during play": { save: fixture("level-10.json"), then: g => { g.S().rng.streams.plant = LIMIT - 10; g.click("qPlant"); } },
+    "another tab wrote": { save: fixture("level-10.json"), then: (g, w) => { g.S().coins += 1; w.storage.setItem(FARM_KEY, JSON.stringify({ kfStore: 2, legacy: null, save: "{}" })); } }
+  };
+  for (const [name, { raw, save, then }] of Object.entries(cases)) {
+    const w = world(save);
+    if (raw) w.storage.setItem(KEY, raw);
+    const a = w.owner();
+    await a.claim();
+    const g = open(w, { tab: a });
+    then?.(g, w);
+    if (name.startsWith("halted")) assert.equal(g.el("rngModal").classList.contains("on"), true, name);
+    const before = w.storage.getItem(FARM_KEY);
+    g.S().coins += 1000;
+    w.clock.ms += 5000;
+    g.dispatchWindow("pagehide");
+    assert.equal(w.storage.getItem(FARM_KEY), before, name);
+    await idle();
+    assert.equal(w.locks.held, false, `${name}: the farm is freed all the same`);
+    g.dispose();
+  }
 });
 
 // --- The fence alone: no locks, or an older release open in another tab ---
@@ -411,15 +469,20 @@ test("tab pages without locks: a save that changes during boot is not written ov
   const w = world(away);
   const other = JSON.stringify({ ...away, coins: 987654 });
   const read = w.storage.getItem.bind(w.storage);
-  let reads = 0;
-  // The first read is the boot load; the other tab writes right after it.
-  w.storage.getItem = k => { const value = read(k); if (++reads === 1) w.storage.setItem(k, other); return value; };
+  let written = false;
+  // The boot load looks for the farm first; another tab of this release creates it right after.
+  w.storage.getItem = k => {
+    const value = read(k);
+    if (k === FARM_KEY && !written) { written = true; w.storage.setItem(FARM_KEY, JSON.stringify({ kfStore: 2, legacy: null, save: other })); }
+    return value;
+  };
   const g = open(w);
   assert.equal(w.raw(), other);
   assert.equal(g.lost(), true);
   assert.equal(g.looping(), false);
   assert.equal(g.el("offlineModal").classList.contains("on"), true, "boot went on and opened its own window");
-  assert.equal(g.document.activeElement, g.el("btnTab"), "the warning keeps the keyboard");
+  // A boolean, so that a failure does not try to print two whole documents.
+  assert.ok(g.document.activeElement === g.el("btnTab"), "the warning keeps the keyboard");
   g.tickFor(600);
   tryToWrite(w, g);
   assert.equal(w.raw(), other);
@@ -457,7 +520,7 @@ test("tab gate: a tab without the farm does not start; one click or two start it
   const host = open(w);
   let started = 0, asked = 0, grant, refuse;
   const tab = {
-    claim: () => Promise.resolve(false),
+    claim: () => Promise.resolve("busy"),
     takeOver: onRefused => { asked++; refuse = onRefused; return waiting; }
   };
   const waiting = new Promise(resolve => { grant = resolve; });
@@ -474,12 +537,49 @@ test("tab gate: a tab without the farm does not start; one click or two start it
   refuse();
   assert.match(host.el("tabText").textContent, /devretmedi/);
   assert.equal(gated(), true, "still hidden after a refusal");
-  grant();
+  grant(true);
   await idle();
   assert.deepEqual([started, asked, host.lost()], [1, 2, false]);
   assert.equal(gatedAtStart, false, "the farm is visible by the time the game starts");
-  await host.window.__KF_SINGLE_TAB__({ claim: () => Promise.resolve(true) }, () => { started++; gatedAtStart = gated(); });
+  await host.window.__KF_SINGLE_TAB__({ claim: () => Promise.resolve("held") }, () => { started++; gatedAtStart = gated(); });
   assert.deepEqual([started, gatedAtStart, gated()], [2, false, false], "the owning tab is never hidden");
+  host.dispose();
+});
+
+test("tab gate: a failed lock request does not open the game, and retrying asks again", async () => {
+  const w = world();
+  const host = open(w);
+  let started = 0, claims = 0;
+  const tab = { claim: () => Promise.resolve(++claims < 3 ? "error" : "held") };
+  await host.window.__KF_SINGLE_TAB__(tab, () => { started++; });
+  assert.equal(started, 0);
+  assert.equal(host.lost(), true);
+  assert.equal(host.document.documentElement.classList.contains("tab-gate"), true);
+  assert.equal(host.el("tabText").textContent, "Çiftlik güvenle açılamadı. Diğer oyun sekmelerini kapatıp yeniden dene.");
+  assert.equal(host.el("btnTab").textContent, "Yeniden dene");
+  host.click("btnTab");
+  await idle();
+  assert.equal(started, 0);
+  host.click("btnTab");
+  await idle();
+  assert.deepEqual([started, claims, host.lost()], [1, 3, false]);
+  host.dispose();
+});
+
+test("tab gate: without Web Locks the game opens only after the player accepts, every time", async () => {
+  const w = world();
+  const host = open(w);
+  let started = 0;
+  for (let visit = 1; visit <= 2; visit++) {
+    await host.window.__KF_SINGLE_TAB__({ claim: () => Promise.resolve("unsupported") }, () => { started++; });
+    assert.equal(started, visit - 1, "not before the click");
+    assert.equal(host.el("tabText").textContent, "Bu tarayıcı ikinci sekmeyi tam engelleyemiyor. Oyunu yalnız bu sekmede açık tut.");
+    assert.equal(host.el("btnTab").textContent, "Yine de aç");
+    host.click("btnTab");
+    host.click("btnTab");
+    assert.equal(started, visit);
+    assert.equal(host.lost(), false);
+  }
   host.dispose();
 });
 

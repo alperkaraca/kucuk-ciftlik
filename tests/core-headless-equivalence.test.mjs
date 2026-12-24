@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage, createMulberry32 } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, createMulberry32, farmText } from "./helpers/game-harness.mjs";
 import { openHeadlessFarm } from "./helpers/headless-farm.mjs";
 import * as saveState from "../src/core/save-state.mjs";
 import * as rules from "../src/core/rules.mjs";
@@ -98,7 +98,7 @@ function run(start, script, { steps, reloads = [] }) {
     same(`step ${step}, ${name}`);
     if (JSON.stringify(head.state) !== before) changed.add(name);
     if (reloads.includes(step)) {
-      const stored = storage.getItem(KEY);
+      const stored = farmText(storage);
       assert.equal(head.disk ?? stored, stored, `${start[0]}: the stored record before reload ${step}`);
       page.dispose();
       // Long enough for an offline return.

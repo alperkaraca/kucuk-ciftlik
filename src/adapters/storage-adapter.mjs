@@ -4,6 +4,11 @@
 export const DEFAULT_STORAGE_KEY = "ciftlik-v1";
 export const CORRUPT_STORAGE_ERROR = "Kayıtlı veri okunamadı veya bozuk.";
 export const BLOCKED_STORAGE_ERROR = "Mevcut bozuk kayıt korunuyor.";
+// The farm lives in FARM_STORAGE_KEY. Older releases keep writing DEFAULT_STORAGE_KEY, so this one
+// only reads that key: an old tab left open can never overwrite the farm.
+export const FARM_STORAGE_KEY = "ciftlik-v2";
+export const FARM_BACKUP_KEY = "ciftlik-v2-onceki";
+const FARM_LAYOUT = 2;
 
 function resolveProvider(storageProvider) {
   const target = typeof storageProvider === "function" ? storageProvider() : storageProvider;
@@ -103,11 +108,154 @@ export function createStorageAdapter(storageProvider, key = DEFAULT_STORAGE_KEY)
   });
 }
 
+/** Tells two saves apart (FNV-1a and length). Not a checksum against tampering. */
+export function textDigest(text) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return `${text.length}:${(hash >>> 0).toString(16)}`;
+}
+
+/** The ciftlik-v2 record, or null when this release cannot read it. */
+export function parseEnvelope(raw) {
+  try {
+    const value = JSON.parse(raw);
+    return value && value.kfStore === FARM_LAYOUT && typeof value.save === "string" &&
+      (value.legacy === null || typeof value.legacy === "string") ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+// The farm on disk: one record, `{ kfStore, legacy, save }`, always replaced in a single setItem.
+// `save` is the game's own save text; `legacy` is the digest of the older release's save this farm
+// already knows about. Same write fence as createStorageAdapter, and no way to remove anything.
+export function createFarmStore(storageProvider) {
+  let seen;
+  let legacy = null;
+  // The record on disk is not one this release can read: keep a copy before replacing it.
+  let unreadable = false;
+
+  const disk = () => resolveProvider(storageProvider);
+  const changed = store => seen !== undefined && typeof store.getItem === "function" && store.getItem(FARM_STORAGE_KEY) !== seen;
+  const conflict = () => ({ ok: false, blocked: true, conflict: true });
+  const legacyText = () => disk().getItem(DEFAULT_STORAGE_KEY);
+
+  // A farm that was never read (the read threw) is read before anything replaces it. null means there
+  // is none; a read that throws again stops the write. A record found this late was never loaded
+  // here: it is copied aside before it is replaced, and the fence compares against it from now on.
+  function look(store) {
+    if (seen !== undefined) return;
+    const value = store.getItem(FARM_STORAGE_KEY);
+    seen = value;
+    if (value === null) return;
+    unreadable = true;
+    legacy = parseEnvelope(value)?.legacy ?? legacy;
+  }
+
+  function put(store, setItem, save, digest) {
+    if (changed(store)) return conflict();
+    if (unreadable && seen) Reflect.apply(setItem, store, [FARM_BACKUP_KEY, seen]);
+    const text = JSON.stringify({ kfStore: FARM_LAYOUT, legacy: digest, save });
+    Reflect.apply(setItem, store, [FARM_STORAGE_KEY, text]);
+    seen = text;
+    legacy = digest;
+    unreadable = false;
+    return { ok: true };
+  }
+
+  function write(getSave, digest = () => legacy) {
+    try {
+      const store = disk();
+      const setItem = store.setItem;
+      const save = String(typeof getSave === "function" ? getSave() : getSave);
+      look(store);
+      return put(store, setItem, save, digest());
+    } catch (error) {
+      return { ok: false, error };
+    }
+  }
+
+  // Never falls back to the older key once ciftlik-v2 exists, readable or not.
+  function readRaw() {
+    try {
+      const value = disk().getItem(FARM_STORAGE_KEY);
+      if (seen === undefined) seen = value;
+      if (value !== null) {
+        const record = parseEnvelope(value);
+        if (!record) {
+          unreadable = true;
+          return { ok: false, found: true, value: null, error: new Error("unreadable farm record") };
+        }
+        legacy = record.legacy;
+        return { ok: true, found: true, value: record.save };
+      }
+      const old = legacyText();
+      if (old === null) return { ok: true, found: false, value: null };
+      legacy = textDigest(old);
+      return { ok: true, found: true, value: old };
+    } catch (error) {
+      return { ok: false, found: false, value: null, error };
+    }
+  }
+
+  return Object.freeze({
+    key: FARM_STORAGE_KEY,
+    readRaw,
+    /** The loader could not read the save inside the record. */
+    keepUnreadable() { unreadable = true; },
+    /** Moves a loaded older save across as it is. A failure is reported by the first game save. */
+    adopt(save) { if (seen === null) write(save); },
+    writeSave(getSave, opts = {}) {
+      if (opts.storageBlocked && !opts.force) {
+        return { ok: false, blocked: true, error: new Error(opts.storageLoadError || BLOCKED_STORAGE_ERROR) };
+      }
+      // `legacy` notes an older save the player has decided against; only if this write succeeds.
+      return write(getSave, opts.legacy ? () => opts.legacy : undefined);
+    },
+    /** The older release's save, if it changed since this farm last took note of it. */
+    legacyChange() {
+      try {
+        const text = legacyText();
+        if (text === null) return null;
+        const digest = textDigest(text);
+        return digest === legacy ? null : { text, digest };
+      } catch {
+        return null;
+      }
+    },
+    /** Replaces the farm with `save`, and only after the record on disk has been copied aside. */
+    restore(save, digest) {
+      try {
+        const store = disk();
+        const setItem = store.setItem;
+        look(store);
+        if (changed(store)) return conflict();
+        if (seen) Reflect.apply(setItem, store, [FARM_BACKUP_KEY, seen]);
+        return put(store, setItem, save, digest);
+      } catch (error) {
+        return { ok: false, error };
+      }
+    },
+    /** A new farm. The older save as it stands now counts as seen, so it is not offered again. */
+    replaceSave(save) {
+      return write(save, () => {
+        const old = legacyText();
+        return old === null ? legacy : textDigest(old);
+      });
+    },
+    seenRaw: () => seen,
+    isStale() {
+      try { return changed(disk()); } catch { return false; }
+    }
+  });
+}
+
 // One writer per browser (KF-SAVE1). The holder gives up the lock only after onRelease has returned,
 // so the next tab starts after the last write. The lock is never stolen: a holder that does not
 // answer keeps it until it is closed. A suspended holder can miss a message, so a waiting tab asks
-// again until it is let in or refused. Without Web Locks every tab is let through and only the write
-// fence above protects the save.
+// again until it is let in or refused. A browser with Web Locks that refuses a request proves
+// nothing, so that tab is not let in. Without Web Locks the page asks the player first; then only the
+// write fence protects the save, which is not mutual exclusion.
 export function createTabOwner({ locks, channel, readDisk, name = DEFAULT_STORAGE_KEY,
   delay = ms => new Promise(resolve => setTimeout(resolve, ms)), attempts = 50,
   every = (ask, ms) => { const id = setInterval(ask, ms); return () => clearInterval(id); } } = {}) {
@@ -121,7 +269,7 @@ export function createTabOwner({ locks, channel, readDisk, name = DEFAULT_STORAG
   const quiet = () => { stopAsking?.(); stopAsking = null; };
 
   // Resolves true once this tab holds the lock (until release), false if it is taken, and null if
-  // the browser refuses locks altogether.
+  // the request itself failed.
   const hold = options => new Promise(resolve => {
     const granted = lock => {
       if (!lock) { resolve(false); return undefined; }
@@ -163,13 +311,22 @@ export function createTabOwner({ locks, channel, readDisk, name = DEFAULT_STORAG
 
   return Object.freeze({
     supported,
-    claim: () => supported ? hold({ ifAvailable: true }).then(held => held !== false) : Promise.resolve(true),
+    // "held" (this tab owns the farm), "busy", "error" (ownership unknown) or "unsupported".
+    claim: () => supported
+      ? hold({ ifAvailable: true }).then(held => held === null ? "error" : held ? "held" : "busy")
+      : Promise.resolve("unsupported"),
     // Waits in line for the lock and asks the holder to stop. A call after a refusal asks again.
+    // Resolves true only if the lock was granted.
     takeOver(refused) {
       onRefused = refused;
       if (!pending) {
         announced = undefined;
-        pending = hold({}).then(async () => { quiet(); await settled(); pending = null; });
+        pending = hold({}).then(async held => {
+          quiet();
+          if (held === true) await settled();
+          pending = null;
+          return held === true;
+        });
       }
       if (channel) {
         const ask = () => channel.postMessage({ type: "release" });
@@ -192,6 +349,8 @@ export function loadInitialPersistedState(adapter, saveStateApi, catalogs, param
   let loadedFromStorage = false;
 
   const readRes = adapter.readRaw();
+  // Only a farm record that was read whole, or an older save that loads, is ever written over.
+  const refuse = () => { adapter.keepUnreadable?.(); };
   if (!readRes.ok) {
     storageBlocked = true;
     storageLoadError = CORRUPT_STORAGE_ERROR;
@@ -212,6 +371,7 @@ export function loadInitialPersistedState(adapter, saveStateApi, catalogs, param
       const parsed = JSON.parse(readRes.value);
       const res = saveStateApi.validateAndMigrateSave(parsed, catalogs, params);
       if (res.ok) {
+        adapter.adopt?.(readRes.value);
         state = res.state;
         migratedFrom = res.migratedFrom;
         loadedFromStorage = true;
@@ -227,6 +387,7 @@ export function loadInitialPersistedState(adapter, saveStateApi, catalogs, param
           ...(res.rngReset && { rngReset: res.rngReset })
         };
       }
+      refuse();
       storageBlocked = true;
       storageLoadError = res.error;
       state = saveStateApi.createDefaultState(catalogs, params);
@@ -240,6 +401,7 @@ export function loadInitialPersistedState(adapter, saveStateApi, catalogs, param
         readError: null
       };
     } catch (parseError) {
+      refuse();
       storageBlocked = true;
       storageLoadError = CORRUPT_STORAGE_ERROR;
       state = saveStateApi.createDefaultState(catalogs, params);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import * as farmHud from "../src/ui/farm-hud.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASE_TIME = 1_760_000_000_000;
@@ -258,7 +258,7 @@ test("6. Live app integration: farmHud wiring, keyboard tab navigation, filter a
     assert.equal(rngCalls, rngBeforeUx);
 
     // Save schema v2 intact
-    const saved = JSON.parse(storage.getItem("ciftlik-v1"));
+    const saved = JSON.parse(farmText(storage));
     assert.equal(saved.schemaVersion, 2);
   } finally {
     g.dispose();

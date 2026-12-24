@@ -548,10 +548,10 @@ export function deriveReseedSeed(state, { reason, epoch } = {}) {
 /** A counter this close to the limit stops the game before the next action starts. */
 export const RNG_RESERVE = 4096;
 
-/** The first stream within RNG_RESERVE of the limit, or null. */
-export function streamNearLimit(rng) {
+/** The first stream within `margin` draws of the limit, or null. */
+export function streamNearLimit(rng, margin = RNG_RESERVE) {
   if (!rng) return null;
-  return STREAM_NAMES.find(name => rng.streams[name] >= COUNTER_LIMIT - RNG_RESERVE) ?? null;
+  return STREAM_NAMES.find(name => rng.streams[name] >= COUNTER_LIMIT - margin) ?? null;
 }
 
 // A new sequence after a break: all counters at zero and one more history entry, newest first.

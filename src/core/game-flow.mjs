@@ -3,16 +3,16 @@
 // Math.random() or timers: time, randomness, state and presentation all come through ports.
 import { applyActionChanges } from "./apply-changes.mjs";
 import {
-  RngExhaustedError, STREAM_IDS, createStreamPorts, prepareRngState, reseedExhausted,
+  RngExhaustedError, STREAM_IDS, createRngState, createStreamPorts, prepareRngState, reseedExhausted,
   startSequenceAfterReset, streamNearLimit
 } from "./rng.mjs";
 
-export { createStreamPorts };
+export { createRngState, createStreamPorts };
 
 // Port contract: `emit(type, data)` runs synchronously at the exact point the effect belongs.
 // Handlers may read state but must not change it, read the clock, draw gameplay RNG or call back
 // into the flow. Errors are not caught: a failing step leaves the chain exactly where it stopped.
-// The one exception is RngExhaustedError in seeded mode (see `guarded`).
+// The one exception is RngExhaustedError in seeded mode (see `guarded` and `recoverRng`).
 //
 // `random` is either one function (compatibility mode: every draw comes from it, nothing else
 // changes) or one function per stream of state.rng (seeded mode, KF-03D.3). Only seeded mode asks
@@ -20,7 +20,7 @@ export { createStreamPorts };
 export function createGameFlow(modules, ports) {
   const { rules, actions, economyActions, progressionActions, saveState, worldActions, schedulerActions } = modules;
   // getState/getCatalogs are asked on every use: import and reset replace the state object.
-  const { getState, getCatalogs, onCatalogGrowth, now, random, emit, commit, persist } = ports;
+  const { getState, getCatalogs, onCatalogGrowth, now, random, emit } = ports;
   const { seedWords, onRngHalt } = ports;
   const seeded = typeof random !== "function";
   const draw = seeded ? random : Object.fromEntries(Object.keys(STREAM_IDS).map(name => [name, random]));
@@ -28,6 +28,16 @@ export function createGameFlow(modules, ports) {
     buildGeneratedCatalogEntry: saveState.buildGeneratedCatalogEntry,
     onCatalogGrowth
   };
+
+  // This close to a stream's limit the farm is kept aside in memory as it was at the last point where
+  // it was whole: before the action and before each of its saves. Play never gets here.
+  const SNAPSHOT_MARGIN = 2 ** 32;
+  let snapshot = null;
+  function keepAside() {
+    if (snapshot !== null) snapshot = saveState.serializeSaveState(getState());
+  }
+  function commit() { keepAside(); ports.commit(); }
+  function persist(...args) { keepAside(); ports.persist(...args); }
 
   function apply(changes) {
     applyActionChanges(getState(), getCatalogs(), changes, applyDeps);
@@ -552,7 +562,7 @@ export function createGameFlow(modules, ports) {
 
   // --- Seeded randomness: entry guard and halt (KF-03D.3, plan §4.4) ---
   // Internal calls go straight to the functions above; only calls from outside are guarded.
-  let halted = null; // { kind: "limit" | "fault" | "consent", stream?, rngReset? }
+  let halted = null; // { kind: "limit" | "fault" | "consent", stream?, rngReset?, snapshot?, recovered? }
 
   function halt(info) {
     halted = info;
@@ -561,7 +571,7 @@ export function createGameFlow(modules, ports) {
 
   // Layer 1 and 2: no action starts while a stream is within RNG_RESERVE of its limit, so none can
   // be left half done. Layer 3: should one run out anyway, stop and report; the page must not save
-  // the half-done state.
+  // the half-done state, only the farm that was kept aside.
   function guarded(action) {
     if (!seeded) return action;
     const refused = () => ({ ok: false, code: "RNG_HALTED" });
@@ -572,11 +582,12 @@ export function createGameFlow(modules, ports) {
         halt({ kind: "limit", stream });
         return refused();
       }
+      snapshot = streamNearLimit(getState().rng, SNAPSHOT_MARGIN) ? saveState.serializeSaveState(getState()) : null;
       try {
         return action(...args);
       } catch (error) {
         if (!(error instanceof RngExhaustedError)) throw error;
-        halt({ kind: "fault", stream: error.stream });
+        halt({ kind: "fault", stream: error.stream, snapshot });
         return refused();
       }
     };
@@ -590,7 +601,20 @@ export function createGameFlow(modules, ports) {
   }
   // These three are the controls of the guard itself and are not wrapped by it.
   function rngHalted() {
-    return halted ? { kind: halted.kind, stream: halted.stream ?? null } : null;
+    if (!halted) return null;
+    return { kind: halted.kind, stream: halted.stream ?? null, ...(halted.snapshot && { recoverable: true }) };
+  }
+
+  // After a fault: the farm that was kept aside, on a new sequence, as save text. The running state is
+  // not touched, and the same text is returned until the halt is cleared. Null without a kept farm.
+  function recoverRng() {
+    if (halted?.kind !== "fault" || !halted.snapshot) return null;
+    if (!halted.recovered) {
+      const farm = JSON.parse(halted.snapshot);
+      reseedExhausted(farm, rngPorts);
+      halted.recovered = saveState.serializeSaveState(farm);
+    }
+    return halted.recovered;
   }
 
   // For a state that was just loaded, imported or reset. Call before anything draws or saves.
@@ -624,6 +648,6 @@ export function createGameFlow(modules, ports) {
   };
   return {
     ...Object.fromEntries(Object.entries(entries).map(([name, action]) => [name, guarded(action)])),
-    rngHalted, prepareRng, reseedRng
+    rngHalted, prepareRng, reseedRng, recoverRng
   };
 }

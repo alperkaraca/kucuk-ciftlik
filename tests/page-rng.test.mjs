@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage, createMulberry32 } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, createMulberry32, farmText, onFarmWrite } from "./helpers/game-harness.mjs";
 import { drawOf } from "./helpers/philox-oracle.mjs";
 import * as saveState from "../src/core/save-state.mjs";
 import * as gameFlow from "../src/core/game-flow.mjs";
@@ -37,8 +37,7 @@ const farm = state => { const { rng, lastSeen, ...rest } = clone(state); return 
 function open({ save, storage, at = T0, seed = [1, 2], clock = { ms: at }, ...options } = {}) {
   storage ??= createMemoryStorage(save === undefined ? {} : { [KEY]: typeof save === "string" ? save : json(save) });
   const writes = [];
-  const setItem = storage.setItem.bind(storage);
-  storage.setItem = (k, v) => { setItem(k, v); if (k === KEY) writes.push(JSON.parse(v)); };
+  onFarmWrite(storage, text => writes.push(JSON.parse(text)));
   const g = loadGame({ storage, seeded: true, env: { nowMs: () => clock.ms, seedWords: () => [...seed], visualRandom: createMulberry32(3) }, ...options });
   g.writes = writes;
   g.clock = clock;
@@ -46,8 +45,8 @@ function open({ save, storage, at = T0, seed = [1, 2], clock = { ms: at }, ...op
   g.el = id => g.document.getElementById(id);
   g.shown = () => g.el("rngModal").classList.contains("on");
   g.looping = () => g.kf.getBootInfo().activeLoop;
-  g.disk = () => JSON.parse(storage.getItem(KEY));
-  g.raw = () => storage.getItem(KEY);
+  g.disk = () => JSON.parse(farmText(storage));
+  g.raw = () => farmText(storage);
   g.click = id => g.el(id).onclick({ target: g.el(id) });
   return g;
 }
@@ -125,7 +124,7 @@ test("page rng: compatibility mode creates no rng field", () => {
   try {
     g.kf.api.tick();
     g.kf.api.save();
-    assert.equal("rng" in JSON.parse(g.storage.getItem(KEY)), false);
+    assert.equal("rng" in JSON.parse(farmText(g.storage)), false);
   } finally { g.dispose(); }
 });
 
@@ -340,6 +339,33 @@ test("page rng G11: an import at the last epoch is not saved before consent", ()
 const spent = (stream = "world", extra = {}) =>
   block({ epoch: 2, origin: "migrated", streams: { ...counters(), [stream]: LIMIT - 100 }, ...extra });
 
+test("page rng: while a boot halt is unresolved nothing is written, and the time away is paid in full", () => {
+  // Passive income and a hen, so that two hours away are worth something.
+  const earning = { up: { ...fixture("steward-farm.json").up, fund: 1 }, hen: { own: true, eggs: 0, last: T0 - 7_200_000 } };
+  const away = extra => savedAt("steward-farm.json", { ...earning, rng: spent("orders", extra) }, T0 - 7_200_000);
+  const unseen = [{ epoch: 2, reason: "corrupt", alg: "philox4x32-10/kf1", at: T0 - 7_200_000, ack: false }];
+  const paid = history => {
+    const stored = away({ history });
+    const storage = createMemoryStorage({ [KEY]: json(stored) });
+    return using(open({ storage }), g => {
+      assert.equal(g.shown(), true);
+      g.kf.api.switchTab("shop");
+      g.click("btnMute");
+      assert.equal(g.kf.api.save().ok, false);
+      assert.equal(g.raw(), json(stored), "nothing written while halted");
+      assert.doesNotMatch(g.el("msg").textContent + g.el("saveStatus").textContent, /değişebilir|kaydedilemedi/,
+        "the notice waits for the halt to be resolved");
+      g.click("btnRng");
+      assert.equal(g.el("offlineModal").classList.contains("on"), true, "the time away is still reported");
+      assert.equal(g.disk().lastSeen, T0);
+      return g.S().coins;
+    });
+  };
+  const control = paid([]);
+  assert.ok(control > fixture("steward-farm.json").coins);
+  assert.equal(paid(unseen), control);
+});
+
 test("page rng: an exhausted save halts at boot without writing, and every reload halts again", () => {
   const stored = savedAt("level-10.json", { rng: spent("orders") }, T0 - 7_200_000);
   const storage = createMemoryStorage({ [KEY]: json(stored) });
@@ -495,6 +521,131 @@ test("page rng: after a mid-action failure nothing is written and the page asks 
   });
 });
 
+// --- Recovery from a stream that runs out inside an action (KF-03D T1) ---
+
+const SAVE_FAILED = "Kayıt yazılamadı. Son başarılı kaydın korunuyor. Yer açıp yeniden dene; kaydedilmemiş ilerlemeni kaybetmemek için sayfayı kapatma.";
+// No injection: one huge sale crosses so many levels that evolution draws more than RNG_RESERVE.
+const hoard = () => savedAt("level-10.json", {
+  rng: block({ epoch: 2, origin: "migrated", streams: { ...counters(), evolution: LIMIT - 4097 } }),
+  inv: { ...fixture("level-10.json").inv, wheat: 3e11 }
+});
+const decoded = code => JSON.parse(Buffer.from(code, "base64").toString("utf8"));
+
+/** A page stopped by that sale, with one completed action that never reached the disk. */
+function stopped(extra) {
+  const storage = createMemoryStorage({ [KEY]: json(hoard()) });
+  const clock = { ms: T0 };
+  const g = open({ storage, clock, ...extra });
+  g.storage = storage;
+  g.reloads = 0;
+  g.window.location = { reload: () => { g.reloads++; } };
+  g.kf.api.setSellMode("all");
+  storage._failOnSet.value = true;
+  g.click("qPlant");
+  g.before = farm(g.S());
+  storage._failOnSet.value = false;
+  g.onDisk = g.raw();
+  g.count = g.writes.length;
+  clock.ms += 5000;
+  g.kf.api.sellMarket("wheat");
+  return g;
+}
+
+test("page rng recovery: the stuck sale is dropped, everything before it is kept, on a new sequence", () => {
+  const g = stopped();
+  assert.equal(g.shown(), true);
+  assert.equal(g.looping(), false);
+  assert.equal(g.el("rngText").textContent, LIMIT_TEXT);
+  assert.equal(g.el("btnRng").textContent, "Devam et");
+  assert.equal(g.kf.api.save().ok, false);
+  assert.equal(g.raw(), g.onDisk, "the half-done sale never reaches the disk");
+
+  g.click("btnRng");
+  assert.equal(g.reloads, 1);
+  assert.equal(g.writes.length, g.count + 1);
+  const disk = g.disk();
+  assert.deepEqual(farm(disk), g.before, "including what was only in memory");
+  assert.equal(disk.lastSeen, T0, "lastSeen is not moved");
+  assert.equal(disk.rng.epoch, 3);
+  assert.equal(disk.rng.history[0].reason, "exhausted");
+  assert.deepEqual(disk.rng.streams, counters());
+  g.click("btnRng");
+  g.kf.api.tick();
+  g.dispatchWindow("pagehide", {});
+  assert.equal(g.reloads, 1, "a second click does nothing");
+  assert.equal(g.writes.length, g.count + 1);
+
+  const same = stopped();
+  same.click("btnRng");
+  assert.deepEqual(same.disk().rng.seed, disk.rng.seed, "the same farm gives the same sequence");
+  same.dispose();
+
+  g.dispose();
+  using(open({ storage: g.storage }), again => {
+    assert.equal(again.shown(), false);
+    assert.equal(again.el("saveStatus").textContent, NOTICE);
+    again.kf.api.sellMarket("wheat");
+    assert.equal(again.shown(), false);
+    assert.equal(again.S().inv.wheat, 0, "the same sale now goes through");
+  });
+});
+
+test("page rng recovery: a recovery that cannot be written stays, hands out its code and retries it", () => {
+  const g = stopped();
+  g.storage._failOnSet.value = true;
+  g.click("btnRng");
+  assert.equal(g.reloads, 0);
+  assert.equal(g.shown(), true);
+  assert.equal(g.el("rngText").textContent, SAVE_FAILED);
+  assert.equal(g.el("btnRng").textContent, "Yeniden dene");
+  assert.equal(g.el("rngCode").hidden, false);
+  assert.equal(g.el("btnRngCopy").hidden, false);
+  const code = g.el("rngCode").value;
+  assert.deepEqual(farm(decoded(code)), g.before);
+  using(open(), other => assert.equal(other.kf.api.importSaveCode(code).ok, true, "the game takes the code"));
+  g.clock.ms += 60_000;
+  g.click("btnRng");
+  assert.equal(g.el("rngCode").value, code);
+  assert.equal(g.raw(), g.onDisk);
+  g.storage._failOnSet.value = false;
+  g.click("btnRng");
+  assert.equal(g.reloads, 1);
+  assert.equal(g.raw(), Buffer.from(code, "base64").toString("utf8"), "the same bytes");
+  g.dispose();
+});
+
+test("page rng recovery: what a tick had already saved is not taken back", () => {
+  let armed = false, mark = 0, g;
+  const failing = {
+    ...gameFlow,
+    createStreamPorts(getRng) {
+      const ports = gameFlow.createStreamPorts(getRng);
+      return { ...ports, world: () => {
+        if (armed && g.writes.length > mark) throw new RngExhaustedError("world", LIMIT);
+        return ports.world();
+      } };
+    }
+  };
+  const stored = savedAt("level-10.json", {
+    rng: block({ streams: { ...counters(), world: LIMIT - 100_000 } }), seasonUntil: T0 + 1000, nextEv: T0 + 1000
+  });
+  g = open({ save: stored, gameFlow: failing });
+  g.window.location = { reload() {} };
+  const season = g.S().season;
+  g.clock.ms += 2000;
+  mark = g.writes.length;
+  armed = true;
+  g.kf.api.tick();
+  assert.equal(g.shown(), true);
+  assert.equal(g.disk().season, (season + 1) % 4);
+  const coins = g.disk().coins;
+  g.click("btnRng");
+  assert.equal(g.disk().season, (season + 1) % 4);
+  assert.equal(g.disk().coins, coins);
+  assert.equal(g.disk().rng.epoch, 1);
+  g.dispose();
+});
+
 // --- The one-time notice ---
 
 test("page rng notice: once, kept in the settings line, gone after a reload", () => {
@@ -566,13 +717,28 @@ test("page rng: unreadable storage is never written, and nothing is announced", 
   } finally { g.dispose(); }
 });
 
-test("page rng: a reset that cannot remove the old record still overwrites it with a new sequence", () => {
+test("page rng: a reset writes the new sequence in one write and removes nothing", () => {
   const storage = createMemoryStorage({ [KEY]: json(savedAt("level-10.json")) }, { failOnRemove: true });
   using(open({ storage, seed: [5, 6] }), g => {
+    const writes = g.writes.length;
     g.kf.api.performFullReset();
     assert.deepEqual(g.disk().rng.seed, [5, 6]);
     assert.equal(g.disk().xp, 0);
-    assert.match(g.el("msg").textContent, /Kayıt silme/);
+    assert.equal(g.writes.length - writes, 2, "the new farm, then the ordinary save after the screen is rebuilt");
+    assert.deepEqual(g.writes[writes].rng.seed, [5, 6]);
+    assert.equal(g.writes[writes].xp, 0);
+  });
+});
+
+test("page rng: a reset that cannot be written keeps the farm and its sequence", () => {
+  const storage = createMemoryStorage({ [KEY]: json(savedAt("level-10.json")) });
+  using(open({ storage, seed: [5, 6] }), g => {
+    const before = { seed: [...g.S().rng.seed], xp: g.S().xp, disk: g.raw() };
+    storage._failOnSet.value = true;
+    g.kf.api.performFullReset();
+    assert.deepEqual(g.S().rng.seed, before.seed);
+    assert.equal(g.S().xp, before.xp);
+    assert.equal(g.raw(), before.disk);
   });
 });
 

@@ -1,7 +1,7 @@
 // KF-03C.2: the page around the tick and the offline return, including storage that refuses writes.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const KEY = "ciftlik-v1";
 const NOW = 1_760_000_000_000;
@@ -21,7 +21,7 @@ test("offline return: the save happens before the summary window opens", () => {
   const g = loadGame({ startTime: NOW, storage });
   assert.equal(g.kf.getStorageStatus().storageBlocked, false);
   assert.ok(g.kf.getState().hen.eggs > 0);
-  assert.equal(JSON.parse(storage.getItem(KEY)).hen.eggs, g.kf.getState().hen.eggs);
+  assert.equal(JSON.parse(farmText(storage)).hen.eggs, g.kf.getState().hen.eggs);
   assert.ok(el(g, "offlineModal").classList.contains("on"));
   assert.match(el(g, "offBody").innerHTML, /yumurta bıraktı/);
   g.dispose();
@@ -30,7 +30,7 @@ test("offline return: the save happens before the summary window opens", () => {
 test("offline return: refused storage still shows the summary and keeps the old save", () => {
   const storage = createMemoryStorage({ [KEY]: offlineSave() }, { failOnSet: true });
   const g = loadGame({ startTime: NOW, storage });
-  assert.equal(storage.getItem(KEY), offlineSave());
+  assert.equal(farmText(storage), offlineSave());
   assert.ok(g.kf.getState().hen.eggs > 0);
   assert.ok(el(g, "offlineModal").classList.contains("on"));
   assert.ok(g.kf.getStorageStatus().lastSaveError);
@@ -41,18 +41,18 @@ test("tick: refused storage does not stop the tick, and the next good save catch
   const storage = createMemoryStorage();
   const g = loadGame({ startTime: NOW, storage });
   const S = () => g.kf.getState();
-  const written = storage.getItem(KEY);
+  const written = farmText(storage);
   Object.assign(S(), { seasonUntil: g.now, nextBulk: g.now, next: g.now });
   const season = S().season;
   storage._failOnSet.value = true;
   g.kf.api.tick();
   assert.notEqual(S().season, season);
   assert.ok(S().nextBulk > g.now && S().next > g.now);
-  assert.equal(storage.getItem(KEY), written);
+  assert.equal(farmText(storage), written);
   assert.ok(g.kf.getStorageStatus().lastSaveError);
   storage._failOnSet.value = false;
   S().next = g.now;
   g.kf.api.tick();
-  assert.equal(JSON.parse(storage.getItem(KEY)).season, S().season);
+  assert.equal(JSON.parse(farmText(storage)).season, S().season);
   g.dispose();
 });

@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { loadGame, createMemoryStorage, createMulberry32 } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, createMulberry32, farmText } from "./helpers/game-harness.mjs";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures", "golden-trace.json");
 const START = 1_760_000_000_000;
@@ -45,7 +45,7 @@ function createRun({ seed, initialSave, coverage }) {
     steps.push({
       label,
       state: sha(JSON.stringify(S())),
-      saved: sha(String(storage.getItem("ciftlik-v1"))),
+      saved: sha(String(farmText(storage))),
       message: sha(el("msg").textContent),
       sequence: sha(sequence),
       reads: sequence.split("T").length - 1,

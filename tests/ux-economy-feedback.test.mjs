@@ -242,7 +242,7 @@ test("9. Kayıt hatası başarı mesajının üzerine yazılır, görünen uyar�
       get: () => text,
       set: value => { text = value; writes.push(value); }
     });
-    const warnings = () => writes.filter(w => w.startsWith("⚠️"));
+    const warnings = () => writes.filter(w => w.startsWith("Kayıt yazılamadı."));
 
     storage._failOnSet.value = true;
     S.inv.wheat = 3;
@@ -252,7 +252,7 @@ test("9. Kayıt hatası başarı mesajının üzerine yazılır, görünen uyar�
     for (let i = 0; i < 2; i++) {
       writes = [];
       g.kf.api.sellMarket("wheat");
-      assert.match(msg.textContent, /^⚠️ Otomatik kayıt başarısız/);
+      assert.match(msg.textContent, /^Kayıt yazılamadı\. Son başarılı kaydın korunuyor\./);
       assert.equal(warnings().length, 1);
       assert.ok(writes.some(w => w.includes("satıldı")));
     }
@@ -275,7 +275,7 @@ test("10. Otomatik kayıt uyarısı elle kopyalama talimatını gizlemez", () =>
   const storage = createMemoryStorage();
   return withGame({ storage }, async g => {
     const ui = exportSetup(g, { writeText: rejected, exec: () => false });
-    const warning = /Otomatik kayıt başarısız/;
+    const warning = /Kayıt yazılamadı\./;
     storage._failOnSet.value = true;
 
     // Önce talimat, sonra uyarı.

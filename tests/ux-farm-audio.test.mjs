@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as farmMusic from "../src/ui/farm-music.mjs";
 import * as farmAudio from "../src/ui/farm-audio.mjs";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 
 const BASE_TIME = 1_760_000_000_000;
 
@@ -217,7 +217,7 @@ test("2. Independent music, SFX, and ambience controls + separate ciftlik-audio-
   // Disable ambience independently -> saved in ciftlik-audio-v1 only, never ciftlik-v1
   ctrl.setAmbienceEnabled(false);
   assert.equal(ctrl.getDiagnostics().ambienceTimerActive, false);
-  assert.equal(mem.getItem("ciftlik-v1"), null);
+  assert.equal(farmText(mem), null);
   const storedAudio = JSON.parse(mem.getItem("ciftlik-audio-v1"));
   assert.equal(storedAudio.ambienceOn, false);
 
@@ -486,7 +486,7 @@ test("9. Live application integration: save import, full reset, settings sliders
     assert.equal(g.document.getElementById("modalMute").textContent, "Kapalı");
 
     // Game save ciftlik-v1 must stay schemaVersion 2 with zero audio-slider keys
-    const savedGame = JSON.parse(storage.getItem("ciftlik-v1"));
+    const savedGame = JSON.parse(farmText(storage));
     assert.equal(savedGame.schemaVersion, 2);
     assert.equal(savedGame.musicVol, undefined);
     assert.equal(savedGame.ambienceOn, undefined);

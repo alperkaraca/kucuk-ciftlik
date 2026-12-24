@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadGame, createMemoryStorage } from "./helpers/game-harness.mjs";
+import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.mjs";
 import { loadBase } from "./helpers/core-driver.mjs";
 import { SAVES_DIR } from "./helpers/synthetic-saves.mjs";
 import * as saveState from "../src/core/save-state.mjs";
@@ -376,7 +376,7 @@ test("save rng: the page keeps a valid block across play and reload without draw
     try {
       assert.equal(g.kf.getStorageStatus().storageBlocked, false);
       play(g);
-      assert.deepEqual(JSON.parse(storage.getItem(KEY)).rng, VALID, `visit ${visit}`);
+      assert.deepEqual(JSON.parse(farmText(storage)).rng, VALID, `visit ${visit}`);
     } finally { g.dispose(); }
   }
 });
@@ -388,7 +388,7 @@ test("save rng: the page loads a farm with a broken block, and a reset or a new 
     assert.equal(g.kf.getStorageStatus().storageBlocked, false);
     assert.equal(g.kf.getState().xp, BASE.xp);
     play(g);
-    assert.equal("rng" in JSON.parse(storage.getItem(KEY)), false);
+    assert.equal("rng" in JSON.parse(farmText(storage)), false);
 
     const imported = g.kf.api.importSaveCode(saveState.encodeSaveCode(withRng(VALID)));
     assert.equal(imported.ok, true, imported.error);
