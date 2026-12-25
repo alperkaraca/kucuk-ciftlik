@@ -98,13 +98,24 @@ const setName = i => `set${i}`;
 test("goals card: three read-only rows from existing prices and thresholds", () => {
   const deepFreeze = o => (Object.values(o).forEach(v => v && typeof v === "object" && deepFreeze(v)), Object.freeze(o));
   const state = deepFreeze({ ...farm(10, { coins: 300, plots: plots(10, null, 16) }), up: { fund: 0, fert: 5 } });
-  assert.deepEqual(nextGoals(state, { upgrades: UPGRADES, setName }), [
-    { horizon: "Yakın", title: "11. tarla", detail: "456 🪙 · 156 🪙 eksik" },
-    { horizon: "Orta", title: "Sv 11: yeni mahsul keşfi", detail: `${(rules.levelThreshold(11) - rules.levelThreshold(10)).toLocaleString("tr-TR")} XP kaldı` },
-    { horizon: "Uzak", title: "2. set: set1", detail: "6 tarla kaldı · 9.749 🪙 eksik" }
+  const goals = nextGoals(state, { upgrades: UPGRADES, setName });
+  assert.deepEqual(goals.map(g => [g.horizon, g.title, g.tab]), [
+    ["Yakın", "11. tarlayı aç", undefined],
+    ["Orta", "Sv 11 için XP kazan", "market"],
+    ["Uzak", "set1 arazisine geç (2. set)", "shop"]
   ]);
-  const done = { ...state, coins: 1e9, plots: plots(16, null, 16), up: { fund: 5, fert: 5 } };
-  assert.deepEqual(nextGoals(done, { upgrades: UPGRADES, setName }).map(g => g.detail.includes("eksik")), [false, false]);
+  const xp = (rules.levelThreshold(11) - rules.levelThreshold(10)).toLocaleString("tr-TR");
+  assert.deepEqual(goals.map(g => g.how), [
+    "Tarlada kilitli kareye dokun · 456 🪙 (156 🪙 eksik)",
+    `Pazarda ürün sat veya Atölye’de üret · ${xp} XP kaldı`,
+    "Önce tarlada 6 tarla daha aç, sonra Dükkân › Arazi Seti › Yeni set · 9.749 🪙 daha biriktir"
+  ]);
+  assert.ok(goals.every(g => g.why));
+  const done = { ...state, coins: 1e9, plots: plots(16, null, 16), up: { fund: 5, fert: 0 } };
+  const [upgrade, , land] = nextGoals(done, { upgrades: { ...UPGRADES, fert: { ...UPGRADES.fert, d: "Ekinler daha hızlı büyür" } }, setName });
+  assert.deepEqual([upgrade.title, upgrade.how, upgrade.why, upgrade.tab],
+    ["Gübre yükseltmesini al (1/5)", "Dükkân › Dükkân Yükseltmeleri · 200 🪙 (hazır)", "Ekinler daha hızlı büyür.", "shop"]);
+  assert.equal(land.how, "Dükkân › Arazi Seti › Yeni set · altının yeterli");
 });
 
 test("page: the card waits for five harvests, adds no save field and changes nothing else", () => {
@@ -121,6 +132,7 @@ test("page: the card waits for five harvests, adds no save field and changes not
   assert.equal(shown.before, "none");
   assert.equal(shown.after, "");
   assert.equal(shown.html.match(/class="card"/g).length, 3);
+  assert.match(shown.html, /data-go="market">Pazara git/);
   const without = play({ farmGoals: { nextGoals: () => [] } });
   assert.equal(shown.state, without.state);
   assert.ok(!Object.keys(shown.g.kf.getState()).some(k => /goal/i.test(k)));

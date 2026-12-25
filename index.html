@@ -338,6 +338,7 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
 #goalsBox summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
 #goalsBox summary::before{content:"▸"}
 #goalsBox[open] summary::before{content:"▾"}
+.goal-go{min-height:44px;margin-top:6px}
 .tut-steps{display:grid;gap:8px;margin:10px 0 14px}
 .tut-step{display:flex;align-items:flex-start;gap:10px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 10px;font-size:.88rem;line-height:1.35}
 .tut-step .te{font-size:1.55rem;line-height:1;flex-shrink:0}
@@ -2220,10 +2221,14 @@ let goalSig=null;
 // Read-only; shown once the beginner tips are over.
 function renderGoals(){
   const show=S.stats.harvested>=farmGuide.GUIDE_AUTO_HARVEST_LIMIT;
-  const html=show?farmGoals.nextGoals(S,{upgrades:UP,setName:s=>setInfo(s).n}).map(g=>`<div class="card"><div class="info"><small>${escHtml(g.horizon)}</small><br><b>${escHtml(g.title)}</b><br><small>${escHtml(g.detail)}</small></div></div>`).join(""):"";
+  const html=show?farmGoals.nextGoals(S,{upgrades:UP,setName:s=>setInfo(s).n}).map(g=>`<div class="card"><div class="info"><small>${escHtml(g.horizon)} · </small><b>${escHtml(g.title)}</b><br><small>${escHtml(g.how)}</small><br><small>${escHtml(g.why)}</small>${g.tab?`<br><button class="sell sec goal-go" data-go="${g.tab}">${escHtml(g.cta)} →</button>`:""}</div></div>`).join(""):"";
   if(html===goalSig)return;goalSig=html;
   $("goalsBox").style.display=show?"":"none";
   $("goalList").innerHTML=html;
+  $("goalList").querySelectorAll(".goal-go").forEach(b=>b.onclick=()=>{
+    switchTab(b.dataset.go);
+    tabBtns.find(t=>t.dataset.tab===b.dataset.go)?.focus();
+  });
 }
 function renderQuests(){
   renderGoals();
