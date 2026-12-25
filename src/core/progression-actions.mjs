@@ -450,8 +450,36 @@ function resolveQuestKind(r, hasAnimals, hasCraft) {
   return "earn";
 }
 
+// --- Earn quest scaling (KF-UX.6B) ---
+// From this level on, the earn target follows what the farm can produce, and at most one earn quest is open.
+export const EARN_SCALING_LEVEL = 10;
+export const EARN_CAPACITY_SHARE = 0.5;
+export const QUEST_TARGET_MAX = 1e9; // largest target the save validator accepts
+
+// Market value that at least half of the open plots carry. Each plot counts once: its crop, or, if empty,
+// one unit of unsold stock. So a full field ignores old stock and a single expensive item never counts.
+export function earnQuestReference(state, catalogs) {
+  const gh = state.gh && state.gh.own ? state.gh.plots : [];
+  const open = [...(Array.isArray(state.plots) ? state.plots.filter(p => p && p.open) : []), ...gh];
+  if (!open.length) return { slots: 0, value: 0 };
+  // Lasting bonuses only: no season, hot item or fair.
+  const up = state.up || {};
+  const steady = { ...state, ev: null, hot: [], season: 0, up: { ...up, price: up.price || 0, stand: up.stand || 0 } };
+  const price = k => rules.cropMarketUnitPrice(k, steady, catalogs.crops, catalogs.products, catalogs.seasons);
+  const values = open.filter(p => hasOwn(catalogs.crops, p.crop)).map(p => price(p.crop));
+  const stock = Object.entries(state.inv || {})
+    .filter(([k, n]) => hasOwn(catalogs.crops, k) && n > 0)
+    .map(([k, n]) => [price(k), n])
+    .sort((a, b) => b[0] - a[0]);
+  for (const [value, count] of stock) {
+    for (let i = 0; i < count && values.length < open.length; i++) values.push(value);
+  }
+  values.sort((a, b) => b - a);
+  return { slots: open.length, value: values[Math.ceil(open.length / 2) - 1] || 0 };
+}
+
 export function generateQuest(state, catalogs, params) {
-  const { rng } = params || {};
+  const { rng, hasEarnQuest = false } = params || {};
   if (!state || !catalogs || !catalogs.crops) {
     return rejectResult("INVALID_CATALOGS");
   }
@@ -474,7 +502,9 @@ export function generateQuest(state, catalogs, params) {
 
   const animalKeys = getEligibleAnimalQuestKeys(state);
   const craftKeys = getEligibleCraftQuestKeys(state, catalogs);
-  const kind = resolveQuestKind(r, animalKeys.length > 0, craftKeys.length > 0);
+  let kind = resolveQuestKind(r, animalKeys.length > 0, craftKeys.length > 0);
+  // Deal needs no further draw, exactly like earn, and any farm can trade with farmers.
+  if (kind === "earn" && hasEarnQuest && L >= EARN_SCALING_LEVEL) kind = "deal";
   const mult = Math.max(1, rules.incomeMultiplier(state));
 
   let quest;
@@ -548,7 +578,11 @@ export function generateQuest(state, catalogs, params) {
     const n = 2 + Math.floor(L / 2);
     quest = { t: "deal", n, p: 0, r: Math.round((n * 40 + L * 30) * mult) };
   } else {
-    const n = Math.round(300 * L * mult);
+    let n = Math.round(300 * L * mult);
+    if (L >= EARN_SCALING_LEVEL) {
+      const { slots, value } = earnQuestReference(state, catalogs);
+      n = Math.min(QUEST_TARGET_MAX, Math.max(n, Math.round(slots * EARN_CAPACITY_SHARE * value)));
+    }
     quest = { t: "earn", n, p: 0, r: Math.round(n * 0.25) };
   }
 
@@ -571,7 +605,8 @@ export function ensureQuestSlots(state, catalogs, params) {
 
   const added = [];
   for (let i = 0; i < needed; i++) {
-    const gen = generateQuest(state, catalogs, { rng });
+    const hasEarnQuest = [...state.quests, ...added].some(q => q && q.t === "earn");
+    const gen = generateQuest(state, catalogs, { rng, hasEarnQuest });
     if (!gen.ok) return gen;
     added.push(gen.data.quest);
   }
@@ -634,7 +669,8 @@ export function replaceQuestAtIndex(state, catalogs, params) {
     return rejectResult("INVALID_QUEST_INDEX", { questIndex });
   }
 
-  const gen = generateQuest(state, catalogs, { rng });
+  const hasEarnQuest = state.quests.some((q, i) => i !== questIndex && q && q.t === "earn");
+  const gen = generateQuest(state, catalogs, { rng, hasEarnQuest });
   if (!gen.ok) return gen;
 
   return okResult(

@@ -604,6 +604,11 @@ const approved = text => TEXT_CHANGES.reduce((t, [from, to]) => t.replace(from, 
 const withApprovedTexts = step => ({ ...step, ...(step.message !== undefined && { message: approved(step.message) }),
   ...(step.log && { log: step.log.map(approved) }) });
 const CHANGED_STEPS = path.join(import.meta.dirname, "fixtures", "effects-trace-t1.json");
+// KF-UX.6B changed one thing on purpose: from level 10, a farm holds at most one earn quest, so a second
+// one becomes a trade quest. That changes the quests inside one step, and nothing a player sees or hears.
+const EARN_QUEST_STEPS = path.join(import.meta.dirname, "fixtures", "effects-trace-ux6b.json");
+const withoutStateHashes = step => ({ ...step, state: "", saved: "",
+  log: step.log.map(e => e.replace(/ #[0-9a-f]{6}/g, "").replace(/^(set \S+) [0-9a-f]{6}$/, "$1")) });
 const digestSteps = steps => steps.map(({ log, message, ...rest }) => ({
   ...rest, message: sha(message), events: sha(log.join("\n")), count: log.length
 }));
@@ -655,8 +660,17 @@ test("effects trace: order of clock, RNG, sound, effects, messages and saves mat
   assert.deepEqual(Object.entries(changed).map(([name, steps]) => [name, Object.keys(steps).map(Number)]),
     [["actionStorageFailures", [20, 21, 22, 23]], ["offlineStorageFailure", [0]], ["unreadableSave", [3]], ["saveCodes", [6]]],
     "only these steps may differ");
+  const earnQuest = JSON.parse(fs.readFileSync(EARN_QUEST_STEPS, "utf8"));
+  assert.deepEqual(Object.entries(earnQuest).map(([name, steps]) => [name, Object.keys(steps).map(Number)]),
+    [["chains", [3]]], "only this step may differ for KF-UX.6B");
+  for (const [name, steps] of Object.entries(earnQuest)) {
+    for (const [i, step] of Object.entries(steps)) {
+      assert.deepEqual(withoutStateHashes(step), withoutStateHashes(withApprovedTexts(expected.targeted[name][i])),
+        `${name} step ${i}: KF-UX.6B may only change the state`);
+    }
+  }
   const compare = (name, got, want) => {
-    want.forEach((step, i) => assert.deepEqual(got[i], changed[name]?.[i] ?? withApprovedTexts(step), `${name} step ${i} (${step.label})`));
+    want.forEach((step, i) => assert.deepEqual(got[i], earnQuest[name]?.[i] ?? changed[name]?.[i] ?? withApprovedTexts(step), `${name} step ${i} (${step.label})`));
     assert.equal(got.length, want.length, `${name}: step count`);
   };
   for (const name of Object.keys(expected.targeted)) compare(name, actual.targeted[name], expected.targeted[name]);

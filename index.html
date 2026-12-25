@@ -335,6 +335,10 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
 .guide-text{flex:1}
 .guide-text>*,#guideSizer>*{grid-area:1/1}
 #guideSizer{visibility:hidden}
+#goalsBox summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+#goalsBox summary::before{content:"▸"}
+#goalsBox[open] summary::before{content:"▾"}
+.goal-go{min-height:44px;margin-top:6px}
 .tut-steps{display:grid;gap:8px;margin:10px 0 14px}
 .tut-step{display:flex;align-items:flex-start;gap:10px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 10px;font-size:.88rem;line-height:1.35}
 .tut-step .te{font-size:1.55rem;line-height:1;flex-shrink:0}
@@ -987,6 +991,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </section>
 
         <section class="panel-tab" id="tab-quests" role="tabpanel" aria-labelledby="tabbtn-quests" hidden>
+          <details id="goalsBox" open style="display:none">
+            <summary>Sıradaki Hedefler</summary>
+            <p class="hint">Yalnız yön gösterir: zorunlu değil, ödülü yok.</p>
+            <div class="stack" id="goalList"></div>
+          </details>
           <div class="sec-head"><h2>Aktif Görevler</h2></div>
           <p class="hint">Hayvan edindikçe ve atölye tarifleri açıldıkça toplama ve üretim görevleri de eklenir.</p>
           <div class="stack" id="quests"></div>
@@ -1196,7 +1205,7 @@ window.__KF_SINGLE_TAB__=function(tab,start){
     next(status);
   });
 };
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,gameFlow,farmGuide,runtime={}){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,gameFlow,farmGuide,farmGoals,runtime={}){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -2208,7 +2217,21 @@ function ensureQuests(){flow.ensureQuests()}
 function questProg(t,k,v){flow.advanceQuests(t,k,v)}
 const qText=q=>q.t==="harvest"?`${CROPS[q.k].e} ${q.n} ${CROPS[q.k].n} hasat et`:q.t==="collect"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} topla`:q.t==="craft"?`${PROD[q.k].e} ${q.n} ${PROD[q.k].n} üret (Atölye)`:q.t==="deal"?`${q.n} çiftçiye satış yap`:`Satışlardan ${q.n.toLocaleString("tr-TR")} 🪙 kazan`;
 let qSig="",stSig="",achSig="";
+let goalSig=null;
+// Read-only; shown once the beginner tips are over.
+function renderGoals(){
+  const show=S.stats.harvested>=farmGuide.GUIDE_AUTO_HARVEST_LIMIT;
+  const html=show?farmGoals.nextGoals(S,{upgrades:UP,setName:s=>setInfo(s).n}).map(g=>`<div class="card"><div class="info"><small>${escHtml(g.horizon)} · </small><b>${escHtml(g.title)}</b><br><small>${escHtml(g.how)}</small><br><small>${escHtml(g.why)}</small>${g.tab?`<br><button class="sell sec goal-go" data-go="${g.tab}">${escHtml(g.cta)} →</button>`:""}</div></div>`).join(""):"";
+  if(html===goalSig)return;goalSig=html;
+  $("goalsBox").style.display=show?"":"none";
+  $("goalList").innerHTML=html;
+  $("goalList").querySelectorAll(".goal-go").forEach(b=>b.onclick=()=>{
+    switchTab(b.dataset.go);
+    tabBtns.find(t=>t.dataset.tab===b.dataset.go)?.focus();
+  });
+}
 function renderQuests(){
+  renderGoals();
   const h=S.quests.map(q=>`<div class="card"><div class="info"><b>${escHtml(qText(q))}</b><br><small>${Math.min(q.p,q.n).toLocaleString("tr-TR")}/${q.n.toLocaleString("tr-TR")} · Ödül: 🪙 ${q.r.toLocaleString("tr-TR")}</small><span class="left"><i style="width:${Math.min(100,q.p/q.n*100)}%"></i></span></div></div>`).join("");
   if(h!==qSig){qSig=h;$("quests").innerHTML=h}
 
@@ -3070,12 +3093,13 @@ import * as farmWorldArt from "./src/ui/farm-world-art.mjs";
 import * as farmHud from "./src/ui/farm-hud.mjs";
 import * as gameFlow from "./src/core/game-flow.mjs";
 import * as farmGuide from "./src/ui/farm-guide.mjs";
+import * as farmGoals from "./src/ui/farm-goals.mjs";
 const tab = storageAdapter.createTabOwner({
   locks: navigator.locks,
   channel: typeof BroadcastChannel === "function" ? new BroadcastChannel("ciftlik-v1:tab") : null,
   readDisk: () => localStorage.getItem(storageAdapter.FARM_STORAGE_KEY)
 });
-window.__KF_SINGLE_TAB__(tab, () => window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow, farmGuide, { tab }));
+window.__KF_SINGLE_TAB__(tab, () => window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow, farmGuide, farmGoals, { tab }));
 </script>
 </body>
 </html>
