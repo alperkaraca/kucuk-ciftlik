@@ -403,7 +403,8 @@ async function main() {
       "/src/ui/farm-audio.mjs",
       "/src/ui/farm-music.mjs",
       "/src/ui/farm-world-art.mjs",
-      "/src/ui/farm-hud.mjs"
+      "/src/ui/farm-hud.mjs",
+      "/src/ui/farm-guide.mjs"
     ]) {
       if (!servedAssets.has(reqMod)) {
         throw new Error(`Expected ${reqMod} to be requested over HTTP; served: ${[...servedAssets].join(", ")}`);

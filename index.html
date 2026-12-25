@@ -329,7 +329,12 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
   border:2px solid var(--accent);border-radius:13px;padding:8px 12px;
   font-size:.83rem;
 }
-.guide-bar button{background:transparent;border:0;color:var(--ink);cursor:pointer;font-size:1rem;padding:2px 6px}
+.guide-bar button{background:transparent;border:0;color:var(--ink);cursor:pointer;font-size:1rem;flex-shrink:0;min-width:44px;min-height:44px;margin:-6px -8px -6px 0}
+/* Every tip shares one grid cell, so the bar is always as tall as the longest and the fields never move. */
+.guide-text,#guideSizer{display:grid;min-width:0}
+.guide-text{flex:1}
+.guide-text>*,#guideSizer>*{grid-area:1/1}
+#guideSizer{visibility:hidden}
 .tut-steps{display:grid;gap:8px;margin:10px 0 14px}
 .tut-step{display:flex;align-items:flex-start;gap:10px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 10px;font-size:.88rem;line-height:1.35}
 .tut-step .te{font-size:1.55rem;line-height:1;flex-shrink:0}
@@ -845,7 +850,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <div class="event" id="event" aria-live="polite"><span class="e" id="evE"></span><span id="evT"></span></div>
     <div class="hot-bar" id="hotBar"></div>
-    <div class="guide-bar" id="guideBar" style="display:none"><span id="guideTxt"></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
+    <div class="guide-bar" id="guideBar" style="display:none"><span class="guide-text"><span id="guideTxt" aria-live="polite"></span><span id="guideSizer" aria-hidden="true"></span></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
   </div>
 
   <div class="workspace-grid" id="workspaceGrid">
@@ -1043,6 +1048,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <span>Nasıl Oynanır?</span>
       <button class="sell sec" id="btnShowTut">Rehberi Aç</button>
     </div>
+    <div class="modal-row">
+      <span>Oyun İpuçları</span>
+      <button class="sell sec" id="btnTips">İpuçlarını Aç</button>
+    </div>
     <div id="legacyBox" style="margin-top:10px" hidden>
       <b style="font-size:.9rem">Eski sürüm kaydı</b>
       <p class="hint" id="legacyNow"></p>
@@ -1187,7 +1196,7 @@ window.__KF_SINGLE_TAB__=function(tab,start){
     next(status);
   });
 };
-window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,gameFlow,runtime={}){
+window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions,progressionActions,worldActions,schedulerActions,saveState,storageAdapter,farmArt,farmAudio,farmMusic,farmWorldArt,farmHud,gameFlow,farmGuide,runtime={}){
   if(window.__KF_BOOTED__)return window.__KF__;
   if(!rules||typeof rules.levelThreshold!=="function")throw new Error("KF-02A: Core rules module is required.");
   if(!actions||typeof actions.plantFieldPlot!=="function")throw new Error("KF-02B.1: Core actions module is required.");
@@ -1388,6 +1397,8 @@ function rebuildCatalogs(genList){
 const storage=storageAdapter.createFarmStore(()=>localStorage);
 const bootLoad=storageAdapter.loadInitialPersistedState(storage,saveState,PERSIST_CATALOGS,{getNowMs:clockNow});
 let S=bootLoad.state;
+// What the player did since this page opened; never saved.
+const guide={reopened:false,sold:false,watered:false};
 let storageBlocked=bootLoad.storageBlocked,storageLoadError=bootLoad.storageLoadError;
 rebuildCatalogs(bootLoad.genList);
 // KF-03D.3 halt state. rngLocked stops every save: the disk keeps the last consistent farm.
@@ -1567,7 +1578,7 @@ const GAME_OUTCOMES={
   PLOT_PLANTED:r=>{sfx.plant();fx.trigger("plant",cells[r.index]);if(!r.drag)say(`${CROPS[r.cropKey].n} ekildi.`)},
   SEED_TIP:r=>say(`Paran bitti! Küçük bir bahşiş: +${r.coins} 🪙`),
   SEED_SHORT:r=>{const c=CROPS[r.cropKey];sfx.err();say(`${c.n} tohumu ${c.cost} 🪙.`)},
-  PLOT_WATERED:r=>{sfx.water();fx.trigger("water",cells[r.index]);if(!r.drag)say("Sulandı, daha hızlı büyüyecek.")},
+  PLOT_WATERED:r=>{guide.watered=true;sfx.water();fx.trigger("water",cells[r.index]);if(!r.drag)say("Sulandı, daha hızlı büyüyecek.")},
   NOT_RIPE:()=>say("Henüz olgunlaşmadı."),
   GH_SELF_WATERED:()=>say("Sera zaten otomatik sulanıyor; bir tohum seç."),
   GH_PLANTED:r=>{sfx.plant();fx.trigger("plant",ghCells[r.index]);if(!r.drag)say(`🏡 Seraya ${CROPS[r.cropKey].n} ekildi.`)},
@@ -1579,7 +1590,7 @@ const GAME_OUTCOMES={
   ALL_PLANTED:r=>{const c=CROPS[r.cropKey];sfx.plant();fx.trigger("plant",field);say(`${c.e} ${r.count} boş tarlaya ${c.n} ekildi.`)},
   PLANT_ALL_SHORT:r=>say(`${CROPS[r.cropKey].n} için yeterli altın yok.`),
   PLANT_ALL_FULL:()=>say("Boş açık tarla kalmadı."),
-  ALL_WATERED:r=>{sfx.water();fx.trigger("water",field);say(`💧 ${r.count} tarla sulandı!`)},
+  ALL_WATERED:r=>{guide.watered=true;sfx.water();fx.trigger("water",field);say(`💧 ${r.count} tarla sulandı!`)},
   NOTHING_TO_WATER:()=>say("Sulanacak büyüyen ekin yok."),
   GREENHOUSE_SHORT:()=>{sfx.err();say("Sera kurmak için 1.500 🪙 gerekiyor.")},
   GREENHOUSE_BOUGHT:()=>{
@@ -1599,14 +1610,17 @@ const GAME_OUTCOMES={
   },
   ORDER_SHORT:r=>{sfx.err();say(`${r.farmerName} ${r.required}× ${nm(r.itemKey)} istiyor, stokta ${r.available} var.`)},
   ORDER_SOLD:r=>{
+    guide.sold=true;
     const up=levelUpText(r.levelUp);
     sfx.coin();fx.trigger("reward",$("coins"));say(`${r.farmerName} ile anlaştın: +${r.payment} 🪙, +${r.xp} XP. ${up}`);
   },
   CROP_SOLD:r=>{
+    guide.sold=true;
     const up=levelUpText(r.levelUp);
     sfx.coin();fx.trigger("reward",$("coins"));say(`Pazarda ${r.quantity} ${CROPS[r.cropKey].n} satıldı: +${r.revenue} 🪙, +${r.xp} XP. ${up}`);
   },
   PRODUCT_SOLD:r=>{
+    guide.sold=true;
     const up=levelUpText(r.levelUp),p=PROD[r.productKey];
     sfx.coin();fx.trigger("reward",$("coins"));say(`${p.e} ${r.quantity} ${p.n} satıldı: +${r.revenue} 🪙. ${up}`);
   },
@@ -2602,11 +2616,13 @@ function render(){
   // Hot market banner & beginner guide
   const hotTxt=(S.hot||[]).filter(k=>CROPS[k]).map(k=>`${escHtml(CROPS[k].e)} ${escHtml(CROPS[k].n)}`).join(" · ");
   $("hotBar").innerHTML=hotTxt?`<span>🔥 <b>Günün Gözdesi (+%50 fiyat):</b> ${hotTxt}</span>`:`<span>🔥 Günün Gözdesi hazırlanıyor…</span>`;
-  const showGuide=!S.guideDone&&S.stats.harvested<5;
+  const showGuide=farmGuide.isGuideVisible(S,{reopened:guide.reopened});
   $("guideBar").style.display=showGuide?"flex":"none";
   if(showGuide){
-    const step=S.stats.harvested===0?"1/3 · Tarlaya tıkla veya sürükleyerek tohum ek, sulayıp hızlandır.":S.stats.deals===0?"2/3 · Topladığın ürünleri Pazar sekmesindeki çiftçilere sat (pazardan daha kârlı!).":"3/3 · Sağ üstten 🎁 Günlük Bonus’unu al ve 🔥 Günün Gözdesi ürünlerini takip et!";
-    $("guideTxt").textContent="💡 "+step;
+    const tip=farmGuide.GUIDE_TIPS[farmGuide.nextGuideTip(S,{progress:p=>rules.cropProgress(p,now),sold:guide.sold,watered:guide.watered})];
+    // `now` is this frame's reading: the tips never read the clock themselves.
+    // Written only on change, so a screen reader hears each tip once.
+    if($("guideTxt").textContent!==tip)$("guideTxt").textContent=tip;
   }
 
   // Auto-harvester button & Steward panel
@@ -2696,7 +2712,9 @@ function setRecFilter(f,persist=true){
 }
 $("rfAll").onclick=()=>setRecFilter("all");
 $("rfCan").onclick=()=>setRecFilter("can");
-$("closeGuide").onclick=()=>{S.guideDone=true;render();save()};
+$("closeGuide").onclick=()=>{S.guideDone=true;guide.reopened=false;render();save()};
+$("guideSizer").innerHTML=Object.values(farmGuide.GUIDE_TIPS).map(tip=>`<span>${escHtml(tip)}</span>`).join("");
+$("btnTips").onclick=()=>{S.guideDone=false;guide.reopened=true;modalCtrl.closeModal("settingsModal");render();save()};
 function closeWelcomeModal(){
   S.welcomed=true;modalCtrl.closeModal("welcomeModal");save();
 }
@@ -3051,12 +3069,13 @@ import * as farmMusic from "./src/ui/farm-music.mjs";
 import * as farmWorldArt from "./src/ui/farm-world-art.mjs";
 import * as farmHud from "./src/ui/farm-hud.mjs";
 import * as gameFlow from "./src/core/game-flow.mjs";
+import * as farmGuide from "./src/ui/farm-guide.mjs";
 const tab = storageAdapter.createTabOwner({
   locks: navigator.locks,
   channel: typeof BroadcastChannel === "function" ? new BroadcastChannel("ciftlik-v1:tab") : null,
   readDisk: () => localStorage.getItem(storageAdapter.FARM_STORAGE_KEY)
 });
-window.__KF_SINGLE_TAB__(tab, () => window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow, { tab }));
+window.__KF_SINGLE_TAB__(tab, () => window.__KF_INIT_APP__(rules, actions, economyActions, progressionActions, worldActions, schedulerActions, saveState, storageAdapter, farmArt, farmAudio, farmMusic, farmWorldArt, farmHud, gameFlow, farmGuide, { tab }));
 </script>
 </body>
 </html>
