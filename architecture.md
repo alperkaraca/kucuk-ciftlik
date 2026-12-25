@@ -6,7 +6,7 @@ This is the primary architecture reference. The deployed build and the repositor
 
 ## 1. Current Architecture
 
-Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 17 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
+Küçük Çiftlik is a zero-dependency browser application deployed as static assets on Cloudflare Workers/Pages across 18 native ES modules (`src/core/*.mjs`, `src/adapters/storage-adapter.mjs`, `src/ui/*.mjs`), 51 local vector art assets (`assets/farm/**/*.svg`), `index.html`, and `_headers`. No bundler, framework, or runtime npm package is required (display typography uses optional Google Fonts with local system fallbacks).
 
 ---
 

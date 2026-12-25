@@ -14,6 +14,7 @@ import * as uiFarmAudio from "../../src/ui/farm-audio.mjs";
 import * as uiFarmMusic from "../../src/ui/farm-music.mjs";
 import * as uiFarmWorldArt from "../../src/ui/farm-world-art.mjs";
 import * as uiFarmHud from "../../src/ui/farm-hud.mjs";
+import * as uiFarmGuide from "../../src/ui/farm-guide.mjs";
 import * as coreGameFlow from "../../src/core/game-flow.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -255,7 +256,7 @@ class FakeDocument {
     const ids = [
       "coins", "btnGift", "btnMusic", "btnMute", "btnSettings",
       "lv", "xpi", "xpt", "seasonPill", "seaE", "seaN", "seaT",
-      "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "closeGuide",
+      "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "guideSizer", "closeGuide",
       "tfAll", "tfTop", "tfHot", "tools",
       "quickbar", "qHarvest", "qPlant", "qWater", "qAuto", "stewardPanel", "stewardLevel", "stewardToggle", "stewardExpand", "stewardPlantPause", "stewardStatus", "stewardBody", "stewardCrop", "stewardCropHint", "stewardMinCoins", "stewardEgg", "stewardMilk", "stewardHoney", "stewardWater", "stewardTierNote", "stewardSummary", "stewardFieldPlan", "stewardFieldCounts", "stewardPlanDetails", "stewardPlanCrop", "stewardPlanCount", "stewardPlanApply", "stewardPlanClear", "stewardPlanMessage", "stewardGreenhouse", "stewardCropLabel",
       "workspaceGrid", "farmColumn", "panelColumn", "dragMode", "farmStage", "field", "ghWrap", "msg",
@@ -264,7 +265,7 @@ class FakeDocument {
       "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
       "quests", "evo", "stats", "achs",
       "land", "shop",
-      "settingsModal", "closeSettings", "modalMusic", "btnShowTut", "modalMute", "modalAmbience", "volMusic", "volSfx", "volAmbience", "volMusicVal", "volSfxVal", "volAmbienceVal",
+      "settingsModal", "closeSettings", "modalMusic", "btnShowTut", "btnTips", "modalMute", "modalAmbience", "volMusic", "volSfx", "volAmbience", "volMusicVal", "volSfxVal", "volAmbienceVal",
       "saveBox", "btnExport", "btnImport", "copyStatus", "saveStatus", "btnReset",
       "welcomeModal", "closeWelcome", "okWelcome",
       "dailyModal", "closeDaily", "dailyDesc", "streakGrid", "btnClaimDaily",
@@ -477,7 +478,7 @@ export function loadGame(options = {}) {
   const env = { ...options.env };
   if (!seeded) env.gameRandom ??= () => rng();
   else if (options.rngSeed !== undefined) env.seedWords ??= () => options.rngSeed;
-  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, env);
+  windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, options.farmGuide || uiFarmGuide, env);
 
   return {
     window: windowObj,
