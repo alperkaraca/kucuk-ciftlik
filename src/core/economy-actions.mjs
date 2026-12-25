@@ -414,6 +414,7 @@ export function fulfillFarmerOrder(state, catalogs, params) {
       isProduct,
       quantity: order.q,
       bulk: Boolean(order.bulk),
+      ...(order.npc && { npc: order.npc }),
       payment,
       xpFactor
     }

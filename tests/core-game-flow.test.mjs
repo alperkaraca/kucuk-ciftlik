@@ -71,12 +71,13 @@ const quest = (t, k, n = 1) => ({ t, k, n, p: 0, r: 40 });
 const boom = () => { throw new Error("boom"); };
 
 test("game flow: the core modules have no DOM, storage, clock, randomness or timer of their own", () => {
-  for (const file of ["game-flow.mjs", "apply-changes.mjs"]) {
+  const allowed = { "game-flow.mjs": ["./apply-changes.mjs", "./npc.mjs"], "apply-changes.mjs": [], "npc.mjs": ["./rules.mjs", "./order-capacity.mjs"] };
+  for (const file of Object.keys(allowed)) {
     const source = fs.readFileSync(path.join(import.meta.dirname, "../src/core", file), "utf8");
     const code = source.replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(code, /\b(document|window|localStorage|navigator|Date|Math\.random|setTimeout|setInterval|AudioContext)\b/, file);
     const imports = [...code.matchAll(/^import .* from "(.*)";$/gm)].map(m => m[1]);
-    assert.deepEqual(imports, file === "game-flow.mjs" ? ["./apply-changes.mjs"] : [], file);
+    assert.deepEqual(imports, allowed[file], file);
   }
 });
 
