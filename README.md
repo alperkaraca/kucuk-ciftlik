@@ -63,6 +63,25 @@ node scripts/sim-steward-economy.mjs
 node tests/browser-smoke.mjs
 ```
 
+### KF-03E · Başsız yeniden oynatma
+
+Node.js 22 ile sentetik örnek günlük oluştur, çalıştır ve aynı izi doğrula.
+
+```bash
+node scripts/replay-farm.mjs example > /tmp/farm-log.json
+node scripts/replay-farm.mjs run /tmp/farm-log.json > /tmp/farm-trace.json
+node scripts/replay-farm.mjs verify /tmp/farm-log.json /tmp/farm-trace.json
+```
+
+Günlük v1, `gameRef` için `index.html` ve `src/` altındaki oyun modüllerinin içerik kimliğini kullanır. Araçlar, belgeler ve Git commit kimliği bu özete girmez. `logVersion` günlük ve sentetik örneklerin sözleşmesini, `alg` RNG algoritmasını, `schemaVersion` çiftlik şemasını belirtir.
+
+- `t0` açılış zamanı, `start` sentetik başlangıç adı, `seed` iki uint32 sözcüktür. Başlangıçlar `new`, `normal`, `limit`, `limit-last`, `fault` ve `steward-1`–`steward-3`. Açılış veya kurtarma sırasında ek taze tohum istenirse `entrySeeds` sırayla tüketilir. Araç oyuncu kayıt dosyası almaz.
+- `events` dizisinde her olayın `seq` değeri 1’den başlar ve `t` değeri epoch milisaniyedir. Aynı zaman damgasındaki sırayı `seq` belirler. `plant`, `harvest`, `tick`, `reload`, `confirmRng` ve `pagehide` yük almaz. `sell` ekin adı, `steward` ise `collectMilk`, `collectHoney` veya `autoWater` yüküyle çalışır. `externalWrite` yazma çiti için sentetik bir başka yazıdır.
+- `denyWrites: [1, 3]` gibi bir liste, yalnız o olaydaki ana kayıt yazım denemelerinden hangilerine kota hatası verileceğini belirtir. Eylemler gerçek çekirdekte çalışır. Açılış, kayıt, RNG onayı ve kapanış için mevcut sayfa test düzeneği T1 işleyicilerini bellekteki depolamayla çalıştırır.
+- İz her adımda canlı ve kalıcı sayaçları, kayıt olaylarını ve kayıt baytlarını içerir. `reload` son başarılı tam kayıt üzerinden açılır. Başarılı arıza kurtarmasından sonra açılışı izlemek için açık bir `reload` olayı ekle. Doğrulama ilk farkın olay numarasını ve alanını bildirir.
+
+Örnek üretici 300 ms adımlar kullanır. Koşucu günlükte verilen zamanları ve tick’leri aynen uygular. Tarayıcı kilit zamanlaması, canlı oyuncu oturumu ve farklı tick sıklıklarının eşdeğerliği bu araçla sınanmaz.
+
 ## Yayınlama (GitHub + Cloudflare Workers / Pages)
 1. Bu depodaki dosyaları (`index.html`, `src/`, `assets/`, `_headers`) GitHub deponuzun ana dizinine (`main`) yükleyin.
 2. Cloudflare Workers / Pages üzerinde statik varlık olarak bağlayın (**Build command:** boş, **Build output directory:** `/`).
