@@ -263,6 +263,8 @@ class FakeDocument {
       "workspaceGrid", "farmColumn", "panelColumn", "dragMode", "farmStage", "field", "ghWrap", "msg",
       "bdgMarket", "bdgWork", "bdgQuests", "bdgShop",
       "sell1", "sellAll", "inv", "farmers",
+      "invTools", "invSearch", "invCatAll", "invCatCrop", "invCatAnimal", "invCatAtelier", "invStock", "invClear",
+      "invPager", "invPrev", "invPageInfo", "invNext",
       "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
       "quests", "evo", "stats", "achs",
       "land", "shop",
