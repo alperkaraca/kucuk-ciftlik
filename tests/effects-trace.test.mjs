@@ -309,6 +309,9 @@ const SCENARIOS = {
         el("inv").querySelectorAll(".mk")[0].onclick();
         el("shop").querySelectorAll(".sell")[0].onclick();
         Object.assign(S(), { inv: { wheat: 50, carrot: 50 }, prod: { egg: 50, milk: 50 } });
+        // Recipes are built only while their tab is open: open it, then go back so the saved tab is unchanged.
+        api.switchTab("workshop", false);
+        api.switchTab("market", false);
         api.render();
         el("recipes").querySelectorAll("[data-i]")[0].onclick();
         el("recipes").querySelectorAll("[data-all]")[0].onclick();

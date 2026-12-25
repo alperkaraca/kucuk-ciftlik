@@ -19,11 +19,13 @@ function priceProbe(g) {
   S.sellMode = "one";
   g.kf.api.render();
 
+  // Each list is built only while its tab is open (switchTab with persist=false writes nothing).
+  const open = (tab, id) => { g.kf.api.switchTab(tab, false); return g.document.getElementById(id).innerHTML; };
   const read = () => {
-    const card = g.document.getElementById("recipes").innerHTML
+    const card = open("workshop", "recipes")
       .split('<div class="card recipe-card">')
       .find(html => html.includes(`data-i="${index}"`));
-    const market = g.document.getElementById("inv").innerHTML
+    const market = open("market", "inv")
       .split('<button class="mk"')
       .find(html => html.includes(`data-p="${key}"`));
     const cardPrice = /→ 🪙 ([\d.]+)/.exec(card)[1];
