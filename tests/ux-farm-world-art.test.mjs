@@ -273,6 +273,7 @@ test("7. Live app integration: animals, workshop (base + evolved), market invent
     assert.equal(g.document.getElementById("cow").querySelector(".habitat-sprite").getAttribute("src"), farmWorldArt.ANIMAL_HABITAT_ASSETS.cow);
     assert.equal(g.document.getElementById("bee").querySelector(".habitat-sprite").getAttribute("src"), farmWorldArt.ANIMAL_HABITAT_ASSETS.bee);
 
+    g.kf.api.switchTab("workshop", false);
     // 2. Workshop recipes render illustrated base & evolved artisan sprites + ingredient chips
     const recipeSprites = g.document.getElementById("recipes").querySelectorAll(".item-sprite").map(el => el.getAttribute("src"));
     assert.ok(recipeSprites.includes(farmWorldArt.BASE_PRODUCT_ASSETS.omelet));
@@ -284,6 +285,7 @@ test("7. Live app integration: animals, workshop (base + evolved), market invent
     );
     assert.ok(g.document.getElementById("recipes").querySelectorAll(".ing-sprite").length >= 9);
 
+    g.kf.api.switchTab("market", false);
     // 3. Market inventory renders both crop sprites and product sprites cleanly
     const invSprites = g.document.getElementById("inv").querySelectorAll(".item-sprite").map(el => el.getAttribute("src"));
     assert.ok(invSprites.includes(farmArt.BASE_CROP_ASSETS.wheat));
@@ -339,6 +341,7 @@ test("9. Market labels include names, quantities and prices; recipe ingredient a
     const wheat=inv.querySelectorAll("[data-k]").find(el=>el.dataset.k==="wheat");
     assert.equal(wheat.querySelector(".mk-name").textContent,"Buğday");
     assert.match(wheat.getAttribute("aria-label"),/Buğday stok 2, sat 🪙/);
+    g.kf.api.switchTab("workshop",false);
     const ingredients=g.document.getElementById("recipes").querySelectorAll(".ing-sprite");
     assert.ok(ingredients.length>0);
     assert.ok(ingredients.every(el=>el.getAttribute("alt") && el.getAttribute("aria-hidden")!=="true"));

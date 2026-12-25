@@ -2197,7 +2197,9 @@ $("bee").onclick=()=>handleAnimalClick("bee");
 // Workshop
 let recSig="";
 function maxCraftable(r){return rules.maxCraftableCount(r,S,PROD)}
+// The two long lists, recipes and market stock, are rebuilt only while their tab is open; switchTab draws them on opening.
 function renderRecipes(){
+  if(S.tab!=="workshop")return;
   const s=JSON.stringify([S.prod,S.inv,S.season,S.recFilter,S.hot,mult(),pm()]);
   if(s===recSig)return;recSig=s;
   const rows=RECIPES.map((r,i)=>({r,i,mx:maxCraftable(r)})).filter(x=>S.recFilter!=="can"||x.mx>0);
@@ -2325,26 +2327,31 @@ function sellTo(i){flow.sellToFarmer(i)}
 function sellMarket(k){flow.sellCrop(k)}
 function sellProd(k){flow.sellProduct(k)}
 
-let sig="";
+let sig="",invSig="";
+function renderInventory(){
+  if(S.tab!=="market")return;
+  const s=JSON.stringify([lvl(),S.inv,S.prod,mult(),pm(),S.up.stand,S.sellMode,S.season]);
+  if(s===invSig)return;invSig=s;
+  invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
+    const cnt=S.inv[k]||0,unitP=rules.cropMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
+    const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
+    const cVis=farmArt.getCropVisual(k,CROPS[k]);
+    return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"} aria-label="${escHtml(CROPS[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(cVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(CROPS[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+  }).join("");
+  invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
+    const cnt=S.prod[k],unitP=rules.productMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
+    const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
+    const pVis=farmWorldArt.getProductVisual(k,PROD[k]);
+    return `<button class="mk" data-p="${escHtml(k)}" aria-label="${escHtml(PROD[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(pVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(PROD[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+  }).join(""));
+  invEl.querySelectorAll(".mk").forEach(b=>b.onclick=()=>b.dataset.p?sellProd(b.dataset.p):sellMarket(b.dataset.k));
+}
+// Farmer cards are few and their timer bars read the clock every frame, so they are drawn even while the tab is closed.
 function renderMarket(){
-  const m=mult(),pMult=pm(),sk=S.season;
-  const s=JSON.stringify([lvl(),S.inv,S.prod,m,pMult,S.up.stand,S.sellMode,sk,S.farmers.map(f=>[f.n,f.crop,f.q,f.pay])]);
+  renderInventory();
+  const s=JSON.stringify([lvl(),S.inv,S.prod,mult(),pm(),S.up.stand,S.sellMode,S.season,S.farmers.map(f=>[f.n,f.crop,f.q,f.pay])]);
   if(s!==sig){
     sig=s;
-    invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
-      const cnt=S.inv[k]||0,unitP=rules.cropMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
-      const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-      const cVis=farmArt.getCropVisual(k,CROPS[k]);
-      return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"} aria-label="${escHtml(CROPS[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(cVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(CROPS[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
-    }).join("");
-    invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
-      const cnt=S.prod[k],unitP=rules.productMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
-      const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-      const pVis=farmWorldArt.getProductVisual(k,PROD[k]);
-      return `<button class="mk" data-p="${escHtml(k)}" aria-label="${escHtml(PROD[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(pVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(PROD[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
-    }).join(""));
-    invEl.querySelectorAll(".mk").forEach(b=>b.onclick=()=>b.dataset.p?sellProd(b.dataset.p):sellMarket(b.dataset.k));
-
     farmEl.innerHTML=S.farmers.length?S.farmers.map((f,i)=>{
       const pay=farmerPay(f);
       const nVis=farmWorldArt.getNpcPortraitVisual(f.n,f.bulk,f.e);
@@ -2686,6 +2693,8 @@ function switchTab(t,persist=true){
     if(on)p.removeAttribute("hidden");
     else p.setAttribute("hidden","");
   });
+  if(S.tab==="market")renderInventory();
+  else if(S.tab==="workshop")renderRecipes();
   if(persist)save();
 }
 const tabBtns=[...document.querySelectorAll(".tab")];
@@ -2856,7 +2865,7 @@ function importSaveCode(rawInput){
   setRecFilter(S.recFilter||"all",false);
   setSellMode(S.sellMode||"all",false);
   switchTab(S.tab||"market",false);
-  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
+  sig=invSig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
   lastStewardCycle=null;
   render();
   const saved=save({force:true,label:"Kayıt içe aktarma"});
@@ -2934,7 +2943,7 @@ function performFullReset(){
   setRecFilter("all",false);
   setSellMode("all",false);
   switchTab("market",false);
-  sig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
+  sig=invSig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
   lastStewardCycle=null;
   stewardExpanded=false;
   modalCtrl.closeModal("settingsModal",{restoreFocus:false});
