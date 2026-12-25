@@ -27,8 +27,11 @@ function setup(npcEnabled = true) {
   return { g, S, el, card, writes, pass, request, untilAsked, open: () => el("tabbtn-market").onclick() };
 }
 
-test("switched off, as the game ships: no card, no reason line, nothing written", () => {
-  assert.match(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), /const NPC_ENABLED=false;/);
+test("the game ships with the neighbour on", () => {
+  assert.match(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), /const NPC_ENABLED=true;/);
+});
+
+test("switched off: no card, no reason line, nothing written", () => {
   const t = setup(false);
   t.open();
   t.pass(30);

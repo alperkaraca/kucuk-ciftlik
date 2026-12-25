@@ -31,9 +31,9 @@ One tick runs in this order with a single clock value: prune orders, season, ani
 
 State writes left in `index.html` are page preferences (tool, tab, filters, sale mode, theme, sound, guide, welcome), the save fields written by `save()`, and import and reset.
 
-### The neighbour (KF-04.1, `src/core/npc.mjs`), shipped switched off
+### The neighbour (KF-04.1, `src/core/npc.mjs`)
 
-A rule-based NPC that draws no randomness. It keeps a small optional `npcs` block in the save (supply left, its garden and a cooldown, all counted down in one-minute periods; `p` is the last period seen and `back` appears only after a clock set back more than 24 hours) and asks for produce through the ordinary order list, marked `npc`. Its request comes on top of the farmers' places and is counted by the delivery check like any order, so it can change which later orders are drawn; a replay from the same save and timestamps still gives the same result. `decideNpc` returns a reason code; the page turns it into the sentence on the card. The switch is `NPC_ENABLED` in `index.html`: off, no block is made and nothing is drawn or written for it; an existing block only has its clock moved. Releases before KF-04.1 drop both fields and keep the farm.
+A rule-based NPC that draws no randomness. It keeps a small optional `npcs` block in the save (supply left, its garden and a cooldown, all counted down in one-minute periods; `p` is the last period seen and `back` appears only after a clock set back more than 24 hours) and asks for produce through the ordinary order list, marked `npc`. Its request comes on top of the farmers' places and is counted by the delivery check like any order, so it can change which later orders are drawn; a replay from the same save and timestamps still gives the same result. `decideNpc` returns a reason code; the page turns it into the sentence on the card. The switch is `NPC_ENABLED` in `index.html`, on since KF-04.1: off, no block is made and nothing is drawn or written for it; an existing block only has its clock moved. Releases before KF-04.1 drop both fields and keep the farm.
 
 ### Seeded randomness (`src/core/rng.mjs`, connected in KF-03D.3)
 
