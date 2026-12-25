@@ -34,10 +34,10 @@ const filler = n => Array.from({ length: n }, () => ({ n: "Elif", e: "x", crop: 
 
 // --- Rules ------------------------------------------------------------------------------------
 
-test("the first enabled tick makes a full pantry that waits; nothing is decided yet", () => {
+test("the first enabled tick makes the starting pantry that waits; nothing is decided yet", () => {
   const state = farm(null);
   const res = step(state, P0);
-  assert.deepEqual(nine(state), npc({ pantry: { wheat: 18, carrot: 30 } }));
+  assert.deepEqual(nine(state), npc({ pantry: { wheat: 12, carrot: 14 }, wait: 5 }));
   assert.deepEqual(res.data, { persist: true, decisions: [] });
   assert.equal(step(state, P0).changes, null, "the same period changes nothing");
 });
@@ -379,6 +379,14 @@ function untilAsked(f, clock) {
   return requests(f.state)[0];
 }
 
+test("a new farm hears from the neighbour between the fifth and eighth minute", () => {
+  const clock = { ms: T0 };
+  const f = open(clock);
+  untilAsked(f, clock);
+  const minutes = (clock.ms - T0) / 60_000;
+  assert.ok(minutes >= 5 && minutes <= 8, `${minutes} minutes`);
+});
+
 test("off is the default: an hour of play leaves no trace of the neighbour", () => {
   const clock = { ms: T0 };
   const f = openHeadlessFarm({ clock, seedWords: SEEDS });
@@ -425,6 +433,23 @@ test("on, among random orders: never two requests, only what the farm can meet, 
   }
   assert.ok(asks >= 2 && asks <= 120 / NINE.cooldown, `${asks} requests in two hours`);
   assert.equal(fullest, 3);
+});
+
+test("asking what the neighbour is doing changes nothing, draws nothing and saves nothing", () => {
+  const clock = { ms: T0 };
+  const f = open(clock);
+  assert.equal(open({ ms: T0 }, { npcEnabled: false }).flow.neighbour("nine"), null);
+  assert.equal(f.flow.neighbour("zed"), null);
+  for (let i = 0; i < 900; i++) {
+    clock.ms += 2000;
+    f.flow.tick();
+    const before = JSON.stringify(f.state), disk = f.disk;
+    f.disk = null;
+    assert.ok(f.flow.neighbour("nine").decision.reason);
+    assert.equal(JSON.stringify(f.state), before);
+    assert.equal(f.disk, null);
+    f.disk = disk;
+  }
 });
 
 test("the same record gives the same neighbour, and a reload in the same period counts nothing twice", () => {

@@ -10,7 +10,8 @@ export const NPC_REWIND_LIMIT = 1440;
 /** The save format refuses more than 50 orders; this leaves one place for the bulk order. */
 export const NPC_ORDER_LIST_LIMIT = 49;
 
-// Times are in periods. `every` is how long one unit lasts. The numbers are provisional (KF-04.1 B).
+// Times are in periods. `every` is how long one unit lasts, `start` the supply a new neighbour has and
+// `firstWait` its wait before the first request: a farm that has just met it hears from it in minutes.
 export const NPC_CATALOG = Object.freeze([
   Object.freeze({
     id: "nine",
@@ -18,8 +19,8 @@ export const NPC_CATALOG = Object.freeze([
     emoji: "👵",
     priceFactor: 1.3,
     items: Object.freeze([
-      Object.freeze({ key: "wheat", every: 3, max: 6 }),
-      Object.freeze({ key: "carrot", every: 5, max: 6 })
+      Object.freeze({ key: "wheat", every: 3, max: 6, start: 12 }),
+      Object.freeze({ key: "carrot", every: 5, max: 6, start: 14 })
     ]),
     garden: Object.freeze({
       wheat: Object.freeze({ grow: 8, yield: 3 }),
@@ -27,6 +28,7 @@ export const NPC_CATALOG = Object.freeze([
     }),
     lowBelow: 10,
     cooldown: 10,
+    firstWait: 5,
     orderMs: 300_000
   })
 ]);
@@ -51,10 +53,10 @@ export function npcCapacityExemption(farmers) {
 // Everything but `p` counts down, so only `p` (and `back`) ever depend on the wall clock.
 
 const createNpc = (spec, period) => ({
-  pantry: Object.fromEntries(spec.items.map(item => [item.key, item.every * item.max])),
+  pantry: Object.fromEntries(spec.items.map(item => [item.key, item.start])),
   p: period,
   garden: null,
-  wait: spec.cooldown
+  wait: spec.firstWait
 });
 
 // Out-of-range counters are pulled back into range rather than refused: a huge one would freeze the NPC.

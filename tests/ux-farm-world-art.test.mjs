@@ -9,15 +9,15 @@ import { loadGame, createMemoryStorage, farmText } from "./helpers/game-harness.
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASE_TIME = 1_760_000_000_000;
 
-test("1. All 26 KF-UX.3 local SVG assets exist, are valid static XML SVGs, and contain no embedded scripts", () => {
-  assert.equal(farmWorldArt.ALL_WORLD_ART_ASSETS.length, 26);
+test("1. All 27 world art SVG assets exist, are valid static XML SVGs, and contain no embedded scripts", () => {
+  assert.equal(farmWorldArt.ALL_WORLD_ART_ASSETS.length, 27);
   assert.equal(Object.keys(farmWorldArt.ANIMAL_HABITAT_ASSETS).length, 3);
   assert.equal(Object.keys(farmWorldArt.BASE_PRODUCT_ASSETS).length, 12);
   assert.equal(Object.keys(farmWorldArt.DYNAMIC_PRODUCT_ASSETS).length, 2);
-  assert.equal(Object.keys(farmWorldArt.NPC_PORTRAIT_ASSETS).length, 8);
+  assert.equal(Object.keys(farmWorldArt.NPC_PORTRAIT_ASSETS).length, 9);
 
   const uniquePaths = new Set(farmWorldArt.ALL_WORLD_ART_ASSETS);
-  assert.equal(uniquePaths.size, 26, "All 26 new KF-UX.3 asset paths must be unique");
+  assert.equal(uniquePaths.size, 27, "All 27 world art asset paths must be unique");
 
   for (const rel of farmWorldArt.ALL_WORLD_ART_ASSETS) {
     assert.ok(rel.startsWith("./assets/farm/") && rel.endsWith(".svg"), `Unexpected asset path: ${rel}`);
@@ -109,6 +109,7 @@ test("4. All 5 farmers and 3 bulk merchants have distinct original portraits; un
     seenSrc.add(p.src);
   }
   assert.equal(seenSrc.size, 8);
+  assert.ok(!seenSrc.has(farmWorldArt.getNpcPortraitVisual("Nermin Nine", false).src), "the neighbour has her own portrait");
 
   const fb1 = farmWorldArt.getNpcPortraitVisual("Misafir Köylü", false, "🧑‍🌾");
   const fb2 = farmWorldArt.getNpcPortraitVisual("Misafir Köylü", false, "🧑‍🌾");

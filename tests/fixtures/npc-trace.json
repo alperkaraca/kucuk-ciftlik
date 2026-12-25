@@ -1,0 +1,760 @@
+{
+ "steps": [
+  {
+   "step": 30,
+   "state": "b59aec0ba1f65768",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 11,
+      "carrot": 13
+     },
+     "p": 30000001,
+     "garden": null,
+     "wait": 4
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 60,
+   "state": "c2ab59bc1520d352",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 10,
+      "carrot": 12
+     },
+     "p": 30000002,
+     "garden": null,
+     "wait": 3
+    }
+   },
+   "orders": 1
+  },
+  {
+   "step": 90,
+   "state": "856b97cec6e53ca4",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 9,
+      "carrot": 11
+     },
+     "p": 30000003,
+     "garden": {
+      "crop": "wheat",
+      "left": 8
+     },
+     "wait": 2
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 120,
+   "state": "3661e9b5e3658d61",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 8,
+      "carrot": 10
+     },
+     "p": 30000004,
+     "garden": {
+      "crop": "wheat",
+      "left": 7
+     },
+     "wait": 1
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 150,
+   "state": "e35a8d0ce8a6c055",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 7,
+      "carrot": 9
+     },
+     "p": 30000005,
+     "garden": {
+      "crop": "wheat",
+      "left": 6
+     },
+     "wait": 0
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 180,
+   "state": "e6aa7819b210b6ed",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 6,
+      "carrot": 13
+     },
+     "p": 30000006,
+     "garden": {
+      "crop": "wheat",
+      "left": 5
+     },
+     "wait": 10
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 210,
+   "state": "deefba2dbc84c296",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 5,
+      "carrot": 12
+     },
+     "p": 30000007,
+     "garden": {
+      "crop": "wheat",
+      "left": 4
+     },
+     "wait": 9
+    }
+   },
+   "orders": 1
+  },
+  {
+   "step": 240,
+   "state": "3fd5be75f63d724a",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 4,
+      "carrot": 11
+     },
+     "p": 30000008,
+     "garden": {
+      "crop": "wheat",
+      "left": 3
+     },
+     "wait": 8
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 270,
+   "state": "f431cc128bd3b6d4",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 3,
+      "carrot": 10
+     },
+     "p": 30000009,
+     "garden": {
+      "crop": "wheat",
+      "left": 2
+     },
+     "wait": 7
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 300,
+   "state": "4c7100e7031d462c",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 2,
+      "carrot": 9
+     },
+     "p": 30000010,
+     "garden": {
+      "crop": "wheat",
+      "left": 1
+     },
+     "wait": 6
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 330,
+   "state": "4aeb9e2ba9cc4abc",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 10,
+      "carrot": 8
+     },
+     "p": 30000011,
+     "garden": {
+      "crop": "carrot",
+      "left": 12
+     },
+     "wait": 5
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 360,
+   "state": "26ac7a3cc840ae34",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 9,
+      "carrot": 7
+     },
+     "p": 30000012,
+     "garden": {
+      "crop": "carrot",
+      "left": 11
+     },
+     "wait": 4
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 390,
+   "state": "449fea6650a86862",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 8,
+      "carrot": 6
+     },
+     "p": 30000013,
+     "garden": {
+      "crop": "carrot",
+      "left": 10
+     },
+     "wait": 3
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 420,
+   "state": "393e1ed2f8704086",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 7,
+      "carrot": 5
+     },
+     "p": 30000014,
+     "garden": {
+      "crop": "carrot",
+      "left": 9
+     },
+     "wait": 2
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 450,
+   "state": "fd00eff381a42284",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 6,
+      "carrot": 4
+     },
+     "p": 30000015,
+     "garden": {
+      "crop": "carrot",
+      "left": 8
+     },
+     "wait": 1
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 480,
+   "state": "fb4f781ea6eb1cf6",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 5,
+      "carrot": 3
+     },
+     "p": 30000016,
+     "garden": {
+      "crop": "carrot",
+      "left": 7
+     },
+     "wait": 0
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 510,
+   "state": "e9cca0508af22a17",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 4,
+      "carrot": 2
+     },
+     "p": 30000017,
+     "garden": {
+      "crop": "carrot",
+      "left": 6
+     },
+     "wait": 0
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 540,
+   "state": "329bd94d6fbc1a38",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 3,
+      "carrot": 6
+     },
+     "p": 30000018,
+     "garden": {
+      "crop": "carrot",
+      "left": 5
+     },
+     "wait": 10
+    }
+   },
+   "orders": 1
+  },
+  {
+   "step": 570,
+   "state": "111b64364a9abbe6",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 2,
+      "carrot": 5
+     },
+     "p": 30000019,
+     "garden": {
+      "crop": "carrot",
+      "left": 4
+     },
+     "wait": 9
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 600,
+   "state": "02d29f54ee5a2911",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 0,
+      "carrot": 0
+     },
+     "p": 30000140,
+     "garden": {
+      "crop": "wheat",
+      "left": 8
+     },
+     "wait": 0
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 630,
+   "state": "6c18b2a7f359008d",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 0,
+      "carrot": 0
+     },
+     "p": 30000141,
+     "garden": {
+      "crop": "wheat",
+      "left": 7
+     },
+     "wait": 10
+    }
+   },
+   "orders": 5
+  },
+  {
+   "step": 660,
+   "state": "fe060d69c45dad3f",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 14,
+      "carrot": 0
+     },
+     "p": 30000142,
+     "garden": {
+      "crop": "wheat",
+      "left": 6
+     },
+     "wait": 9
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 690,
+   "state": "0c9dec8173c3c58c",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 13,
+      "carrot": 0
+     },
+     "p": 30000143,
+     "garden": {
+      "crop": "wheat",
+      "left": 5
+     },
+     "wait": 8
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 720,
+   "state": "c5c7c93015d4d769",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 12,
+      "carrot": 0
+     },
+     "p": 30000144,
+     "garden": {
+      "crop": "wheat",
+      "left": 4
+     },
+     "wait": 7
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 750,
+   "state": "28ea5188e142920b",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 11,
+      "carrot": 0
+     },
+     "p": 30000145,
+     "garden": {
+      "crop": "wheat",
+      "left": 3
+     },
+     "wait": 6
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 780,
+   "state": "22ca66da35433bf1",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 10,
+      "carrot": 0
+     },
+     "p": 30000146,
+     "garden": {
+      "crop": "wheat",
+      "left": 2
+     },
+     "wait": 5
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 810,
+   "state": "5e595bcc6bc88e24",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 9,
+      "carrot": 0
+     },
+     "p": 30000147,
+     "garden": {
+      "crop": "wheat",
+      "left": 1
+     },
+     "wait": 4
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 840,
+   "state": "a5179954ac85ed10",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 17,
+      "carrot": 0
+     },
+     "p": 30000148,
+     "garden": {
+      "crop": "carrot",
+      "left": 12
+     },
+     "wait": 3
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 870,
+   "state": "fbc35a1121d1e43e",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 16,
+      "carrot": 0
+     },
+     "p": 30000149,
+     "garden": {
+      "crop": "carrot",
+      "left": 11
+     },
+     "wait": 2
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 900,
+   "state": "caa7c3e4a46ce11a",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 15,
+      "carrot": 0
+     },
+     "p": 30000150,
+     "garden": {
+      "crop": "carrot",
+      "left": 10
+     },
+     "wait": 1
+    }
+   },
+   "orders": 2
+  },
+  {
+   "step": 930,
+   "state": "9660a579aa0316b1",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 14,
+      "carrot": 0
+     },
+     "p": 30000151,
+     "garden": {
+      "crop": "carrot",
+      "left": 9
+     },
+     "wait": 10
+    }
+   },
+   "orders": 5
+  },
+  {
+   "step": 960,
+   "state": "604a273a395bfed0",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 13,
+      "carrot": 29
+     },
+     "p": 30000152,
+     "garden": {
+      "crop": "carrot",
+      "left": 8
+     },
+     "wait": 9
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 990,
+   "state": "7cc64bf10cb91589",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 12,
+      "carrot": 28
+     },
+     "p": 30000153,
+     "garden": {
+      "crop": "carrot",
+      "left": 7
+     },
+     "wait": 8
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 1020,
+   "state": "c30b7e467596d7e0",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 11,
+      "carrot": 27
+     },
+     "p": 30000154,
+     "garden": {
+      "crop": "carrot",
+      "left": 6
+     },
+     "wait": 7
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 1050,
+   "state": "6233039d57381a2c",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 10,
+      "carrot": 26
+     },
+     "p": 30000155,
+     "garden": {
+      "crop": "carrot",
+      "left": 5
+     },
+     "wait": 6
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 1080,
+   "state": "64e9ba33c584c0d4",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 9,
+      "carrot": 25
+     },
+     "p": 30000156,
+     "garden": {
+      "crop": "carrot",
+      "left": 4
+     },
+     "wait": 5
+    }
+   },
+   "orders": 3
+  },
+  {
+   "step": 1110,
+   "state": "4a7500b1c4c274ef",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 8,
+      "carrot": 24
+     },
+     "p": 30000157,
+     "garden": {
+      "crop": "carrot",
+      "left": 3
+     },
+     "wait": 4
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 1140,
+   "state": "c7dfd72211306a9d",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 7,
+      "carrot": 23
+     },
+     "p": 30000158,
+     "garden": {
+      "crop": "carrot",
+      "left": 2
+     },
+     "wait": 3
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 1170,
+   "state": "dba06c06fb926416",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 6,
+      "carrot": 22
+     },
+     "p": 30000159,
+     "garden": {
+      "crop": "carrot",
+      "left": 1
+     },
+     "wait": 2
+    }
+   },
+   "orders": 4
+  },
+  {
+   "step": 1200,
+   "state": "55dc83a157c7188a",
+   "npcs": {
+    "nine": {
+     "pantry": {
+      "wheat": 5,
+      "carrot": 30
+     },
+     "p": 30000160,
+     "garden": {
+      "crop": "wheat",
+      "left": 8
+     },
+     "wait": 1
+    }
+   },
+   "orders": 4
+  }
+ ],
+ "asked": 2,
+ "delivered": 4
+}

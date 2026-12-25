@@ -34,6 +34,7 @@ export const NPC_PORTRAIT_ASSETS = Object.freeze({
   "Zeynep": "./assets/farm/npcs/zeynep.svg",
   "Veli Amca": "./assets/farm/npcs/veli-amca.svg",
   "Elif": "./assets/farm/npcs/elif.svg",
+  "Nermin Nine": "./assets/farm/npcs/nermin-nine.svg",
   "Tüccar Cemil": "./assets/farm/npcs/tuccar-cemil.svg",
   "Tüccar Selma": "./assets/farm/npcs/tuccar-selma.svg",
   "Tüccar Murat": "./assets/farm/npcs/tuccar-murat.svg"
