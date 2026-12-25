@@ -507,6 +507,11 @@ h2{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:-.01em}
 .mk .mk-name{font-size:.73rem;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .mk small{display:block;font-size:.7rem;color:var(--muted)}
 .mk:disabled,.sell:disabled{opacity:.45;cursor:default}
+.inv-tools{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px}
+.inv-tools input{flex:1 1 100%;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink)}
+.inv-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px}
+.inv-tools[hidden],.inv-pager[hidden],#invClear[hidden]{display:none}
+.inv>.hint{grid-column:1/-1}
 
 .item-art{position:relative;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;pointer-events:none}
 .item-art.lg{width:46px;height:46px}
@@ -967,7 +972,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             </div>
           </div>
           <p class="hint">Tarla ürünleri pazarda %70 fiyatla (Pazar Tezgâhı ile artar), işlenmiş ürünler tam fiyatla satılır. Çiftçiler pazardan daha iyi öder.</p>
+          <div class="inv-tools" id="invTools" hidden>
+            <input type="search" id="invSearch" placeholder="Ürün ara" aria-label="Pazarda ürün ara" autocomplete="off" enterkeyhint="search">
+            <div class="seg" role="group" aria-label="Ürün kategorisi">
+              <button id="invCatAll" class="on" aria-pressed="true">Tümü</button>
+              <button id="invCatCrop" aria-pressed="false">Tarla</button>
+              <button id="invCatAnimal" aria-pressed="false">Hayvan</button>
+              <button id="invCatAtelier" aria-pressed="false">Atölye</button>
+            </div>
+            <div class="seg"><button id="invStock" aria-pressed="false">Yalnız stoktakiler</button></div>
+            <button class="sell sec" id="invClear" hidden>Süzgeçleri temizle</button>
+          </div>
           <div class="inv" id="inv"></div>
+          <div class="inv-pager" id="invPager" hidden>
+            <button class="sell sec" id="invPrev">‹ Önceki</button>
+            <span class="hint" id="invPageInfo" aria-live="polite"></span>
+            <button class="sell sec" id="invNext">Sonraki ›</button>
+          </div>
           <div class="sec-head"><h2>Çiftçiler &amp; Toptancılar</h2></div>
           <p class="hint">Siparişler ekili ürünlerin, stoğun ve üretim kapasitene göre şekillenir.</p>
           <div class="stack" id="farmers"></div>
@@ -2328,24 +2349,87 @@ function sellMarket(k){flow.sellCrop(k)}
 function sellProd(k){flow.sellProduct(k)}
 
 let sig="",invSig="";
+// Market stock view, never saved. It appears once the list outgrows one page or a filter is set.
+// invKeys fixes the card order until the player changes the view or reopens the tab: a card that sells out
+// stays in place, and newly stocked items join the end, so nothing moves under a finger.
+const INV_PAGE=24,ANIMAL_PRODUCTS=new Set(["egg","milk","honey"]);
+const INV_CATS={all:"invCatAll",crop:"invCatCrop",animal:"invCatAnimal",atelier:"invCatAtelier"};
+let invView={q:"",cat:"all",stock:false,page:0},invKeys=null;
+const foldName=s=>s.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").trim();
+const invFiltering=()=>invView.q!==""||invView.cat!=="all"||invView.stock;
+function invMatches([type,k]){
+  const prod=type==="p";
+  const cat=!prod?"crop":ANIMAL_PRODUCTS.has(k)?"animal":"atelier";
+  return (invView.cat==="all"||invView.cat===cat)
+    &&(!invView.stock||(prod?S.prod[k]:S.inv[k])>0)
+    &&(!invView.q||foldName((prod?PROD:CROPS)[k].n).includes(invView.q));
+}
+function cropStockCard(k){
+  const cnt=S.inv[k]||0,unitP=rules.cropMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
+  const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
+  const cVis=farmArt.getCropVisual(k,CROPS[k]);
+  return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"} aria-label="${escHtml(CROPS[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(cVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(CROPS[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+}
+function productStockCard(k){
+  const cnt=S.prod[k]||0,unitP=rules.productMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
+  const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
+  const pVis=farmWorldArt.getProductVisual(k,PROD[k]);
+  return `<button class="mk" data-p="${escHtml(k)}"${cnt?"":" disabled"} aria-label="${escHtml(PROD[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(pVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(PROD[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
+}
 function renderInventory(){
   if(S.tab!=="market")return;
-  const s=JSON.stringify([lvl(),S.inv,S.prod,mult(),pm(),S.up.stand,S.sellMode,S.season]);
+  const s=JSON.stringify([lvl(),S.inv,S.prod,mult(),pm(),S.up.stand,S.sellMode,S.season,invView]);
   if(s===invSig)return;invSig=s;
-  invEl.innerHTML=Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>{
-    const cnt=S.inv[k]||0,unitP=rules.cropMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
-    const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-    const cVis=farmArt.getCropVisual(k,CROPS[k]);
-    return `<button class="mk" data-k="${escHtml(k)}" ${cnt?"":"disabled"} aria-label="${escHtml(CROPS[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(cVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(CROPS[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
-  }).join("");
-  invEl.insertAdjacentHTML("beforeend",Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>{
-    const cnt=S.prod[k],unitP=rules.productMarketUnitPrice(k,S,CROPS,PROD,SEASONS);
-    const lbl=S.sellMode==="one"||cnt<=1?`🪙${fmtNum(unitP)}`:`🪙${fmtNum(unitP*cnt)}`;
-    const pVis=farmWorldArt.getProductVisual(k,PROD[k]);
-    return `<button class="mk" data-p="${escHtml(k)}" aria-label="${escHtml(PROD[k].n)} stok ${cnt}, ${S.sellMode==="one"?"1 sat":"sat"} ${lbl}"><span class="mk-row">${renderItemArtHtml(pVis,"sm")}<span>${cnt}</span></span><span class="mk-name">${escHtml(PROD[k].n)}</span><small>${S.sellMode==="one"?"1 sat":"sat"} ${lbl}</small></button>`;
-  }).join(""));
+  let shown=[
+    ...Object.keys(CROPS).filter(k=>lvReq(k)<=lvl()).map(k=>["c",k]),
+    ...Object.keys(PROD).filter(k=>S.prod[k]>0).map(k=>["p",k])
+  ];
+  const paged=invKeys!==null||invFiltering()||shown.length>INV_PAGE;
+  let pages=1;
+  if(paged){
+    const known=new Set((invKeys||[]).map(String));
+    invKeys=[...(invKeys||[]),...shown.filter(x=>invMatches(x)&&!known.has(String(x)))];
+    pages=Math.max(1,Math.ceil(invKeys.length/INV_PAGE));
+    invView.page=Math.min(invView.page,pages-1);
+    shown=invKeys.slice(invView.page*INV_PAGE,(invView.page+1)*INV_PAGE);
+    invSig=JSON.stringify([lvl(),S.inv,S.prod,mult(),pm(),S.up.stand,S.sellMode,S.season,invView]);
+  }
+  $("invTools").hidden=!paged;
+  $("invClear").hidden=!invFiltering();
+  Object.entries(INV_CATS).forEach(([cat,id])=>{const on=invView.cat===cat;$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on?"true":"false")});
+  $("invStock").classList.toggle("on",invView.stock);$("invStock").setAttribute("aria-pressed",invView.stock?"true":"false");
+  $("invPager").hidden=pages<2;
+  $("invPageInfo").textContent=`${invView.page+1} / ${pages}`;
+  $("invPrev").disabled=invView.page===0;$("invNext").disabled=invView.page>=pages-1;
+  invEl.innerHTML=shown.length?shown.map(([type,k])=>type==="p"?productStockCard(k):cropStockCard(k)).join("")
+    :`<p class="hint">Bu aramaya ya da süzgece uyan ürün yok.</p>`;
   invEl.querySelectorAll(".mk").forEach(b=>b.onclick=()=>b.dataset.p?sellProd(b.dataset.p):sellMarket(b.dataset.k));
 }
+// A new visit drops sold-out cards from a filtered list and puts newcomers back in catalogue order.
+function reopenInventory(){
+  if(invKeys){invKeys=null;invSig=""}
+  renderInventory();
+}
+function setInvView(patch){
+  invView={...invView,page:0,...patch};
+  invKeys=null;invSig="";
+  renderInventory();
+}
+function clearInvView(){
+  $("invSearch").value="";
+  invView={q:"",cat:"all",stock:false,page:0};
+  invKeys=null;invSig="";
+}
+function turnInvPage(step){
+  invView.page=Math.max(0,invView.page+step);
+  renderInventory();
+}
+$("invSearch").oninput=()=>setInvView({q:foldName($("invSearch").value)});
+Object.entries(INV_CATS).forEach(([cat,id])=>{$(id).onclick=()=>setInvView({cat})});
+$("invStock").onclick=()=>setInvView({stock:!invView.stock});
+$("invClear").onclick=()=>{clearInvView();renderInventory()};
+$("invPrev").onclick=()=>turnInvPage(-1);
+$("invNext").onclick=()=>turnInvPage(1);
 // Farmer cards are few and their timer bars read the clock every frame, so they are drawn even while the tab is closed.
 function renderMarket(){
   renderInventory();
@@ -2693,7 +2777,7 @@ function switchTab(t,persist=true){
     if(on)p.removeAttribute("hidden");
     else p.setAttribute("hidden","");
   });
-  if(S.tab==="market")renderInventory();
+  if(S.tab==="market")reopenInventory();
   else if(S.tab==="workshop")renderRecipes();
   if(persist)save();
 }
@@ -2864,6 +2948,7 @@ function importSaveCode(rawInput){
   setToolFilter(S.toolFilter||"all",false);
   setRecFilter(S.recFilter||"all",false);
   setSellMode(S.sellMode||"all",false);
+  clearInvView();
   switchTab(S.tab||"market",false);
   sig=invSig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
   lastStewardCycle=null;
@@ -2942,6 +3027,7 @@ function performFullReset(){
   setToolFilter("all",false);
   setRecFilter("all",false);
   setSellMode("all",false);
+  clearInvView();
   switchTab("market",false);
   sig=invSig=recSig=qSig=shSig=landSig=evoSig=stSig=achSig=henSig=cowSig=beeSig=stewardSig="";
   lastStewardCycle=null;
