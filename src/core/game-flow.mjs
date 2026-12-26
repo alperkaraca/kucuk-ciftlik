@@ -2,6 +2,7 @@
 // Computes no game rules of its own. Zero DOM, window, localStorage, Web Audio, Date.now(),
 // Math.random() or timers: time, randomness, state and presentation all come through ports.
 import { applyActionChanges } from "./apply-changes.mjs";
+import { NPC_CATALOG, advanceNpcs, decideNpc, isNpcOrder, receiveNpcDelivery } from "./npc.mjs";
 import {
   RngExhaustedError, STREAM_IDS, createRngState, createStreamPorts, prepareRngState, reseedExhausted,
   startSequenceAfterReset, streamNearLimit
@@ -22,6 +23,8 @@ export function createGameFlow(modules, ports) {
   // getState/getCatalogs are asked on every use: import and reset replace the state object.
   const { getState, getCatalogs, onCatalogGrowth, now, random, emit } = ports;
   const { seedWords, onRngHalt } = ports;
+  // KF-04.1: off unless the caller says so.
+  const npcEnabled = ports.npcEnabled === true;
   const seeded = typeof random !== "function";
   const draw = seeded ? random : Object.fromEntries(Object.keys(STREAM_IDS).map(name => [name, random]));
   const applyDeps = {
@@ -140,12 +143,13 @@ export function createGameFlow(modules, ports) {
       return;
     }
     apply(res.changes);
-    const { farmerName, itemKey, quantity, payment, xpFactor } = res.data;
+    const { farmerName, itemKey, quantity, payment, xpFactor, npc } = res.data;
+    if (npc) apply(receiveNpcDelivery(getState(), { npcId: npc, itemKey, quantity }));
     advanceQuests("deal", null, 1);
     advanceQuests("earn", null, payment);
     const xp = xpForSale(itemKey, quantity, xpFactor);
     const levelUp = grantXp(xp);
-    emit("outcome", { code: "ORDER_SOLD", farmerName, payment, xp, levelUp });
+    emit("outcome", { code: "ORDER_SOLD", farmerName, payment, xp, levelUp, ...(npc ? { npc } : {}) });
     finishAction();
   }
 
@@ -531,7 +535,12 @@ export function createGameFlow(modules, ports) {
   function tick() {
     const nowMs = now();
     const pruned = schedulerActions.pruneExpiredOrders(getState(), { nowMs });
-    if (pruned.ok && pruned.changes) apply(pruned.changes);
+    if (pruned.ok && pruned.changes) {
+      // The list is the only record of a request, so its expiry is seen only as it is removed.
+      const lapsed = getState().farmers.filter(f => isNpcOrder(f) && !(f.until > nowMs));
+      apply(pruned.changes);
+      for (const f of lapsed) emit("npc-expired", { id: f.npc, name: f.n, emoji: f.e, itemKey: f.crop });
+    }
     tickWorld(nowMs);
     ensureQuests();
     collectPassiveIncome(nowMs);
@@ -548,6 +557,34 @@ export function createGameFlow(modules, ports) {
       if (next.ok && next.changes) apply(next.changes);
       persist();
     }
+    runNpcs(nowMs);
+  }
+
+  // --- Neighbour (KF-04.1) ---
+  // Last in the tick, with the tick's clock value and no draw. Switched off with no stored block it
+  // reads and writes nothing.
+  function runNpcs(nowMs) {
+    const res = advanceNpcs(getState(), getCatalogs(), { nowMs, enabled: npcEnabled });
+    if (!res.ok || !res.changes) return;
+    apply(res.changes);
+    for (const { action, id, order } of res.data.decisions) {
+      if (action === "ask") emit("npc-request", { id, name: order.n, emoji: order.e, itemKey: order.crop, quantity: order.q });
+    }
+    if (res.data.persist) persist();
+  }
+
+  // What the neighbour is doing, for the screen. Reads only and draws nothing; null when switched off.
+  function neighbour(id) {
+    if (!npcEnabled) return null;
+    const spec = NPC_CATALOG.find(s => s.id === id);
+    const npc = getState().npcs?.[id];
+    if (!spec || !npc) return null;
+    return {
+      name: spec.name,
+      emoji: spec.emoji,
+      order: getState().farmers.find(f => isNpcOrder(f, id)) ?? null,
+      decision: decideNpc(getState(), getCatalogs(), spec, npc, now())
+    };
   }
 
   // --- Offline return (KF-03C.2) ---
@@ -654,6 +691,6 @@ export function createGameFlow(modules, ports) {
   };
   return {
     ...Object.fromEntries(Object.entries(entries).map(([name, action]) => [name, guarded(action)])),
-    rngHalted, prepareRng, reseedRng, recoverRng, keptFarm
+    neighbour, rngHalted, prepareRng, reseedRng, recoverRng, keptFarm
   };
 }

@@ -262,7 +262,7 @@ class FakeDocument {
       "quickbar", "qHarvest", "qPlant", "qWater", "qAuto", "stewardPanel", "stewardLevel", "stewardToggle", "stewardExpand", "stewardPlantPause", "stewardStatus", "stewardBody", "stewardCrop", "stewardCropHint", "stewardMinCoins", "stewardEgg", "stewardMilk", "stewardHoney", "stewardWater", "stewardTierNote", "stewardSummary", "stewardFieldPlan", "stewardFieldCounts", "stewardPlanDetails", "stewardPlanCrop", "stewardPlanCount", "stewardPlanApply", "stewardPlanClear", "stewardPlanMessage", "stewardGreenhouse", "stewardCropLabel",
       "workspaceGrid", "farmColumn", "panelColumn", "dragMode", "farmStage", "field", "ghWrap", "msg",
       "bdgMarket", "bdgWork", "bdgQuests", "bdgShop",
-      "sell1", "sellAll", "inv", "farmers",
+      "sell1", "sellAll", "inv", "neighbour", "farmers",
       "invTools", "invSearch", "invCatAll", "invCatCrop", "invCatAnimal", "invCatAtelier", "invStock", "invClear",
       "invPager", "invPrev", "invPageInfo", "invNext",
       "hen", "cow", "bee", "rfAll", "rfCan", "recipes",
@@ -479,6 +479,8 @@ export function loadGame(options = {}) {
   const seeded = options.seeded || options.rngSeed !== undefined || !(options.compat ||
     options.random !== undefined || options.env?.gameRandom !== undefined || process.env.KF_RNG_MODE === "compat");
   const env = { ...options.env };
+  // KF-04.1: a test says when it wants the neighbour, so the game's own switch cannot move old traces.
+  env.npcEnabled ??= false;
   if (!seeded) env.gameRandom ??= () => rng();
   else if (options.rngSeed !== undefined) env.seedWords ??= () => options.rngSeed;
   windowObj.__KF_INIT_APP__(options.rules || coreRules, options.actions || coreActions, options.economyActions || coreEconomyActions, options.progressionActions || coreProgressionActions, options.worldActions || coreWorldActions, options.schedulerActions || coreSchedulerActions, options.saveState || coreSaveState, options.storageAdapter || coreStorageAdapter, options.farmArt || uiFarmArt, options.farmAudio || uiFarmAudio, options.farmMusic || uiFarmMusic, options.farmWorldArt || uiFarmWorldArt, options.farmHud || uiFarmHud, options.gameFlow || coreGameFlow, options.farmGuide || uiFarmGuide, options.farmGoals || uiFarmGoals, env);

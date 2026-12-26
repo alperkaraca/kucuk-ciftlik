@@ -2,6 +2,7 @@
 // Zero DOM, window, localStorage, Web Audio, Date.now(), Math.random(), timers, or input mutation.
 import * as rules from "./rules.mjs";
 import { ANIMAL_STEP_MS, createOrderPlanner } from "./order-capacity.mjs";
+import { npcCapacityExemption } from "./npc.mjs";
 import * as actions from "./actions.mjs";
 
 export const FARMER_SPECS = Object.freeze([
@@ -1063,7 +1064,8 @@ export function createFarmerOrder(state, catalogs, params) {
 
   const callLevel = state.up && Number.isFinite(state.up.call) ? state.up.call : 0;
   const maxNormal = FARMER_BASE_CAPACITY + callLevel;
-  const activeNormal = state.farmers.filter(x => x && !x.bulk).length;
+  // KF-04.1: the neighbour's request comes on top of the farmers' places.
+  const activeNormal = state.farmers.filter(x => x && !x.bulk).length - npcCapacityExemption(state.farmers);
   if (activeNormal >= maxNormal) {
     return rejectResult("FARMER_CAPACITY_FULL", { activeNormal, maxNormal });
   }

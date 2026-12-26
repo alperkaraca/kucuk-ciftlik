@@ -23,7 +23,7 @@ function persistCatalogs() {
  * Opens a farm from a parsed save, or a new one. `clock.ms` is the current time. `disk` is what
  * the page would have written to storage, or null if it has not saved yet.
  */
-export function openHeadlessFarm({ raw = null, clock, seedWords, random, emit = () => {} }) {
+export function openHeadlessFarm({ raw = null, clock, seedWords, random, emit = () => {}, npcEnabled = false }) {
   const persisted = persistCatalogs();
   const params = { getNowMs: () => clock.ms };
   let state, rngReset;
@@ -57,6 +57,7 @@ export function openHeadlessFarm({ raw = null, clock, seedWords, random, emit = 
     seedWords: () => [...seedWords],
     onRngHalt: info => farm.halts.push(info),
     emit,
+    npcEnabled,
     commit: farm.save,
     persist: farm.save
   });

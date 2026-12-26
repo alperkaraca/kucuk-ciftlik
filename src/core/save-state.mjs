@@ -3,6 +3,7 @@
 import * as rules from "./rules.mjs";
 import { normalizeFieldPlan } from "./scheduler-actions.mjs";
 import { createRngState, describeRngReset, normalizeRngState } from "./rng.mjs";
+import { normalizeNpcs } from "./npc.mjs";
 
 export const SAVE_STORAGE_KEY = "ciftlik-v1";
 export const SAVE_SCHEMA_VERSION = 2;
@@ -489,6 +490,8 @@ export function validateAndMigrateSave(raw, catalogs, params) {
       }
       const item = { n: f.n, e: f.e, crop: f.crop, q: f.q, pay: f.pay, dur: f.dur, until: f.until };
       if (f.bulk) item.bulk = true;
+      // KF-04.1: whose request this is. A malformed mark is dropped, never a reason to refuse the farm.
+      else if (typeof f.npc === "string" && /^[a-z][a-z0-9]{0,15}$/.test(f.npc)) item.npc = f.npc;
       cleanFarmers.push(item);
     }
   }
@@ -735,6 +738,9 @@ export function validateAndMigrateSave(raw, catalogs, params) {
   if (cleanEv) state.ev = cleanEv;
   if (cleanCrow) state.crow = cleanCrow;
   if (cleanSteward) state.steward = cleanSteward;
+  // KF-04.1: optional. An unusable block is left out and the neighbour starts over.
+  const cleanNpcs = normalizeNpcs(raw.npcs);
+  if (cleanNpcs) state.npcs = cleanNpcs;
 
   // Judged only after the whole farm was accepted, and never a reason to refuse it. A refused block
   // is left out of the state, and rngReset says what is known about it.

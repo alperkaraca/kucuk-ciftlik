@@ -560,6 +560,7 @@ h2{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:-.01em}
   border:2px solid var(--line);border-radius:14px;padding:9px 11px;
   transition:transform .14s,border-color .18s;
 }
+#neighbour:not(:empty){margin-top:10px}
 .card.bulk{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
 .card.done{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
 .card .av{font-size:1.95rem;flex-shrink:0}
@@ -989,6 +990,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <span class="hint" id="invPageInfo" aria-live="polite"></span>
             <button class="sell sec" id="invNext">Sonraki ›</button>
           </div>
+          <div id="neighbour"></div>
           <div class="sec-head"><h2>Çiftçiler &amp; Toptancılar</h2></div>
           <p class="hint">Siparişler ekili ürünlerin, stoğun ve üretim kapasitene göre şekillenir.</p>
           <div class="stack" id="farmers"></div>
@@ -1249,6 +1251,9 @@ window.__KF_INIT_APP__=function initKucukCiftlikApp(rules,actions,economyActions
   // that cannot be canonicalized.
   const clockNow=runtime.nowMs||(()=>Date.now());
   const gameRandom=runtime.gameRandom||null;
+  // KF-04.1: the neighbour is on. Turned off again, a saved neighbour only has its clock moved.
+  const NPC_ENABLED=true;
+  const npcEnabled=runtime.npcEnabled??NPC_ENABLED;
   const seedWords=runtime.seedWords||(()=>{try{return Array.from(window.crypto.getRandomValues(new Uint32Array(2)))}catch(e){return [clockNow()>>>0,(Math.random()*0x100000000)>>>0]}});
   const visualSeed=()=>{try{return window.crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return 0x6b667578}};
   const visualRandom=runtime.visualRandom||farmAudio.createAudioPrng(visualSeed());
@@ -1560,6 +1565,8 @@ const GAME_EVENTS={
     say(`${cs.e} Mevsim değişti: ${cs.n}! ${cs.d}`);
   },
   "bulk-order":({itemKey:k,quantity:q})=>say(`🧳 Toptan sipariş! ${q}× ${ico(k)} ${nm(k)} isteniyor, normalin 2,5 katı ödenir (10 dk).`),
+  "npc-request":({name,emoji,itemKey:k,quantity:q})=>say(`${emoji} ${name} senden ${q}× ${ico(k)} ${nm(k)} istiyor. Pazar’a bak.`),
+  "npc-expired":({name,emoji,itemKey:k})=>say(`${emoji} ${name}’nin ${ico(k)} ${nm(k)} isteğinin süresi doldu.`),
   "crow-ate":()=>say("🐦 Kuzgun ekinini yedi!"),
   "event-spawned":({kind})=>{
     if(kind==="rain"){sfx.water();say("🌧️ Yağmur başladı, tüm ekinler sulandı!");}
@@ -1642,7 +1649,7 @@ const GAME_OUTCOMES={
   ORDER_SOLD:r=>{
     guide.sold=true;
     const up=levelUpText(r.levelUp);
-    sfx.coin();fx.trigger("reward",$("coins"));say(`${r.farmerName} ile anlaştın: +${r.payment} 🪙, +${r.xp} XP. ${up}`);
+    sfx.coin();fx.trigger("reward",$("coins"));say(r.npc?`👵 ${r.farmerName}: “Ellerine sağlık evladım!” +${r.payment} 🪙, +${r.xp} XP. ${up}`:`${r.farmerName} ile anlaştın: +${r.payment} 🪙, +${r.xp} XP. ${up}`);
   },
   CROP_SOLD:r=>{
     guide.sold=true;
@@ -1682,6 +1689,7 @@ const flow=gameFlow.createGameFlow(
     onCatalogGrowth:()=>{toolList=saveState.buildToolList(CROPS)},
     now:clockNow,
     random:gameRandom||gameFlow.createStreamPorts(()=>S.rng),
+    npcEnabled,
     seedWords,
     onRngHalt,
     emit:(type,data)=>GAME_EVENTS[type](data),
@@ -2431,8 +2439,36 @@ $("invClear").onclick=()=>{clearInvView();renderInventory()};
 $("invPrev").onclick=()=>turnInvPage(-1);
 $("invNext").onclick=()=>turnInvPage(1);
 // Farmer cards are few and their timer bars read the clock every frame, so they are drawn even while the tab is closed.
+// KF-04.1: the neighbour's words. The core gives a reason code; the sentence lives here. A period is a minute.
+// What she says herself: no counters and no rule names.
+const NPC_TEXT={
+  ORDER_OPEN:v=>`Evde ${v.own} azaldı. Bana biraz getirebilir misin?`,
+  STOCKED:()=>"Bugün evde her şeyim var, sağ ol evladım.",
+  LOW_STOCK:v=>`Evde ${v.own} azaldı, bahçeye biraz ekeyim.`,
+  OWN_HARVEST:v=>`Bahçeme biraz ${v.item} ektim.`,
+  COOLDOWN:v=>`Evde ${v.own} azaldı ama biraz daha idare ederim.`,
+  LIST_FULL:v=>`Evde ${v.own} azaldı ama senin işin başından aşkın.`,
+  NOT_FEASIBLE:v=>`Evde ${v.own} azaldı ama seni şimdi yormayayım.`,
+  RUNS_OUT:v=>`Evde ${v.own} bitmek üzere.`
+};
+const NPC_OWN={wheat:"buğdayım",carrot:"havucum"};
+const npcItem=k=>nm(k).toLocaleLowerCase("tr-TR");
+let neighbourSig="";
+function renderNeighbour(){
+  if(!npcEnabled||S.tab!=="market")return;
+  const s=JSON.stringify([S.npcs?.nine,S.farmers.filter(f=>f.npc).map(f=>f.crop),S.farmers.length]);
+  if(s===neighbourSig)return;neighbourSig=s;
+  const n=flow.neighbour("nine");
+  if(!n){$("neighbour").innerHTML="";return}
+  const d=n.decision,item=n.order?n.order.crop:d.item;
+  const text=NPC_TEXT[d.reason]({item:item?npcItem(item):"",own:item?NPC_OWN[item]:""});
+  const face=farmWorldArt.getNpcPortraitVisual(n.name,false,n.emoji);
+  $("neighbour").innerHTML=`<div class="card"><span class="npc-art"><img class="npc-sprite" src="${escHtml(face.src)}" alt="" draggable="false"></span><div class="info"><b>${escHtml(n.name)}</b> <small>komşun</small><br>${escHtml(text)}</div></div>`;
+}
+
 function renderMarket(){
   renderInventory();
+  renderNeighbour();
   const s=JSON.stringify([lvl(),S.inv,S.prod,mult(),pm(),S.up.stand,S.sellMode,S.season,S.farmers.map(f=>[f.n,f.crop,f.q,f.pay])]);
   if(s!==sig){
     sig=s;
@@ -2777,7 +2813,7 @@ function switchTab(t,persist=true){
     if(on)p.removeAttribute("hidden");
     else p.setAttribute("hidden","");
   });
-  if(S.tab==="market")reopenInventory();
+  if(S.tab==="market"){reopenInventory();renderNeighbour()}
   else if(S.tab==="workshop")renderRecipes();
   if(persist)save();
 }

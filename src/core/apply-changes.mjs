@@ -99,4 +99,5 @@ export function applyActionChanges(state, catalogs, ch, deps) {
   if (ch.nextBulk !== undefined) state.nextBulk = ch.nextBulk;
   if (ch.next !== undefined) state.next = ch.next;
   if (ch.steward) state.steward = { ...ch.steward };
+  if (ch.npcs) state.npcs = ch.npcs;
 }
