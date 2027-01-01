@@ -156,12 +156,12 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
 .season-pill small{color:var(--muted);font-size:.74rem;font-variant-numeric:tabular-nums}
 
 .event{
-  display:none;align-items:center;gap:10px;border-radius:14px;padding:9px 13px;
+  display:flex;visibility:hidden;align-items:center;gap:10px;border-radius:14px;padding:9px 13px;
   background:color-mix(in srgb,var(--gold) 22%,var(--panel));
   border:2px solid var(--gold);font-size:.9rem;font-weight:500;
   box-shadow:0 3px 10px color-mix(in srgb,var(--gold) 24%,transparent);
 }
-.event.on{display:flex}
+.event.on{visibility:visible}
 .event .e{font-size:1.45rem;flex-shrink:0}
 
 .seed-dock{
@@ -249,6 +249,11 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
   font-size:.83rem;
 }
 .hot-bar b{font-weight:600}
+/* The event, tip and hot-crop strips share one cell as tall as the tallest of them, so opening or closing one
+   never moves the fields. An event covers the tip, and the tip covers the hot crops. */
+.notice-slot{display:grid}
+.notice-slot>*{grid-area:1/1;min-width:0}
+.notice-slot.has-guide>.hot-bar,.notice-slot.has-event>.hot-bar,.notice-slot.has-event>#guideBar,.notice-slot>.notice-sizer{visibility:hidden}
 .bg-season-layer{opacity:0;transition:opacity .7s}
 :root[data-season="spring"] .bg-season-layer.spring{opacity:.72}
 :root[data-season="summer"] .bg-season-layer.summer{opacity:.55}
@@ -330,11 +335,11 @@ h1{font-size:1.4rem;margin:0;font-weight:600;line-height:1.1;letter-spacing:-.01
   font-size:.83rem;
 }
 .guide-bar button{background:transparent;border:0;color:var(--ink);cursor:pointer;font-size:1rem;flex-shrink:0;min-width:44px;min-height:44px;margin:-6px -8px -6px 0}
-/* Every tip shares one grid cell, so the bar is always as tall as the longest and the fields never move. */
-.guide-text,#guideSizer{display:grid;min-width:0}
-.guide-text{flex:1}
-.guide-text>*,#guideSizer>*{grid-area:1/1}
-#guideSizer{visibility:hidden}
+/* Every possible text of a strip shares one grid cell in its sizer, so the slot is sized for the longest. */
+.guide-text{flex:1;min-width:0}
+.notice-sizer .guide-text{display:grid}
+.notice-sizer .guide-text>*{grid-area:1/1}
+.notice-sizer .close-space{flex-shrink:0;width:44px;height:44px;margin:-6px -8px -6px 0}
 #goalsBox summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
 #goalsBox summary::before{content:"▸"}
 #goalsBox[open] summary::before{content:"▾"}
@@ -858,9 +863,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </button>
     </div>
 
-    <div class="event" id="event" aria-live="polite"><span class="e" id="evE"></span><span id="evT"></span></div>
-    <div class="hot-bar" id="hotBar"></div>
-    <div class="guide-bar" id="guideBar" style="display:none"><span class="guide-text"><span id="guideTxt" aria-live="polite"></span><span id="guideSizer" aria-hidden="true"></span></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
+    <div class="notice-slot" id="noticeSlot" tabindex="-1" role="group" aria-label="Bildirimler">
+      <div class="event" id="event" aria-live="polite"><span class="e" id="evE"></span><span id="evT"></span></div>
+      <div class="hot-bar" id="hotBar"></div>
+      <div class="guide-bar" id="guideBar" style="display:none"><span class="guide-text"><span id="guideTxt" aria-live="polite"></span></span><button id="closeGuide" aria-label="İpucunu kapat">✕</button></div>
+      <div class="guide-bar notice-sizer" aria-hidden="true"><span class="guide-text" id="guideSizer"></span><span class="close-space"></span></div>
+      <div class="event notice-sizer" aria-hidden="true"><span class="e">🌧️</span><span class="guide-text" id="eventSizer"></span></div>
+    </div>
   </div>
 
   <div class="workspace-grid" id="workspaceGrid">
@@ -1433,7 +1442,7 @@ const storage=storageAdapter.createFarmStore(()=>localStorage);
 const bootLoad=storageAdapter.loadInitialPersistedState(storage,saveState,PERSIST_CATALOGS,{getNowMs:clockNow});
 let S=bootLoad.state;
 // What the player did since this page opened; never saved.
-const guide={reopened:false,sold:false,watered:false};
+const guide={reopened:false,sold:false,watered:false,heldFocus:false};
 let storageBlocked=bootLoad.storageBlocked,storageLoadError=bootLoad.storageLoadError;
 rebuildCatalogs(bootLoad.genList);
 // KF-03D.3 halt state. rngLocked stops every save: the disk keeps the last consistent farm.
@@ -2629,6 +2638,15 @@ function renderSteward(){
   }
 }
 
+const EVENT_KINDS=["rain","butterfly","fair","visit-butterfly","visit-mole","visit-crow"];
+function eventNotice(kind,s){
+  if(kind==="rain")return ["🌧️",`Yağmur yağıyor, ekinlerin sulandı (${s} sn)`];
+  if(kind==="butterfly")return ["🦋",`Altın Kelebek bereketi: 2× büyüme hızı (${s} sn)`];
+  if(kind==="visit-butterfly")return ["🦋",`Altın Kelebek tarlada! Tıkla ve 2× hız kazan (${s} sn)`];
+  if(kind==="visit-mole")return ["🦔",`Köstebek tarlada! Tıkla ve nadir ürün kap (${s} sn)`];
+  if(kind.startsWith("visit-"))return ["🐦",`Kuzgun tarlada! Tıkla ve kovala (${s} sn)`];
+  return ["🎪",`Pazar günü: satışlar %30 daha kazançlı (${s} sn)`];
+}
 function render(){
   const now=clockNow();
   $("coins").textContent=S.coins.toLocaleString("tr-TR");
@@ -2648,18 +2666,14 @@ function render(){
 
   // Event bar
   let evE="",evT="";
-  if(S.ev){
-    const s=Math.max(0,Math.ceil((S.ev.until-now)/1000));
-    if(S.ev.k==="rain"){evE="🌧️";evT=`Yağmur yağıyor, ekinlerin sulandı (${s} sn)`}
-    else if(S.ev.k==="butterfly"){evE="🦋";evT=`Altın Kelebek bereketi: 2× büyüme hızı (${s} sn)`}
-    else{evE="🎪";evT=`Pazar günü: satışlar %30 daha kazançlı (${s} sn)`}
-  }else if(S.crow){
-    const s=Math.max(0,Math.ceil((S.crow.until-now)/1000));
-    if(S.crow.kind==="butterfly"){evE="🦋";evT=`Altın Kelebek tarlada! Tıkla ve 2× hız kazan (${s} sn)`}
-    else if(S.crow.kind==="mole"){evE="🦔";evT=`Köstebek tarlada! Tıkla ve nadir ürün kap (${s} sn)`}
-    else{evE="🐦";evT=`Kuzgun tarlada! Tıkla ve kovala (${s} sn)`}
+  const notice=S.ev||S.crow;
+  if(notice){
+    [evE,evT]=eventNotice(S.ev?S.ev.k:"visit-"+(S.crow.kind||"crow"),Math.max(0,Math.ceil((notice.until-now)/1000)));
   }
+  // An event hides the tip: keyboard focus on its ✕ waits on the slot, which stays, and goes back afterwards.
+  if(evE&&document.activeElement===$("closeGuide")){guide.heldFocus=true;$("noticeSlot").focus({preventScroll:true})}
   $("event").classList.toggle("on",!!evE);$("evE").textContent=evE;$("evT").textContent=evT;
+  $("noticeSlot").classList.toggle("has-event",!!evE);
   document.body.classList.toggle("rain",!!(S.ev&&S.ev.k==="rain"));
   document.body.classList.toggle("fair",!!(S.ev&&S.ev.k==="fair"));
 
@@ -2768,6 +2782,12 @@ function render(){
   $("hotBar").innerHTML=hotTxt?`<span>🔥 <b>Günün Gözdesi (+%50 fiyat):</b> ${hotTxt}</span>`:`<span>🔥 Günün Gözdesi hazırlanıyor…</span>`;
   const showGuide=farmGuide.isGuideVisible(S,{reopened:guide.reopened});
   $("guideBar").style.display=showGuide?"flex":"none";
+  $("noticeSlot").classList.toggle("has-guide",showGuide);
+  if(guide.heldFocus&&!evE){
+    // Only if the player has not moved on in the meantime.
+    if(showGuide&&document.activeElement===$("noticeSlot"))$("closeGuide").focus({preventScroll:true});
+    guide.heldFocus=false;
+  }
   if(showGuide){
     const tip=farmGuide.GUIDE_TIPS[farmGuide.nextGuideTip(S,{progress:p=>rules.cropProgress(p,now),sold:guide.sold,watered:guide.watered})];
     // `now` is this frame's reading: the tips never read the clock themselves.
@@ -2866,6 +2886,7 @@ $("rfAll").onclick=()=>setRecFilter("all");
 $("rfCan").onclick=()=>setRecFilter("can");
 $("closeGuide").onclick=()=>{S.guideDone=true;guide.reopened=false;render();save()};
 $("guideSizer").innerHTML=Object.values(farmGuide.GUIDE_TIPS).map(tip=>`<span>${escHtml(tip)}</span>`).join("");
+$("eventSizer").innerHTML=EVENT_KINDS.map(kind=>`<span>${escHtml(eventNotice(kind,888)[1])}</span>`).join("");
 $("btnTips").onclick=()=>{S.guideDone=false;guide.reopened=true;modalCtrl.closeModal("settingsModal");render();save()};
 function closeWelcomeModal(){
   S.welcomed=true;modalCtrl.closeModal("welcomeModal");save();

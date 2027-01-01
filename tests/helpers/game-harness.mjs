@@ -257,7 +257,7 @@ class FakeDocument {
     const ids = [
       "coins", "btnGift", "btnMusic", "btnMute", "btnSettings",
       "lv", "xpi", "xpt", "seasonPill", "seaE", "seaN", "seaT",
-      "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "guideSizer", "closeGuide",
+      "event", "evE", "evT", "hotBar", "guideBar", "guideTxt", "guideSizer", "closeGuide", "noticeSlot", "eventSizer",
       "tfAll", "tfTop", "tfHot", "tools",
       "quickbar", "qHarvest", "qPlant", "qWater", "qAuto", "stewardPanel", "stewardLevel", "stewardToggle", "stewardExpand", "stewardPlantPause", "stewardStatus", "stewardBody", "stewardCrop", "stewardCropHint", "stewardMinCoins", "stewardEgg", "stewardMilk", "stewardHoney", "stewardWater", "stewardTierNote", "stewardSummary", "stewardFieldPlan", "stewardFieldCounts", "stewardPlanDetails", "stewardPlanCrop", "stewardPlanCount", "stewardPlanApply", "stewardPlanClear", "stewardPlanMessage", "stewardGreenhouse", "stewardCropLabel",
       "workspaceGrid", "farmColumn", "panelColumn", "dragMode", "farmStage", "field", "ghWrap", "msg",

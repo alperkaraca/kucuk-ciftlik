@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { runTouchChecks } from "./browser-touch.mjs";
+import { runLayoutChecks } from "./browser-layout.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const STARTUP_TIMEOUT_MS = 15_000;
@@ -101,6 +102,9 @@ function launchBrowser(bin, userDataDir) {
     "--disable-extensions",
     "--disable-background-networking",
     "--disable-sync",
+    // Never the real keychain: the temporary profile gets Chrome's in-memory one.
+    "--use-mock-keychain",
+    "--password-store=basic",
     "--metrics-recording-only",
     "about:blank"
   ];
@@ -862,6 +866,7 @@ async function main() {
     }
 
     await runTouchChecks(cdp);
+    await runLayoutChecks(cdp);
 
     if (cdp.exceptions.length > 0) {
       throw new Error(`Uncaught browser exceptions: ${cdp.exceptions.join("; ")}`);
